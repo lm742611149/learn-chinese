@@ -928,8 +928,12 @@ def build_index(texts):
         "inLanguage": "en",
         "author": {"@type": "Person", "name": SITE["teacher_name"]},
     }, person]
-    return page(f"{SITE['site_name']} — Free graded Chinese readings (HSK 1-6)",
-                SITE["description"], body, path="", ld=ld)
+    # 2026-10-27: Bing shows us for "mandarin reading" (50 impressions, position 4.9,
+    # 0 clicks); the old title never said it. Brand stays at the end for the
+    # "readmandarin" queries.
+    return page(f"Mandarin Reading Practice: Free Graded Chinese Texts | {SITE['site_name']}",
+                "Free Mandarin reading practice: short Chinese texts graded by HSK 1-6, each with "
+                "pinyin, tap-to-translate words, audio, English translation and a quiz.", body, path="", ld=ld)
 
 
 def _text_len(t):
@@ -1153,7 +1157,10 @@ def build_level(texts, lvl):
     # 0 clicks at position 5 as of 2026-09-24), and its queries ask for "reading
     # comprehension sample questions". Lead with that for this level only, so the
     # other levels stay as a control.
-    if lvl == 4:
+    # 2026-10-27: HSK 4 went to 11% CTR (108 impressions, 12 clicks) with this
+    # wording; HSK 5 was at 3.6% (165/6) on "hsk 5 reading" queries, so it gets the
+    # same lead. HSK 1-3 and 6 stay as the control.
+    if lvl in (4, 5):
         desc = (f"Free HSK {lvl} reading practice with comprehension questions: {len(mine)} "
                 f"original graded texts inside the {s['vocab']}-word HSK {lvl} list, each "
                 f"with pinyin, audio and a 3-question quiz.")
@@ -2287,9 +2294,12 @@ def build_numbers(corpus, texts):
          "Hour + 点 diǎn + minutes + 分 fēn: 三点十分 is 3:10, 三点半 is 3:30, 三点一刻 is 3:15. Use 两点 for two o'clock. "
          "The part of the day comes first: 下午三点 3 pm."),
     ]), ref_crumbs("Numbers, dates and time")]
-    return page(f"Chinese Numbers, Dates and Time: How to Say Them | {SITE['site_name']}",
-                "Chinese numbers from 0 to 100,000,000, 二 vs 两, how to say dates, days of the week, clock time and prices, "
-                "with pinyin and example sentences.", body, path="numbers", ld=ld)
+    # 2026-10-27: 194 Bing impressions, 1 click at position 6. The queries are
+    # "chinese numbers 0-10", "20 to 29", "a 3 digit number", "what day is today":
+    # name the counting range and the date question up front.
+    return page(f"Chinese Numbers 0-100 and Up, Dates and Time | {SITE['site_name']}",
+                "Count in Chinese from 0 to 100 and up to 100,000,000, 二 vs 两, ask what day it is, "
+                "and say dates, days of the week, clock time and prices, with pinyin.", body, path="numbers", ld=ld)
 
 
 def build_cheat_index():
