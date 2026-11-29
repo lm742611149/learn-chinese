@@ -239,15 +239,19 @@
   }
 
   /* ---------- popover hook ---------- */
-  function cardsFor(w) {
-    var zh = w.getAttribute("data-zh") || "";
-    var syl = (w.getAttribute("data-syl") || "").split(" ").filter(Boolean);
-    if (!syl.length) syl = (w.getAttribute("data-py") || "").split(/\s+/).filter(Boolean);
-    var chars = Array.from(zh);
+  function cardsFor(d) {
+    var syl = (d.syl || "").split(" ").filter(Boolean);
+    if (!syl.length) syl = (d.py || "").split(/\s+/).filter(Boolean);
+    var chars = Array.from(d.zh || "");
     return syl.map(function (py, i) {
       var info = parse(py);
       return info && { py: py, ch: chars.length === syl.length ? chars[i] : "", info: info };
     }).filter(Boolean);
+  }
+  function dataOf(el) {
+    var q = function (sel) { var n = el.querySelector(sel); return n ? n.textContent.trim() : ""; };
+    return { zh: el.getAttribute("data-zh") || q(".vzh"), py: el.getAttribute("data-py") || q(".vpy"),
+      syl: el.getAttribute("data-syl") || "", en: el.getAttribute("data-en") || q(".ven") };
   }
 
   var anim = null;
@@ -294,10 +298,11 @@
   }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
-  function attach(w) {
-    var cards = cardsFor(w);
+  // build the mouth section for one word inside #pop; autoplay = also play the audio
+  function attach(d, autoplay) {
+    var cards = cardsFor(d);
     if (!cards.length) return;
-    var zh = w.getAttribute("data-zh") || "";
+    var zh = d.zh;
     var box = document.createElement("div");
     box.className = "p-mouth";
     box.innerHTML = '<div class="pm-head"><span>Mouth &amp; tongue</span><button class="pm-play" title="Watch again">' +
@@ -319,16 +324,36 @@
       playAndAnimate(box, zh, cards.length);
     });
     var say = document.getElementById("pop-say");
-    if (say) say.addEventListener("click", function () {
-      animate(box, Math.max(300, 420));
-    });
-    // reader.js already started the word audio when the popover opened
-    animate(box, 420);
+    if (say) say.addEventListener("click", function () { animate(box, 420); });
+    if (autoplay) playAndAnimate(box, zh, cards.length);
+    else animate(box, 420);      // reader.js already started the audio
   }
 
-  // runs after reader.js's own handler (registered later), so #pop is filled
+  // words in a reading: reader.js fills #pop first (its handler was registered earlier)
   document.querySelectorAll(".w").forEach(function (w) {
-    w.addEventListener("click", function () { attach(w); });
+    w.addEventListener("click", function () { attach(dataOf(w), false); });
+  });
+
+  // key-word lists (reading vocab + Words pages): a lips button opens the same popover
+  var LIPS = '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 7.2c-1.1 0-1.9.6-2.6.6C8 7.8 5.6 8.6 3 11.6c2.4 3.7 5.6 5.3 9 5.3s6.6-1.6 9-5.3c-2.6-3-5-3.8-6.4-3.8-.7 0-1.5-.6-2.6-.6zm0 2.6c1.4 0 2.6-.4 3.9-.4 1 0 2 .5 3 1.6-1.2.2-2.8.6-6.9.6s-5.7-.4-6.9-.6c1-1.1 2-1.6 3-1.6 1.3 0 2.5.4 3.9.4z"/></svg>';
+  function escH(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  document.querySelectorAll(".vitem").forEach(function (it) {
+    var d = dataOf(it);
+    if (!d.zh || !cardsFor(d).length) return;
+    var btn = document.createElement("button");
+    btn.className = "s-lips";
+    btn.title = "Mouth shape";
+    btn.setAttribute("aria-label", "Show mouth shape");
+    btn.innerHTML = LIPS;
+    var after = it.querySelector(".s-mic") || it.querySelector(".s-play");
+    if (after && after.nextSibling) it.insertBefore(btn, after.nextSibling); else it.appendChild(btn);
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      pop.innerHTML = '<div class="p-main"><div class="p-word"><span class="p-zh">' + escH(d.zh) + '</span>' +
+        '<span class="p-py">' + escH(d.py) + '</span></div><div class="p-en">' + escH(d.en) + "</div></div>";
+      pop.classList.add("show");
+      attach(d, true);
+    });
   });
 
   window.RCDMouth = { parse: parse };

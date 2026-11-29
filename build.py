@@ -402,6 +402,7 @@ def page(title, desc, body, rel="", path=None, noindex=False, ld=None):
 </div>
 <div id="pop"></div>
 <script src="{rel}assets/reader.js?v={ASSET_V['reader.js']}"></script>
+<script src="{rel}assets/mouth.js?v={ASSET_V['mouth.js']}" defer></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("{rel}sw.js");</script>
 {auth_js}
 {SITE.get("analytics_snippet", "")}
@@ -677,8 +678,7 @@ def build_reader(t, next_t=None, related=None):
     </div>
   </article>
 {next_js}
-<script src="../assets/speak.js?v={ASSET_V['speak.js']}" defer></script>
-<script src="../assets/mouth.js?v={ASSET_V['mouth.js']}" defer></script>"""
+<script src="../assets/speak.js?v={ASSET_V['speak.js']}" defer></script>"""
     # 不带站名 —— 中文标题占的显示宽度大,加站名会被搜索结果截断
     title = f"{t['title_zh']} {t['title_en']} — HSK {t['level']} Reading"
     desc = reader_desc(t)
@@ -2461,8 +2461,10 @@ def word_row(zh, lvl, py, en, wex, badge=True):
     has_d = bool(d["ex"] or d["us"])
     more = '<span class="vmore"></span>' if has_d else ""
     bdg = f'<span class="badge l{lvl}">HSK {lvl}</span>' if badge else ""
+    syl = word_syllables(zh, py)
     return (f'<div class="vitem{" vx" if has_d else ""}" data-l="{lvl}" '
-            f'data-search="{esc(blob)}">'
+            f'data-search="{esc(blob)}" data-zh="{esc(zh)}" data-py="{esc(py)}"'
+            + (f' data-syl="{esc(syl)}"' if syl else "") + '>'
             f'<button class="s-play" data-say="{esc(zh)}">🔊</button>'
             f'<div class="vtext"><span class="vzh">{esc(zh)}</span>'
             f'<span class="vpy">{esc(py)}</span>{bdg}'
