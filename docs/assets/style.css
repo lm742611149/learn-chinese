@@ -1708,16 +1708,3 @@ html[data-theme="dark"] .sp-alert { color: #ffb3a1; border-color: #6a3326; }
   margin-left: -6px; transition: all .15s; }
 .s-lips:hover { background: var(--red); color: #fff; transform: translateY(-1px); }
 html[data-theme="dark"] .s-lips { background: #2d261e; color: #ff9a7d; }
-/* 3D talking head in the mouth popover */
-.pm-3d { position: relative; height: 230px; margin-bottom: 10px; border-radius: 14px; overflow: hidden;
-  background: radial-gradient(120% 90% at 50% 30%, #4a3c31 0%, #241d17 70%); }
-.pm-3d-stage { position: absolute; inset: 0; }
-.pm-3d-stage canvas { display: block; }
-.pm-3d-wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px;
-  font-size: .8rem; color: rgba(255,255,255,.6); }
-.pm-3d.on .pm-3d-wait { display: none; }
-.pm-3d-spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,255,255,.2);
-  border-top-color: var(--gold); animation: sp-spin .8s linear infinite; }
-.p-mouth.has3d .pm-views { grid-template-columns: 1fr; }
-.p-mouth.has3d .pm-views figure:first-child { display: none; }
-.p-mouth.has3d .pm-card { width: 190px; }
