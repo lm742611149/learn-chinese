@@ -37,7 +37,7 @@ def _asset_v(name):
     return hashlib.md5(open(fp, "rb").read()).hexdigest()[:10] if os.path.exists(fp) else "0"
 
 
-ASSET_V = {n: _asset_v(n) for n in ("style.css", "reader.js", "auth.js")}
+ASSET_V = {n: _asset_v(n) for n in ("style.css", "reader.js", "auth.js", "speak.js", "mouth.js")}
 VIDEOS = (json.load(open(VIDEOS_PATH, encoding="utf-8"))
           if os.path.exists(VIDEOS_PATH) else [])
 
@@ -409,6 +409,82 @@ def page(title, desc, body, rel="", path=None, noindex=False, ld=None):
 </html>"""
 
 
+# ---- 跟读评分用:把一个词的拼音按字切开(「xiǎowángzǐ」→ xiǎo/wáng/zǐ) ----
+# speak.js 要知道每个字的拼音和声调,才能逐字标出读错的地方。
+_PY_TONE = {}
+for _base, _marks in (("a", "āáǎà"), ("e", "ēéěè"), ("i", "īíǐì"), ("o", "ōóǒò"),
+                      ("u", "ūúǔù"), ("ü", "ǖǘǚǜ")):
+    for _n, _m in enumerate(_marks, 1):
+        _PY_TONE[_m] = (_base, _n)
+_PY_SYLS = set(json.load(open(os.path.join(ROOT, "content", "pinyin.json"),
+                              encoding="utf-8"))["syllables"])
+_PY_SYLS |= {"ê", "yo", "lo", "m", "n", "ng", "hm", "r", "lüe", "nüe", "lü", "nü",
+              "le", "me", "ne", "de", "ge", "zhe", "shei", "nei", "dei", "zei", "bei", "pei",
+              "mei", "fei", "lei", "gei", "hei", "kei", "zhei", "shui", "ri", "zi", "ci", "si",
+              "zhi", "chi", "shi", "er", "o", "e", "ei", "ou", "eng", "dia", "lia", "nin",
+              "nou", "fo", "den", "nen", "sei", "cei", "tei", "zhua", "chua", "shua", "rua"}
+_HAN = re.compile(r"[\u3400-\u9fff]")
+CHAR_PY = {}          # 字 -> {无声调拼音},给浏览器做同音字判断
+
+
+def split_pinyin(py, n):
+    """把词的拼音切成正好 n 个音节(保留声调符号);切不出来返回 None。"""
+    import unicodedata
+    s = unicodedata.normalize("NFC", py.lower()).replace("v", "ü")
+    hard, chars = set(), []
+    for ch in s:
+        if ch in " '’-":
+            hard.add(len(chars))
+            continue
+        chars.append(ch)
+    base = "".join(_PY_TONE.get(c, (c, 0))[0] for c in chars)
+    L = len(base)
+    INF = float("inf")
+    # best[i][k] = (罚分, 上一个切点)
+    best = [[(INF, -1)] * (n + 1) for _ in range(L + 1)]
+    best[0][0] = (0, -1)
+    for i in range(L):
+        for k in range(n):
+            if best[i][k][0] == INF:
+                continue
+            for j in range(i + 1, min(L, i + 6) + 1):
+                if any(h in hard for h in range(i + 1, j)):
+                    break
+                syl = base[i:j]
+                if syl not in _PY_SYLS:
+                    continue
+                marks = sum(1 for c in chars[i:j] if c in _PY_TONE)
+                pen = (5 if marks > 1 else 0)
+                if i > 0 and i not in hard and syl[0] in "aoe":
+                    pen += 1      # 元音开头的音节前面本该有隔音符号
+                if syl == "r":
+                    pen += 2
+                v = best[i][k][0] + pen
+                if v < best[j][k + 1][0]:
+                    best[j][k + 1] = (v, i)
+    if best[L][n][0] == INF:
+        return None
+    cuts, j, k = [], L, n
+    while k > 0:
+        i = best[j][k][1]
+        cuts.append(("".join(chars[i:j]), base[i:j]))
+        j, k = i, k - 1
+    return cuts[::-1]
+
+
+def word_syllables(zh, py):
+    """词 → 'xiǎo wáng zǐ' 这样逐字的拼音串;顺手记下字→拼音。"""
+    hans = _HAN.findall(zh)
+    if not hans or len(hans) != len(zh):
+        return ""
+    parts = split_pinyin(py, len(hans))
+    if not parts:
+        return ""
+    for ch, (_marked, toneless) in zip(hans, parts):
+        CHAR_PY.setdefault(ch, set()).add(toneless)
+    return " ".join(m for m, _ in parts)
+
+
 OPENING_PUNCT = set("“‘(《【〈「『")
 
 
@@ -431,10 +507,12 @@ def sentence_html(sent, slug=None, idx=None):
         else:
             zh, py, en = tok
             say.append(zh)
+            syl = word_syllables(zh, py)
+            syl_attr = f' data-syl="{esc(syl)}"' if syl else ""
             units.append(
                 prefix +
                 f'<span class="w" data-zh="{esc(zh)}" data-py="{esc(py)}" '
-                f'data-en="{esc(en)}"><ruby>{esc(zh)}<rt>{esc(py)}</rt></ruby></span>')
+                f'data-en="{esc(en)}"{syl_attr}><ruby>{esc(zh)}<rt>{esc(py)}</rt></ruby></span>')
             prefix = ""
     if prefix:
         units.append(prefix)
@@ -504,12 +582,16 @@ def build_reader(t, next_t=None, related=None):
     n_words = sum(len(s["t"]) for s in t["sentences"])
     minutes = max(1, round(n_words / 60))
     body_sents = "\n".join(sentence_html(s, t["slug"], i) for i, s in enumerate(t["sentences"]))
-    vocab_rows = "\n".join(
-        f'<div class="vitem"><button class="s-play" data-say="{esc(z)}">🔊</button>'
-        f'<div class="vtext"><span class="vzh">{esc(z)}</span>'
-        f'<span class="vpy">{esc(p)}</span>'
-        f'<span class="ven">{esc(e)}</span></div></div>'
-        for z, p, e in t["vocab"])
+    def vocab_row(z, p, e):
+        # data-* 给 speak.js 跟读用:词的音频 + 逐字拼音
+        syl = word_syllables(z, p)
+        attrs = (f' data-zh="{esc(z)}" data-py="{esc(p)}" data-audio="../audio/w/{esc(z)}.mp3"'
+                 + (f' data-syl="{esc(syl)}"' if syl else ""))
+        return (f'<div class="vitem"{attrs}><button class="s-play" data-say="{esc(z)}">🔊</button>'
+                f'<div class="vtext"><span class="vzh">{esc(z)}</span>'
+                f'<span class="vpy">{esc(p)}</span>'
+                f'<span class="ven">{esc(e)}</span></div></div>')
+    vocab_rows = "\n".join(vocab_row(z, p, e) for z, p, e in t["vocab"])
 
     grammar_html = ""
     if t.get("grammar"):
@@ -594,7 +676,9 @@ def build_reader(t, next_t=None, related=None):
         Follow for daily lessons</a>
     </div>
   </article>
-{next_js}"""
+{next_js}
+<script src="../assets/speak.js?v={ASSET_V['speak.js']}" defer></script>
+<script src="../assets/mouth.js?v={ASSET_V['mouth.js']}" defer></script>"""
     # 不带站名 —— 中文标题占的显示宽度大,加站名会被搜索结果截断
     title = f"{t['title_zh']} {t['title_en']} — HSK {t['level']} Reading"
     desc = reader_desc(t)
@@ -2930,6 +3014,9 @@ def main():
     json.dump(wex, open(os.path.join(OUT, "assets", "word-examples.json"),
                         "w", encoding="utf-8"), ensure_ascii=False,
               separators=(",", ":"))
+    json.dump({c: sorted(v) for c, v in sorted(CHAR_PY.items())},
+              open(os.path.join(OUT, "assets", "char-py.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, separators=(",", ":"))
     open(os.path.join(OUT, "words.html"), "w", encoding="utf-8").write(
         build_words_index(words))
     for lvl in range(1, 7):

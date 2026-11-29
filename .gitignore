@@ -17,3 +17,6 @@ __pycache__/
 dist/
 
 .wrangler/
+
+# 本地密钥(wrangler pages dev 用),不进库
+.dev.vars
