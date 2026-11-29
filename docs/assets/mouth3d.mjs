@@ -5,6 +5,31 @@ import { TalkingHead } from "https://cdn.jsdelivr.net/npm/@met4citizen/talkinghe
 let head = null, stage = null, ready = null;
 const LEVEL = { aa: 1, O: 1, U: 1, PP: 1, FF: 1, I: 0.9, E: 0.9, sil: 0 };
 
+// Keep the camera square in front of the mouth every frame, whatever the idle
+// animation does with the head and body.
+const DIST = 0.75;
+function follow() {
+  const cam = head.camera, ctl = head.controls;
+  const V = cam.position.constructor;
+  const hb = head.armature.getObjectByName("Head");
+  const q = cam.quaternion.clone(), le = new V(), re = new V(), up = new V(), fw = new V();
+  ctl.enableDamping = false;
+  (function tick() {
+    requestAnimationFrame(tick);
+    if (!stage || !stage.isConnected || !hb) return;
+    head.cameraClock = null;                  // stop TalkingHead's own camera tweening
+    hb.getWorldQuaternion(q);
+    head.objectLeftEye.getWorldPosition(le);
+    head.objectRightEye.getWorldPosition(re);
+    up.set(0, 1, 0).applyQuaternion(q);
+    fw.set(0, 0, 1).applyQuaternion(q);
+    const mouth = le.add(re).multiplyScalar(0.5).addScaledVector(up, -0.075);
+    cam.position.copy(mouth).addScaledVector(fw, DIST);
+    ctl.target.copy(mouth);
+    cam.lookAt(mouth);
+  })();
+}
+
 export function mount(host, avatarUrl) {
   if (!stage) {
     stage = document.createElement("div");
@@ -26,7 +51,14 @@ export function mount(host, avatarUrl) {
       .then(() => {
         // close-up on the mouth: TalkingHead clamps the camera at 2 m by default
         head.controls.minDistance = 0.05;
+        // idle animation randomly switches to side/hip/turn poses, which swing the face
+        // out of the close-up: make every pose the straight one
+        const straight = head.poseTemplates.straight;
+        Object.keys(head.poseTemplates).forEach((k) => { head.poseTemplates[k] = straight; });
+        head.poseName = "straight";
+        head.setPoseFromTemplate(straight, 0);
         head.setView("head", { cameraX: -0.6, cameraY: -0.55, cameraDistance: -1.25 });
+        follow();
         return head;
       });
   } else if (head) {
