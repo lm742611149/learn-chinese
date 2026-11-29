@@ -323,6 +323,7 @@ def page(title, desc, body, rel="", path=None, noindex=False, ld=None):
 {redir}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
+<script type="importmap">{{"imports":{{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}}}</script>
 <meta name="description" content="{esc(desc)}">
 {verify}
 <meta property="og:title" content="{esc(title)}">

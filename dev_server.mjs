@@ -10,7 +10,7 @@ const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), "docs");
 const PORT = +(process.argv[2] || 8765);
 const C = JSON.parse(fs.readFileSync(path.join(process.env.HOME, ".config/readmandarin/xfyun.json"), "utf8"));
 const env = { XF_APPID: C.appid, XF_KEY: C.apiKey, XF_SECRET: C.apiSecret };
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".glb": "model/gltf-binary", ".webp": "image/webp", ".css": "text/css", ".json": "application/json",
   ".mp3": "audio/mpeg", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".xml": "application/xml", ".webmanifest": "application/manifest+json" };
 
 http.createServer(async (req, res) => {

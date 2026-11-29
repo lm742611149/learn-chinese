@@ -255,10 +255,11 @@
   }
 
   var anim = null;
-  function animate(box, perSyl) {
+  function animate(box, perSyl, lead) {
     if (anim) cancelAnimationFrame(anim.raf);
     var cards = box.querySelectorAll(".pm-card");
-    var t0 = performance.now(), lead = 120;
+    var t0 = performance.now();
+    lead = lead == null ? 120 : lead;
     anim = {};
     function frame(now) {
       var t = now - t0 - lead;
@@ -298,6 +299,50 @@
   }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
+  /* ---------- 3D talking head (assets/mouth3d.mjs, loaded on first use) ---------- */
+  var OCULUS = { rest: "sil", lips: "PP", bite: "FF", alv: "DD", dent: "SS", retro: "CH", pal: "SS", vel: "kk",
+    a: "aa", o: "O", e: "E", ee: "E", i: "I", u: "U", v: "U", n: "nn", ng: "kk", er: "RR", zi: "SS", zhi: "RR" };
+  var SITE_BASE = AUDIO_BASE.replace(/audio\/$/, "");
+  var has3d = (function () {
+    try { var c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); }
+    catch (e) { return false; }
+  })();
+  var m3d = null, m3dReady = false;
+  function load3d() {
+    // absolute URL: "assets/x.mjs" without ./ would be read as a bare module name
+    if (!m3d) m3d = import(new URL(SITE_BASE + "assets/mouth3d.mjs", location.href).href);
+    return m3d;
+  }
+  // syllable timing inside the word audio: [lead, per-syllable] in ms
+  function timing(durMs, n) {
+    var lead = 90, tail = 140;
+    return { lead: lead, per: Math.max(180, (durMs - lead - tail) / n) };
+  }
+  function visemesFor(cards) {
+    return function (durMs) {
+      var tm = timing(durMs, cards.length), out = [];
+      cards.forEach(function (c, i) {
+        var sh = c.info.shapes, t0 = tm.lead + i * tm.per, hasIni = c.info.ini && sh.length > 1;
+        var iniD = hasIni ? tm.per * 0.3 : 0, rest = (tm.per - iniD) / Math.max(1, sh.length - (hasIni ? 1 : 0));
+        sh.forEach(function (k, j) {
+          var isIni = hasIni && j === 0;
+          var t = isIni ? t0 : t0 + iniD + (j - (hasIni ? 1 : 0)) * rest;
+          out.push({ v: OCULUS[k] || "sil", t: Math.round(t), d: Math.round(isIni ? iniD : rest) });
+        });
+      });
+      return out;
+    };
+  }
+  function play3d(box, zh, cards, muted) {
+    var url = AUDIO_BASE + "w/" + encodeURIComponent(zh) + ".mp3";
+    return load3d().then(function (mod) {
+      return mod.speak(url, visemesFor(cards), muted);
+    }).then(function (durMs) {
+      var tm = timing(durMs, cards.length);
+      animate(box, tm.per, tm.lead);
+    });
+  }
+
   // build the mouth section for one word inside #pop; autoplay = also play the audio
   function attach(d, autoplay) {
     var cards = cardsFor(d);
@@ -313,20 +358,41 @@
           "<figure>" + sideSvg(c.info.side) + "<figcaption>" + SIDE_LABEL[c.info.side] + "</figcaption></figure></div>" +
           '<p class="pm-tip">' + c.info.tip + "</p></div>";
       }).join("") + "</div>";
+    if (has3d) {
+      var host = document.createElement("div");
+      host.className = "pm-3d" + (m3dReady ? " on" : "");
+      host.innerHTML = '<div class="pm-3d-wait"><span class="pm-3d-spin"></span>Loading 3D face…</div>';
+      box.insertBefore(host, box.querySelector(".pm-cards"));
+      if (m3dReady) box.classList.add("has3d");
+    }
     pop.appendChild(box);
     box.querySelectorAll(".pm-card").forEach(function (el, i) {
       el._shapes = cards[i].info.shapes;
       drawFront(el.querySelector(".pm-front"), V.rest);
     });
     box.addEventListener("click", function (e) { e.stopPropagation(); });
-    box.querySelector(".pm-play").addEventListener("click", function (e) {
-      e.stopPropagation();
-      playAndAnimate(box, zh, cards.length);
-    });
+    function watch(muted) {
+      if (has3d && m3dReady) play3d(box, zh, cards, muted).catch(function () { if (!muted) playAndAnimate(box, zh, cards.length); });
+      else if (!muted) playAndAnimate(box, zh, cards.length);
+      else animate(box, 420);
+    }
+    box.querySelector(".pm-play").addEventListener("click", function (e) { e.stopPropagation(); watch(false); });
     var say = document.getElementById("pop-say");
-    if (say) say.addEventListener("click", function () { animate(box, 420); });
-    if (autoplay) playAndAnimate(box, zh, cards.length);
-    else animate(box, 420);      // reader.js already started the audio
+    if (say) say.addEventListener("click", function () { watch(true); });   // reader.js plays the sound
+    if (has3d) {
+      var wasReady = m3dReady;
+      load3d().then(function (mod) { return mod.mount(box.querySelector(".pm-3d"), new URL(SITE_BASE + "assets/mouth/avatar.glb", location.href).href); })
+        .then(function () {
+          m3dReady = true;
+          var h = box.querySelector(".pm-3d");
+          if (h) h.classList.add("on");
+          box.classList.add("has3d");
+          // first time the face appears, show it speaking (with sound) once it has loaded
+          if (!wasReady && box.isConnected) watch(false);
+        }).catch(function () { var h = box.querySelector(".pm-3d"); if (h) h.remove(); has3d = false; });
+    }
+    if (!has3d || !m3dReady) { if (autoplay) playAndAnimate(box, zh, cards.length); else animate(box, 420); }
+    else watch(!autoplay);     // reader.js already started the audio for words in the text
   }
 
   // words in a reading: reader.js fills #pop first (its handler was registered earlier)
