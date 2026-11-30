@@ -6,10 +6,10 @@ import {
   getAuth, GoogleAuthProvider, FacebookAuthProvider,
   signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut,
   signInWithEmailAndPassword, createUserWithEmailAndPassword,
-  sendPasswordResetEmail
+  sendPasswordResetEmail, connectAuthEmulator
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, setDoc
+  getFirestore, doc, getDoc, setDoc, connectFirestoreEmulator
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const cfg = window.RCD_FB;
@@ -19,6 +19,13 @@ if (cfg && cfg.apiKey) {
   const app = initializeApp(cfg);
   const auth = getAuth(app);
   const db = getFirestore(app);
+  // 本地测试: localhost 上设 localStorage rcd-emu=1 就连 Firebase 模拟器
+  let emu = false;
+  try { emu = location.hostname === "localhost" && localStorage.getItem("rcd-emu") === "1"; } catch (e) {}
+  if (emu) {
+    connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+    connectFirestoreEmulator(db, "127.0.0.1", 8085);
+  }
   const btn = document.getElementById("t-auth");
   let user = null;
   let pushTimer = null;
@@ -203,6 +210,14 @@ if (cfg && cfg.apiKey) {
     if (!panel || !content) return;
     panel.hidden = !!user;
     content.hidden = !user;
+  }
+
+  /* ---------- classroom (homework / teacher pages, or ?hw= on a reading) ---------- */
+  let classroom = null;
+  if (window.RCD_CLASSROOM || /[?&]hw=/.test(location.search)) {
+    classroom = import((window.RCD_CL_SRC || "./classroom.js"))
+      .then((m) => m.start({ app, auth, db, openSignin }))
+      .catch((e) => console.warn("classroom failed", e));
   }
 
   let firstAuth = true;
