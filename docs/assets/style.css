@@ -34,9 +34,8 @@ body {
 a { color: var(--red); text-decoration: none; }
 .wrap { max-width: none; margin: 0 auto; padding: 0 clamp(16px, 3vw, 48px); }
 /* The outer frame is full width so browse pages (cards, shelves, tables) use the
-   whole screen. Anything read line by line keeps its own narrow measure: the reading
-   page stays at the old 1000px column, prose blocks keep 660-730px. */
-.reading { max-width: 1000px; margin: 0 auto; }
+   whole screen, reading pages included (owner's call, 12-01). Prose blocks keep 660-730px. */
+.reading { max-width: none; margin: 0 auto; }
 /* 全站统一宽度 —— 列表页、课文页、首页都跟随 .wrap,和 header 对齐 */
 
 /* ---------- header (floating glass bar) ---------- */
