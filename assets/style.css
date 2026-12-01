@@ -96,11 +96,12 @@ a { color: var(--red); text-decoration: none; }
   .nav-menu { position: fixed; top: 0; right: 0; bottom: 0; z-index: 120;
     width: min(80vw, 310px);
     background: linear-gradient(175deg, var(--card) 60%, var(--paper-2));
-    box-shadow: -12px 0 40px rgba(0,0,0,.25);
+    /* the shadow only while open: parked off-screen at 105% its blur still reached ~40px into the page's right edge */
+    box-shadow: none;
     flex-direction: column; align-items: stretch; gap: 3px;
     padding: 16px 16px 18px; transform: translateX(105%);
-    transition: transform .28s cubic-bezier(.4,.1,.2,1); overflow-y: auto; }
-  .nav-menu.open { transform: none; }
+    transition: transform .28s cubic-bezier(.4,.1,.2,1), box-shadow .28s; overflow-y: auto; }
+  .nav-menu.open { transform: none; box-shadow: -12px 0 40px rgba(0,0,0,.25); }
   /* items glide in after the panel, top to bottom */
   .nav-menu > * { opacity: 0; transform: translateX(16px);
     transition: opacity .3s ease, transform .3s ease; }
