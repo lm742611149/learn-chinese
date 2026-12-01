@@ -2519,7 +2519,9 @@ def note_dict(words):
     # 一、不 在词里多半是变调写法,单字给本调
     chars = {ch: max(c.items(), key=lambda kv: (kv[1], kv[0]))[0] for ch, c in counts.items()}
     chars.update({"一": "yī", "不": "bù"})
-    return {"w": {zh: [py, en] for zh, (_lvl, py, en) in words.items()}, "c": dict(sorted(chars.items()))}
+    # s = every pinyin syllable (toneless), so the browser can cut a word's pinyin per character for read-aloud scoring
+    return {"w": {zh: [py, en] for zh, (_lvl, py, en) in words.items()}, "c": dict(sorted(chars.items())),
+            "s": sorted(_PY_SYLS)}
 
 
 def word_row(zh, lvl, py, en, wex, badge=True):
@@ -3006,6 +3008,43 @@ def build_inbox():
                 path="inbox", noindex=True, classroom="inbox", shoelace=True)
 
 
+def build_text():
+    """/text?id=<textId>[&hw=<assignmentId>] —— 老师自己出的课文(texts/{id},见 firestore.rules)。
+    和课文页同一套外观:横幅、工具条(播放 / 拼音 / 英文 / 语速)、逐句点读、点词释义、跟读评分;
+    正文由 classroom.js 登录后读出来再画(没有录音,用设备的中文语音)。工具条是静态的,reader.js 加载时就绑好。"""
+    sk_lines = "".join(
+        '<div class="sent tx-sk-sent"><span class="sk sk-ln" style="width:' + w + ';height:22px"></span>'
+        '<span class="sk sk-ln" style="width:' + w2 + ';height:22px"></span></div>'
+        for w, w2 in (("92%", "48%"), ("86%", "62%"), ("95%", "30%"), ("78%", "54%")))
+    body = f"""
+  <article class="reading tx-read" id="tx-art" style="--sc:var(--red)" aria-busy="true">
+    <div id="tx-head"><div class="reader-banner tx-sk-banner"><span class="sr-only">Loading…</span>
+      <span class="sk sk-ln" style="width:120px;height:20px"></span><span class="sk sk-ln" style="width:min(320px,70%);height:40px"></span>
+      <span class="sk sk-ln" style="width:180px;height:14px"></span></div></div>
+    <div class="toolbar" id="tx-tools">
+      <button class="tb-play" id="t-play">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        Play all</button>
+      <button class="tbtn" id="t-pinyin">拼音</button>
+      <button class="tbtn" id="t-en" hidden>English</button>
+      <select class="tb-rate" id="t-speed" title="Playback speed" aria-label="Playback speed">
+        <option value="0.5">0.5×</option><option value="0.6">0.6×</option>
+        <option value="0.7">0.7×</option><option value="0.8">0.8×</option>
+        <option value="0.9">0.9×</option><option value="1" selected>1×</option>
+        <option value="1.25">1.25×</option>
+      </select>
+    </div>
+    <div class="paper-card">
+      <div class="text-body" id="tx-body">{sk_lines}</div>
+      <div class="caption" id="tx-cap" hidden>🔊 Read by your device’s Chinese voice. Tap any word to see its meaning.</div>
+    </div>
+    <div id="tx-more"></div>
+  </article>
+<script src="assets/speak.js?v={ASSET_V['speak.js']}" defer></script>"""
+    return page(f"Reading from your teacher | {SITE['site_name']}", "A reading your teacher wrote for you.", body,
+                path="text", noindex=True, classroom="text")
+
+
 def classroom_catalog(texts):
     """老师出题用的课文目录:句子(选跟读句)、生词(词测验)、测验题(批改时对答案)。"""
     out = []
@@ -3256,6 +3295,7 @@ def main():
     open(os.path.join(OUT, "teacher.html"), "w", encoding="utf-8").write(build_teacher())
     open(os.path.join(OUT, "inbox.html"), "w", encoding="utf-8").write(build_inbox())
     open(os.path.join(OUT, "review.html"), "w", encoding="utf-8").write(build_review())
+    open(os.path.join(OUT, "text.html"), "w", encoding="utf-8").write(build_text())
     json.dump(classroom_catalog(texts), open(os.path.join(OUT, "assets", "classroom-texts.json"),
               "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     for f in ("manifest.webmanifest", "sw.js"):

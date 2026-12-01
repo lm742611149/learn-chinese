@@ -19,7 +19,7 @@ const body = (o) => JSON.stringify({ fields: Object.fromEntries(Object.entries(o
 const H = (u) => ({ authorization: "Bearer " + (u ? u.tok : "owner"), "content-type": "application/json" });
 // create = PATCH with currentDocument.exists=false
 const create = (u, path, o) => fetch(`${FS}/${path}?currentDocument.exists=false`, { method: "PATCH", headers: H(u), body: body(o) }).then((r) => r.status);
-const patch = (u, path, o, mask) => fetch(`${FS}/${path}${mask ? "?" + mask.map((m) => "updateMask.fieldPaths=" + m).join("&") : ""}`,
+const patch = (u, path, o, mask) => fetch(`${FS}/${path}${mask ? "?" + mask.map((m) => "updateMask.fieldPaths=" + encodeURIComponent(m)).join("&") : ""}`,
   { method: "PATCH", headers: H(u), body: body(o) }).then((r) => r.status);
 const get = (u, path) => fetch(`${FS}/${path}`, { headers: H(u) }).then((r) => r.status);
 const del = (u, path) => fetch(`${FS}/${path}`, { method: "DELETE", headers: H(u) }).then((r) => r.status);
@@ -257,6 +257,73 @@ expect("teacher of a student who left cannot edit an old note", await (async () 
   return patch(T, "notes/n20", N({ studentId: "gone", title: "edited" }));
 })(), false);
 expect("…but can still delete it", await del(T, "notes/n20"), true);
+
+console.log("teacher texts (texts/{tid})");
+const tx = { teacherId: T.uid, tn: "T", title: "周末去爬山", level: 2, body: "上个周末，我和朋友去爬山。山不高，可是风景很美。", en: "Last weekend I went hiking.",
+  words: [{ z: "爬山", p: "páshān", e: "to climb a mountain" }, { z: "风景", p: "fēngjǐng", e: "scenery", g: true }], sids: {}, created: now, updated: now };
+const X = (o) => Object.assign({}, tx, o);
+expect("teacher writes a text", await create(T, "texts/x1", tx), true);
+expect("teacher reads own text", await get(T, "texts/x1"), true);
+expect("teacher lists own texts", await list(T, "texts", "teacherId", T.uid), true);
+expect("student not assigned cannot read the text", await get(A, "texts/x1"), false);
+expect("other teacher cannot read the text", await get(T2, "texts/x1"), false);
+expect("signed-out visitor cannot read the text", await anon("texts/x1"), false);
+expect("other teacher cannot list a teacher's texts", await list(T2, "texts", "teacherId", T.uid), false);
+expect("student cannot list a teacher's texts", await list(A, "texts", "teacherId", T.uid), false);
+expect("nobody can list all texts", await list(T, "texts"), false);
+expect("teacher lets an assigned student read it (sids.<uid> = class)", await patch(T, "texts/x1", { sids: { [A.uid]: "c1" } }, ["sids.`" + A.uid + "`"]), true);
+expect("assigned student in the class reads the text", await get(A, "texts/x1"), true);
+expect("assigned student still cannot list the teacher's texts", await list(A, "texts", "teacherId", T.uid), false);
+expect("student cannot edit the text", await patch(A, "texts/x1", { title: "mine now" }, ["title"]), false);
+expect("student cannot delete the text", await del(A, "texts/x1"), false);
+expect("student cannot add a friend to the readers", await patch(A, "texts/x1", { sids: { [B.uid]: "c1" } }, ["sids.`" + B.uid + "`"]), false);
+expect("listed in sids but not in the teacher's class: cannot read", await (async () => {
+  await patch(T, "texts/x1", { sids: { [B.uid]: "c1" } }, ["sids.`" + B.uid + "`"]);
+  return get(B, "texts/x1");
+})(), false);
+expect("listed under another teacher's class id: cannot read", await (async () => {
+  await create(T2, "classes/k2", { teacherId: T2.uid, name: "K2", code: "KKKKKK", created: now });
+  await create(B, `enrollments/k2_${B.uid}`, { classId: "k2", teacherId: T2.uid, studentId: B.uid, name: "B", email: "", joined: now });
+  await patch(T, "texts/x1", { sids: { [B.uid]: "k2" } }, ["sids.`" + B.uid + "`"]);
+  return get(B, "texts/x1");
+})(), false);
+const C = await user("c@x.dev");
+expect("a student who left the class can no longer read it", await (async () => {
+  await create(C, `enrollments/c1_${C.uid}`, { classId: "c1", teacherId: T.uid, studentId: C.uid, name: "C", email: "", joined: now });
+  await patch(T, "texts/x1", { sids: { [C.uid]: "c1" } }, ["sids.`" + C.uid + "`"]);
+  const before = await get(C, "texts/x1");
+  await del(C, `enrollments/c1_${C.uid}`);
+  return before === 200 ? get(C, "texts/x1") : 500;
+})(), false);
+expect("other teacher cannot edit the text", await patch(T2, "texts/x1", { title: "x" }, ["title"]), false);
+expect("other teacher cannot add readers", await patch(T2, "texts/x1", { sids: { [B.uid]: "k2" } }, ["sids.`" + B.uid + "`"]), false);
+expect("other teacher cannot delete the text", await del(T2, "texts/x1"), false);
+expect("cannot forge teacherId (text in another teacher's name)", await create(T2, "texts/x2", tx), false);
+expect("student cannot write a text", await create(A, "texts/x3", X({ teacherId: A.uid })), false);
+expect("stranger cannot write a text", await create(B, "texts/x4", X({ teacherId: B.uid })), false);
+expect("signed-out visitor cannot write a text", await fetch(`${FS}/texts/x5?currentDocument.exists=false`, { method: "PATCH", headers: { "content-type": "application/json" }, body: body(tx) }).then((r) => r.status), false);
+expect("a new text can't come with readers already in it", await create(T, "texts/x6", X({ sids: { [A.uid]: "c1" } })), false);
+expect("teacher edits the text", await patch(T, "texts/x1", { title: "周末爬山", body: "我们去爬山。", updated: "2026-12-02T10:00:00Z" }, ["title", "body", "updated"]), true);
+expect("teacher cannot hand the text to another teacher", await patch(T, "texts/x1", { teacherId: T2.uid }, ["teacherId"]), false);
+expect("teacher cannot change created", await patch(T, "texts/x1", { created: "2020-01-01" }, ["created"]), false);
+expect("text: unknown field refused", await create(T, "texts/x7", X({ admin: true })), false);
+expect("text: title over 80 characters refused", await create(T, "texts/x8", X({ title: "题".repeat(81) })), false);
+expect("text: empty title refused", await create(T, "texts/x9", X({ title: "" })), false);
+expect("text: body over 3000 characters refused", await create(T, "texts/x10", X({ body: "字".repeat(3001) })), false);
+expect("text: empty body refused", await create(T, "texts/x11", X({ body: "" })), false);
+expect("text: translation over 5000 characters refused", await create(T, "texts/x12", X({ en: "x".repeat(5001) })), false);
+expect("text: more than 60 words refused", await create(T, "texts/x13", X({ words: Array.from({ length: 61 }, (_, i) => ({ z: "字" + i, p: "zì", e: "x" })) })), false);
+expect("text: words must be a list", await create(T, "texts/x14", X({ words: "爬山" })), false);
+expect("text: level 7 refused", await create(T, "texts/x15", X({ level: 7 })), false);
+expect("text: level as text refused", await create(T, "texts/x16", X({ level: "2" })), false);
+expect("text: teacher name over 80 characters refused", await create(T, "texts/x17", X({ tn: "x".repeat(81) })), false);
+expect("text: missing body refused", await create(T, "texts/x18", Object.fromEntries(Object.entries(tx).filter(([k]) => k !== "body"))), false);
+expect("text: sids must be a map", await create(T, "texts/x19", X({ sids: [A.uid] })), false);
+expect("text: more than 500 readers refused", await patch(T, "texts/x1", X({ sids: Object.fromEntries(Array.from({ length: 501 }, (_, i) => ["s" + i, "c1"])) })), false);
+expect("text: body of 3000 and 60 words at the limit accepted", await create(T, "texts/x20", X({ body: "字".repeat(3000), words: Array.from({ length: 60 }, (_, i) => ({ z: "字" + i, p: "zì", e: "x" })) })), true);
+expect("text: level 0 (no level) and no translation accepted", await create(T, "texts/x21", Object.fromEntries(Object.entries(X({ level: 0 })).filter(([k]) => k !== "en"))), true);
+expect("teacher deletes the text", await del(T, "texts/x20"), true);
+expect("assigned student reading a deleted text sees 'not found' (not an error)", await get(A, "texts/x20").then((s) => (s === 404 ? 200 : s)), true);
 
 console.log("users (wordbook)");
 expect("student reads own users doc", await patch(A, `users/${A.uid}`, { plan: "free" }), true);

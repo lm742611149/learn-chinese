@@ -179,20 +179,32 @@
   }
 
   /* ---------- per-sentence play ---------- */
-  document.querySelectorAll(".s-play[data-say]").forEach(function (b) {
+  // data-tts: text with no recorded audio (a teacher's own text) -> straight to the device voice
+  function bindPlay(b) {
+    if (b._rb) return;
+    b._rb = 1;
     b.addEventListener("click", function (e) {
       e.stopPropagation();
       var au = b.getAttribute("data-audio");
       var say = b.getAttribute("data-say");
       if (au) { stopAll(); playUrl(au, null, function () { ttsSpeak(say); }); }
+      else if (b.hasAttribute("data-tts")) { stopAll(); ttsSpeak(say); }
       else speakWord(say);
     });
-  });
+  }
+  document.querySelectorAll(".s-play[data-say]").forEach(bindPlay);
 
   /* ---------- tap-word popover ---------- */
   var pop = document.getElementById("pop");
   var lastW = null;
-  document.querySelectorAll(".w").forEach(function (w) {
+  function escH(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function bindWord(w) {
+    if (w._rb) return;
+    w._rb = 1;
     w.addEventListener("click", function (e) {
       e.stopPropagation();
       if (lastW) lastW.classList.remove("hl");
@@ -203,9 +215,9 @@
       var saved = whas(zh);
       pop.innerHTML =
         '<div class="p-main">' +
-          '<div class="p-word"><span class="p-zh">' + zh + '</span>' +
-          '<span class="p-py">' + py + '</span></div>' +
-          '<div class="p-en">' + en + '</div>' +
+          '<div class="p-word"><span class="p-zh">' + escH(zh) + '</span>' +
+          '<span class="p-py">' + escH(py) + '</span></div>' +
+          (en ? '<div class="p-en">' + escH(en) + '</div>' : "") +
         '</div>' +
         '<div class="p-actions">' +
           '<button id="pop-say" title="Play">🔊</button>' +
@@ -230,7 +242,19 @@
       });
       speakWord(zh);
     });
-  });
+  }
+  document.querySelectorAll(".w").forEach(bindWord);
+  /* Pages that draw their text after load (a teacher's own text, classroom.js) wire it up here:
+   * tap-a-word, sentence play buttons, and the sentence list "Play all" walks through. */
+  window.RCD_READER = {
+    bind: function (root) {
+      root = root || document;
+      root.querySelectorAll(".s-play[data-say]").forEach(bindPlay);
+      root.querySelectorAll(".w").forEach(bindWord);
+      sents = Array.prototype.slice.call(document.querySelectorAll(".sent"));
+    },
+    stop: function () { stopAll(); }
+  };
   /* ---------- stroke-order animation (hanzi-writer, lazy-loaded) ---------- */
   var AB = document.body.getAttribute("data-audio-base") || "audio/";
   var STROKE_BASE = AB.replace(/audio\/$/, "strokes/");

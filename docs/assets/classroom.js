@@ -4,6 +4,7 @@
  *   window.RCD_CLASSROOM = "inbox"    /inbox     站内信:通知(作业布置/完成/评语/到期…)+ 师生私信
  *   window.RCD_CLASSROOM = "review"   /review    生词复习:生词本上的间隔重复(排期见 assets/srs.js),老师能看到计数摘要
  *   课后笔记:老师在 /teacher 的 Notes 写,学生在 /homework?note=<id> 看;生词由学生端导入复习(见 LESSON NOTES 一节)
+ *   window.RCD_CLASSROOM = "text"     /text      老师自己出的课文(?id=<textId>[&hw=<assignmentId>]),见 TEACHER TEXTS 一节
  *   课文页带 ?hw=<assignmentId>                   做作业:顶部作业条 + 收测验/跟读成绩 + 存录音
  * 数据结构和权限见 firestore.rules;录音存 Workers KV 见 functions/api/rec.js。 */
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -31,6 +32,7 @@ export function start(ctx) {
     else if (mode === "teacher") Teacher.boot();
     else if (mode === "inbox") Inbox.boot();
     else if (mode === "review") Review.boot();
+    else if (mode === "text") Own.boot();
     else Reading.boot();
   });
 }
@@ -794,7 +796,8 @@ const Student = {
       if (!ok) lead = false;
       const btn = t.type === "words"
         ? '<button class="cl-btn ' + cls + '" data-quiz="' + i + '">' + ic(ok ? "rotate-ccw" : "book-a") + (ok ? "Redo quiz" : "Start word quiz") + "</button>"
-        : '<a class="cl-btn ' + cls + '" href="texts/' + esc(t.slug) + "?hw=" + esc(a.id) + (t.type === "speak" ? "#hw-speak" : "#hw-read") + '">' +
+        : '<a class="cl-btn ' + cls + '" href="' + esc(t.tx ? "text?id=" + encodeURIComponent(t.tx) + "&hw=" + encodeURIComponent(a.id) : "texts/" + t.slug + "?hw=" + a.id) +
+          (t.type === "speak" ? "#hw-speak" : "#hw-read") + '">' +
           ic(t.type === "speak" ? "mic" : "book-open") + (ok ? "Open again" : "Open reading") + "</a>";
       h += '<div class="cl-trow' + (ok ? " ok" : "") + '"><span class="cl-ti' + (ok ? " ok" : "") + '">' + ic(ok ? "check" : TASK_IC[t.type]) + "</span>" +
         '<div class="cl-trow-b"><b>' + esc(taskLabel(t)) + "</b><small>" + esc(sub2) + "</small></div>" +
@@ -918,7 +921,8 @@ const Student = {
 /* ================= READING PAGE (?hw=) =================
  * Readings are the SEO pages: no Shoelace here, so everything below must look right as plain HTML + style.css. */
 const Reading = {
-  async boot() {
+  /** pre = { a, sub, tx } when the page already loaded the homework (a teacher's own text, /text) */
+  async boot(pre) {
     const aid = new URLSearchParams(location.search).get("hw");
     const art = $("article.reading");
     if (!aid || !art) return;
@@ -936,15 +940,22 @@ const Reading = {
       $("#hw-signin").addEventListener("click", () => C.openSignin());
       return;
     }
-    try {
-      const [as, ss] = await Promise.all([getDoc(doc(db(), "assignments", aid)), getDoc(doc(db(), "submissions", aid))]);
-      if (!as.exists()) { bar.remove(); return; }
-      this.a = Object.assign({ id: aid }, as.data());
-      this.sub = ss.exists() ? ss.data() : { tasks: {} };
-    } catch (e) { bar.remove(); return; }
-    if (this.a.studentId !== user.uid) { bar.remove(); return; }
+    if (pre) {
+      if (!pre.a) { bar.remove(); document.body.classList.remove("has-hw"); return; }
+      this.a = pre.a; this.sub = pre.sub || { tasks: {} };
+    } else {
+      try {
+        const [as, ss] = await Promise.all([getDoc(doc(db(), "assignments", aid)), getDoc(doc(db(), "submissions", aid))]);
+        if (!as.exists()) { bar.remove(); return; }
+        this.a = Object.assign({ id: aid }, as.data());
+        this.sub = ss.exists() ? ss.data() : { tasks: {} };
+      } catch (e) { bar.remove(); return; }
+    }
+    if (this.a.studentId !== user.uid) { bar.remove(); document.body.classList.remove("has-hw"); return; }
+    this.tx = (pre && pre.tx) || "";
     this.slug = location.pathname.split("/").pop().replace(/\.html$/, "");
-    this.mine = this.a.tasks.map((t, i) => ({ t, i })).filter((x) => x.t.slug === this.slug && x.t.type !== "words");
+    // a reading page's tasks are the ones for its slug; a teacher's own text (/text) matches by text id
+    this.mine = this.a.tasks.map((t, i) => ({ t, i })).filter((x) => (this.tx ? x.t.tx === this.tx : !x.t.tx && x.t.slug === this.slug) && x.t.type !== "words");
     this.bar = bar;
     this.mark();
     this.render();
@@ -995,7 +1006,7 @@ const Reading = {
     this.bar.innerHTML = '<div class="hw-row"><span class="hw-ic">' + ic(done ? "circle-check" : "clipboard-list") + "</span>" +
       '<div class="hw-head"><span class="hw-k">' + (done ? "Homework done" : "Homework") + '</span><span class="hw-t">' + esc(a.title) + "</span></div>" +
       '<span class="hw-p" title="' + s.nDone + " of " + s.n + ' tasks done"><b>' + s.nDone + "</b>/" + s.n + "</span>" +
-      '<a class="cl-btn cl-btn--sm hw-all" href="../homework?a=' + esc(a.id) + '">' + (done ? "See results" : "All tasks") + ic("arrow-right") + "</a></div>" +
+      '<a class="cl-btn cl-btn--sm hw-all" href="' + ROOT + "homework?a=" + esc(a.id) + '">' + (done ? "See results" : "All tasks") + ic("arrow-right") + "</a></div>" +
       (items ? '<div class="hw-items">' + items + "</div>" : "");
     $$("[data-go]", this.bar).forEach((b) => b.addEventListener("click", () => this.go(b.getAttribute("data-go"))));
     $$("[data-mark]", this.bar).forEach((b) => b.addEventListener("click", () => busy(b, "Saving…", () =>
@@ -1495,10 +1506,10 @@ const Teacher = {
   notify(list) { return notify(list, this.tName()); },
   async load() {
     const uid = user.uid;
-    const [cls, inv, enr, tpl, asg, subs, notes] = await Promise.all([
+    const [cls, inv, enr, tpl, asg, subs, notes, texts] = await Promise.all([
       qAll("classes", "teacherId", uid), qAll("invites", "teacherId", uid), qAll("enrollments", "teacherId", uid),
       qAll("templates", "teacherId", uid), qAll("assignments", "teacherId", uid), qAll("submissions", "teacherId", uid),
-      qAll("notes", "teacherId", uid)]);
+      qAll("notes", "teacherId", uid), qAll("texts", "teacherId", uid)]);
     if (!cls.length) {
       // 第一次进来:自动建一个班 + 邀请码。同一批写入:登录后页面会自动刷新一次,
       // 分两次写的话刷新可能正好打断在中间,留下一个没有邀请码的班
@@ -1519,6 +1530,7 @@ const Teacher = {
     this.templates = tpl.sort((a, b) => (a.order || 0) - (b.order || 0) || a.created.localeCompare(b.created));
     this.asg = asg;
     this.notes = notes;
+    this.texts = texts.sort((a, b) => (b.updated || "").localeCompare(a.updated || ""));
     this.subs = {};
     subs.forEach((s) => { this.subs[s.id] = s; });
   },
@@ -1707,7 +1719,7 @@ const Teacher = {
           const bad = it && it.bad && it.bad.length ? '<div class="cl-bad">' + it.bad.map((b) =>
             '<span title="' + esc(b.kind) + '">' + esc(b.zh) + " <i>" + esc(b.py) + "</i></span>").join("") + "</div>" : "";
           return '<div class="cl-sent"><div class="cl-sent-t">' + esc(t.lines[k] || "") + "</div>" +
-            '<div class="cl-sent-a"><button class="cl-play" data-ref="' + esc(t.slug + "/" + si) + '">' + ic("volume-2") + "Model</button>" +
+            '<div class="cl-sent-a">' + (t.tx ? '<button class="cl-play" data-tts="' + esc(t.lines[k] || "") + '">' : '<button class="cl-play" data-ref="' + esc(t.slug + "/" + si) + '">') + ic("volume-2") + "Model</button>" +
             (it && it.rec ? '<button class="cl-play cl-play-s" data-rec="' + esc(it.rec) + '">' + ic("play") + "Student</button>" : "") +
             (it ? '<span class="cl-score sc-' + scoreCls(it.score) + '">' + it.score + "</span>" +
               '<span class="cl-muted">tones ' + (it.tone != null ? it.tone : "–") + " · sounds " + (it.phone != null ? it.phone : "–") +
@@ -1725,6 +1737,7 @@ const Teacher = {
       '<button class="cl-btn cl-btn--ghost cl-btn--danger" id="cl-del">' + ic("trash-2") + 'Delete<span class="cl-hide-sm">&nbsp;homework</span></button></div>';
     const m = this.modal(label, h, foot);
     $$("[data-ref]", m).forEach((b) => b.addEventListener("click", () => playUrl(ROOT + "audio/" + b.getAttribute("data-ref") + ".mp3")));
+    $$("[data-tts]", m).forEach((b) => b.addEventListener("click", () => ttsSay(b.getAttribute("data-tts"))));
     $$("[data-rec]", m).forEach((b) => b.addEventListener("click", () => playRec(b.getAttribute("data-rec"), b)));
     const fbBtn = $("#cl-fb-save", m);
     fbBtn.addEventListener("click", () => busy(fbBtn, "Saving…", async () => {
@@ -1889,10 +1902,11 @@ const Teacher = {
   tab_library(pane) {
     let h = '<div class="cl-pagebar"><div><h2 class="cl-h">Homework library <span class="zh">作业库</span></h2>' +
       '<p class="cl-muted">Build homework once, assign it to anyone, any day.</p></div>' +
-      '<button class="cl-btn cl-btn--primary" id="cl-newtpl">' + ic("plus") + "New homework</button></div>";
+      '<div class="cl-pagebar-a"><button class="cl-btn" data-txnew>' + ic("pencil") + "Write your own text</button>" +
+      '<button class="cl-btn cl-btn--primary" id="cl-newtpl">' + ic("plus") + "New homework</button></div></div>";
     if (!this.templates.length) {
       h += '<div class="cl-panel">' + blank("library", "Your library is empty",
-        "Make your first homework: pick a reading, then choose reading + quiz, read-aloud sentences and a word quiz.") + "</div>";
+        "Make your first homework: pick a reading — the site’s or one you wrote — then choose reading, read-aloud sentences and a word quiz.") + "</div>";
     }
     h += '<div class="cl-tpls">' + this.templates.map((t, i) => {
       const used = this.asg.filter((a) => a.templateId === t.id).length;
@@ -1908,7 +1922,9 @@ const Teacher = {
         iconBtn("copy", "Duplicate", 'data-dup="' + t.id + '"') +
         iconBtn("trash-2", "Delete", 'data-deltpl="' + t.id + '"', "cl-btn--danger") + "</div></footer></article>";
     }).join("") + "</div>";
+    h += this.textsSec();
     pane.innerHTML = h;
+    this.bindTexts(pane);
     $("#cl-newtpl", pane).addEventListener("click", () => this.editor(null));
     $$("[data-edit]", pane).forEach((b) => b.addEventListener("click", () => this.editor(this.templates.find((t) => t.id === b.getAttribute("data-edit")))));
     $$("[data-dup]", pane).forEach((b) => b.addEventListener("click", async () => {
@@ -1930,15 +1946,21 @@ const Teacher = {
       });
     }));
   },
-  async editor(tpl) {
+  /** Homework editor. opts.tx = start on that text of the teacher's own (Library → "Make homework"). */
+  async editor(tpl, opts) {
+    opts = opts || {};
     const pane = $("#cl-pane");
-    const draft = tpl ? JSON.parse(JSON.stringify(tpl)) : { title: "Homework " + (this.templates.length + 1), note: "", tasks: [] };
+    const own0 = opts.tx && (this.texts || []).find((x) => x.id === opts.tx);
+    const draft = tpl ? JSON.parse(JSON.stringify(tpl)) : { title: own0 ? own0.title : "Homework " + (this.templates.length + 1), note: "", tasks: [] };
+    this.markTab("library");
     skeleton(pane, "editor");
     const cat = await catalog();
     pane.removeAttribute("aria-busy");
     const bySlug = {};
     cat.forEach((t) => { bySlug[t.s] = t; });
     let level = 0, q = "", pick = null;
+    // src: "site" readings or the teacher's "own" texts; pickT = the own text being added
+    let src = own0 ? "own" : "site", pickT = own0 ? own0.id : null;
     const self = this;
     function draw() {
       let h = '<a class="cl-back" href="#library" id="cl-ed-back">' + ic("arrow-left") + "Homework library</a>" +
@@ -1957,7 +1979,16 @@ const Teacher = {
         '<div class="cl-ed-save"><button class="cl-btn cl-btn--primary" id="cl-ed-save">' + (tpl ? "Save changes" : "Save to library") + "</button>" +
         (tpl ? '<span class="cl-muted">Changes apply to homework you assign from now on.</span>' : "") + "</div></section>";
       h += '<section class="cl-panel cl-pad cl-pick"><h3 class="cl-h3">Add tasks from a reading</h3>';
-      if (!pick) {
+      const nOwn = (self.texts || []).length;
+      if (!pick && !pickT) {
+        h += '<div class="tx-src" role="group" aria-label="Readings">' +
+          '<button class="tx-src-b' + (src === "site" ? " on" : "") + '" data-src="site" aria-pressed="' + (src === "site") + '">' + ic("library") + "Site readings</button>" +
+          '<button class="tx-src-b' + (src === "own" ? " on" : "") + '" data-src="own" aria-pressed="' + (src === "own") + '">' + ic("pencil") + "My texts" +
+          (nOwn ? '<span class="tx-src-n">' + nOwn + "</span>" : "") + "</button></div>";
+      }
+      if (pickT) h += self.ownPickHtml(pickT);
+      else if (src === "own") h += self.ownListHtml();
+      else if (!pick) {
         h += '<div class="cl-search">' + ic("search") + '<input class="cl-in" id="cl-q" placeholder="Search readings (中文 or English)" value="' + esc(q) + '" autocomplete="off"></div>' +
           '<div class="cl-lv">' + [0, 1, 2, 3, 4, 5, 6].map((l) => '<button class="cl-lvc' + (l === level ? " on" : "") + '" data-lv="' + l + '">' +
             (l ? "HSK " + l : "All") + "</button>").join("") + "</div>";
@@ -2014,7 +2045,20 @@ const Teacher = {
       $$("[data-lv]").forEach((b) => b.addEventListener("click", () => { keep(); level = +b.getAttribute("data-lv"); draw(); }));
       bindPicks();
       const up = $("#cl-unpick");
-      if (up) up.addEventListener("click", () => { keep(); pick = null; draw(); });
+      if (up) up.addEventListener("click", () => { keep(); pick = null; pickT = null; draw(); });
+      $$("[data-src]").forEach((b) => b.addEventListener("click", () => { keep(); src = b.getAttribute("data-src"); draw(); }));
+      $$("[data-pickt]").forEach((b) => b.addEventListener("click", () => { keep(); pickT = b.getAttribute("data-pickt"); draw(); }));
+      const wr = $("[data-txnew-ed]");
+      if (wr) wr.addEventListener("click", () => self.textEditor(null));
+      const addT = $("#cl-addt");
+      if (addT) addT.addEventListener("click", () => {
+        keep();
+        const r = self.ownTasks(pickT, cat);
+        if (!r.length) return toast("Tick at least one task", true);
+        draft.tasks.push(...r);
+        pickT = null; draw();
+        toast("Added to the homework");
+      });
       const add = $("#cl-add");
       if (add) add.addEventListener("click", () => {
         keep();
@@ -2141,8 +2185,13 @@ const Teacher = {
     onChange($("#cl-spread", pane), (e) => { S.spread = e.target.value; redraw(); });
     onChange($("#cl-due", pane), (e) => { S.due = e.target.value === "none" ? "" : e.target.value; redraw(); });
     const go = $("#cl-go", pane);
-    if (go) go.addEventListener("click", () => busy(go, "Assigning " + plan.length + "…", async () => {
+    if (go) go.addEventListener("click", () => {
+      const lost = this.lostTexts(plan);
+      if (lost.length) return toast("“" + lost.join("”, “") + "” uses a text you deleted — edit it in the library first", true);
+      return busy(go, "Assigning " + plan.length + "…", async () => {
       try {
+        // texts of the teacher's own in this homework: let these students read them (before the homework appears)
+        await this.grantTexts(plan);
         const now = new Date().toISOString();
         const made = [];
         for (let i = 0; i < plan.length; i += 400) {
@@ -2171,7 +2220,8 @@ const Teacher = {
         S.tpls = []; S.studs = [];
         this.show("progress");
       } catch (e) { fail(e); }
-    }));
+      });
+    });
   },
   plan() {
     const S = this.sched;
@@ -2823,6 +2873,703 @@ Object.assign(Teacher, {
     });
   },
 });
+
+/* ================= TEACHER TEXTS (老师自己出课文) =================
+ * texts/{tid} = { teacherId, tn, title, level (0 = no level, 1–6 = HSK), body (Chinese), en (translation), words: [{z,p,e,g?}],
+ *                 sids: {studentUid: classId}, created, updated }   — rules + who can read: firestore.rules.
+ * Written in Library → "Write your own text"; it goes into homework like a site reading (template tasks carry tx = text id
+ * instead of slug: read = mark as read, speak = sentences by index + their text, words = a word quiz from its vocab).
+ * Assigning adds the students to sids (so they, and only they while still in that class, can read it).
+ * Students read it on /text?id=<tid>&hw=<aid>: same banner / toolbar / tap-a-word / read-aloud scoring as a site reading,
+ * drawn here from the text: words cut by longest match on note-dict.json (the teacher's own word list first), pinyin from the
+ * dictionary (a character on its own gets its usual reading — the teacher preview marks those), device voice for audio.
+ * Everything the teacher typed is stripped of < > and control characters before it is stored or drawn (the wordbook page
+ * renders words as HTML, and reader.js's popover builds HTML from data-* attributes). */
+const TX_MAX = { title: 80, body: 3000, en: 5000, words: 60, sents: 120, speak: 100 };
+const TX_END = "。！？!?", TX_CLOSE = "”’」』）)】》\"'", TX_OPEN = "“‘(（《【〈「『";
+/** Body text as stored: no markup characters, no control characters except newlines. */
+function cleanBody(s, n) {
+  return String(s == null ? "" : s).replace(/\r\n?/g, "\n").replace(/[<>\u0000-\u0009\u000b-\u001f\u007f]/g, "").slice(0, n || TX_MAX.body);
+}
+/** Sentences, in order, each { z, pb } (pb = first sentence of a paragraph). A very long run with no full stop is cut at a comma. */
+function splitSents(body, all) {
+  const out = [];
+  cleanBody(body).split(/\n+/).forEach((par) => {
+    par = par.trim();
+    if (!par) return;
+    const cs = Array.from(par);
+    let buf = "", first = true;
+    const push = () => { const z = buf.trim(); if (z) { out.push({ z, pb: first }); first = false; } buf = ""; };
+    for (let i = 0; i < cs.length; i++) {
+      buf += cs[i];
+      if (TX_END.indexOf(cs[i]) >= 0) {
+        while (i + 1 < cs.length && (TX_END.indexOf(cs[i + 1]) >= 0 || TX_CLOSE.indexOf(cs[i + 1]) >= 0)) buf += cs[++i];
+        push();
+      } else if ("，,；;".indexOf(cs[i]) >= 0 && Array.from(buf).length >= 80) push();
+    }
+    push();
+  });
+  return all ? out : out.slice(0, TX_MAX.sents);
+}
+const hanCount = (s) => Array.from(String(s || "")).filter((c) => HAN_RE.test(c)).length;
+/** A text's words as the reader trusts them (rules can't look inside the list). g = pinyin pieced from characters, unchecked. */
+function textWords(t) {
+  const out = [], seen = new Set();
+  (Array.isArray(t && t.words) ? t.words : []).slice(0, TX_MAX.words).forEach((w) => {
+    const z = cleanZ(w && w.z);
+    if (!z || seen.has(z)) return;
+    seen.add(z);
+    out.push({ z, p: cleanTxt(w.p, NOTE_MAX.p), e: cleanTxt(w.e, NOTE_MAX.e), g: !!(w && w.g) });
+  });
+  return out;
+}
+const txLevel = (l) => (l >= 1 && l <= 6 ? "HSK " + l : "");
+const txGlyph = (t) => (Array.from(t.title || "").find((c) => HAN_RE.test(c)) || Array.from(cleanBody(t.body)).find((c) => HAN_RE.test(c)) || "文");
+const txColor = (l) => (l >= 1 && l <= 6 ? "var(--lvl" + l + ")" : "var(--red)");
+/* pinyin → one syllable per character (speak.js scores character by character), as build.py's split_pinyin */
+const PY_T = {};
+["aāáǎà", "eēéěè", "iīíǐì", "oōóǒò", "uūúǔù", "üǖǘǚǜ"].forEach((g) => Array.from(g).slice(1).forEach((m, i) => { PY_T[m] = [g[0], i + 1]; }));
+function splitPy(py, n, S) {
+  if (!S || !py || !n) return null;
+  const s = String(py).normalize("NFC").toLowerCase().replace(/v/g, "ü");
+  const hard = new Set(), chars = [];
+  for (const ch of s) { if (" '’-".indexOf(ch) >= 0) { hard.add(chars.length); continue; } chars.push(ch); }
+  const base = chars.map((c) => (PY_T[c] ? PY_T[c][0] : c));
+  const L = base.length;
+  const best = Array.from({ length: L + 1 }, () => new Array(n + 1).fill(null));
+  best[0][0] = [0, -1];
+  for (let i = 0; i < L; i++) for (let k = 0; k < n; k++) {
+    if (!best[i][k]) continue;
+    for (let j = i + 1; j <= Math.min(L, i + 6); j++) {
+      let cut = false;
+      for (let h = i + 1; h < j; h++) if (hard.has(h)) cut = true;
+      if (cut) break;
+      const syl = base.slice(i, j).join("");
+      if (!S.has(syl)) continue;
+      let pen = chars.slice(i, j).filter((c) => PY_T[c]).length > 1 ? 5 : 0;
+      if (i > 0 && !hard.has(i) && "aoe".indexOf(syl[0]) >= 0) pen += 1;
+      if (syl === "r") pen += 2;
+      const v = best[i][k][0] + pen;
+      if (!best[j][k + 1] || v < best[j][k + 1][0]) best[j][k + 1] = [v, i];
+    }
+  }
+  if (!best[L][n]) return null;
+  const cuts = [];
+  for (let j = L, k = n; k > 0; k--) { const i = best[j][k][1]; cuts.push(chars.slice(i, j).join("")); j = i; }
+  return cuts.reverse();
+}
+function toneOf(syl) { for (const c of String(syl || "")) if (PY_T[c]) return PY_T[c][1]; return 5; }
+/** Word cutter for one text: longest match, the teacher's own words first, then the site dictionary, then one character
+ *  (its usual pinyin, no meaning: src "c"). Tokens: { k: "w", z, p, e, syl, src } or { k: "p", z } (punctuation, Latin, digits). */
+function txSegmenter(D, own) {
+  const W = D.w || {}, Cc = D.c || {};
+  if (!D._S) { D._S = new Set(D.s || []); D._ml = Math.min(8, Math.max(1, ...Object.keys(W).map((k) => k.length))); }
+  const X = {};
+  (own || []).forEach((w) => { if (w.z && w.p) X[w.z] = w; });
+  const ml = Math.max(D._ml, ...Object.keys(X).map((k) => Array.from(k).length), 1);
+  return (s) => {
+    const cs = Array.from(s), out = [];
+    for (let i = 0; i < cs.length;) {
+      if (!HAN_RE.test(cs[i])) {
+        // a run of Latin letters / digits stays one token; Chinese punctuation one each
+        let j = i + 1;
+        if (/[A-Za-z0-9]/.test(cs[i])) while (j < cs.length && /[A-Za-z0-9 .'%-]/.test(cs[j]) && !HAN_RE.test(cs[j])) j++;
+        out.push({ k: "p", z: cs.slice(i, j).join("") });
+        i = j;
+        continue;
+      }
+      let hit = null;
+      for (let L = Math.min(ml, cs.length - i); L >= 1 && !hit; L--) {
+        const part = cs.slice(i, i + L);
+        if (!part.every((c) => HAN_RE.test(c))) continue;
+        const z = part.join("");
+        if (X[z]) hit = { z, p: X[z].p, e: X[z].e || "", src: "t", n: L };
+        else if (W[z]) hit = { z, p: W[z][0], e: W[z][1] || "", src: "d", n: L };
+      }
+      if (!hit) hit = { z: cs[i], p: Cc[cs[i]] || "", e: "", src: "c", n: 1 };
+      out.push(Object.assign({ k: "w" }, hit));
+      i += hit.n;
+    }
+    const ws = out.filter((t) => t.k === "w");
+    ws.forEach((t) => {
+      const parts = t.n > 1 ? splitPy(t.p, t.n, D._S) : (/\s/.test(t.p.trim()) ? null : [t.p]);
+      t.syl = parts ? parts.join(" ") : "";
+    });
+    // 一 / 不 on their own: tone change before the next syllable (the dictionary keeps one reading for each)
+    out.forEach((t, i) => {
+      if (t.k !== "w" || t.src === "t" || (t.z !== "一" && t.z !== "不")) return;
+      const nx = out[i + 1] && out[i + 1].k === "w" ? out[i + 1] : null;
+      const tn = nx ? toneOf((nx.syl || nx.p).split(" ")[0]) : 0;
+      t.p = t.z === "不" ? (tn === 4 ? "bú" : "bù") : (tn === 4 ? "yí" : tn >= 1 && tn <= 3 ? "yì" : "yī");
+      t.syl = t.p;
+    });
+    return out;
+  };
+}
+/** One sentence as a reading draws it (build.py sentence_html): words with ruby pinyin grouped with their punctuation so a
+ *  line never starts with a full stop; data-si = sentence number for read-aloud homework; data-tts = no recording, device voice. */
+function txSentHtml(toks, si, en, o) {
+  o = o || {};
+  const units = [];
+  let prefix = "", say = "";
+  toks.forEach((t) => {
+    say += t.z;
+    if (t.k === "p") {
+      const h = '<span class="punct">' + esc(t.z) + "</span>";
+      if (TX_OPEN.indexOf(t.z) >= 0) prefix += h;
+      else if (units.length) units[units.length - 1] += h;
+      else prefix += h;
+      return;
+    }
+    units.push(prefix + '<span class="w' + (o.guess && t.src === "c" ? " tx-guess" : "") + '" data-zh="' + esc(t.z) + '" data-py="' + esc(t.p) + '" data-en="' + esc(t.e) + '"' +
+      (t.syl ? ' data-syl="' + esc(t.syl) + '"' : "") + "><ruby>" + esc(t.z) + "<rt>" + esc(t.p) + "</rt></ruby></span>");
+    prefix = "";
+  });
+  if (prefix) units.push(prefix);
+  const sayA = esc(say.trim());
+  return '<div class="sent' + (o.pb ? " tx-pb" : "") + '"><div class="zh-line" data-say="' + sayA + '"' + (si != null ? ' data-si="' + esc(si) + '"' : "") + ">" +
+    units.map((u) => '<span class="nb">' + u + "</span>").join("") +
+    (o.noPlay ? "" : '<button class="s-play" data-say="' + sayA + '" data-tts title="Play sentence">🔊</button>') + "</div>" +
+    (en ? '<div class="en-line">' + esc(en) + "</div>" : "") + "</div>";
+}
+/** English lines under their sentences when the translation has exactly one line per sentence; otherwise one block. */
+function txEnglish(t, n) {
+  const en = cleanBody(t.en, TX_MAX.en).trim();
+  if (!en) return { lines: null, block: "" };
+  const ls = en.split(/\n+/).map((x) => x.trim()).filter(Boolean);
+  return ls.length === n ? { lines: ls, block: "" } : { lines: null, block: en };
+}
+
+/* ---------- teacher: My texts (Library tab), the text editor, adding a text to homework ---------- */
+Object.assign(Teacher, {
+  textUse(id) {
+    return { tpls: this.templates.filter((t) => t.tasks.some((x) => x.tx === id)), asg: this.asg.filter((a) => (a.tasks || []).some((x) => x.tx === id)) };
+  },
+  textsSec() {
+    const ts = this.texts || [];
+    let h = '<div class="cl-pagebar tx-bar"><div><h2 class="cl-h">My texts <span class="zh">我的课文</span>' + (ts.length ? ' <span class="cl-count">' + ts.length + "</span>" : "") + "</h2>" +
+      '<p class="cl-muted">Write a short text of your own — students read it with pinyin, tap words, read it aloud and quiz its words.</p></div>' +
+      (ts.length ? '<button class="cl-btn" data-txnew>' + ic("plus") + "New text</button>" : "") + "</div>";
+    if (!ts.length) {
+      return h + '<div class="cl-panel">' + blank("pencil", "No texts of your own yet",
+        "Paste a dialogue or a short story in Chinese. Pinyin and word meanings fill in from the site’s dictionary.",
+        '<button class="cl-btn cl-btn--primary" data-txnew>' + ic("pencil") + "Write your own text</button>") + "</div>";
+    }
+    return h + '<div class="cl-tpls tx-cards">' + ts.map((t) => {
+      const n = splitSents(t.body).length, ws = textWords(t), u = this.textUse(t.id);
+      const facts = [hanCount(t.body) + " characters", n + (n === 1 ? " sentence" : " sentences"), ws.length ? ws.length + (ws.length === 1 ? " word" : " words") : ""].filter(Boolean);
+      return '<article class="cl-tpl tx-card" id="tx-' + esc(t.id) + '"><header class="cl-tpl-h"><span class="tx-glyph" style="--tc:' + txColor(t.level) + '" aria-hidden="true">' + esc(txGlyph(t)) + "</span>" +
+        '<div class="cl-tpl-hb"><b class="cl-tpl-t">' + esc(t.title) + "</b>" +
+        '<span class="cl-tpl-m">' + (t.level ? '<span class="cl-lvb l' + t.level + '">HSK ' + t.level + "</span>" : '<span class="tx-lv0">No level</span>') + facts.join(" · ") + "</span></div></header>" +
+        '<p class="tx-snip" lang="zh-CN">' + esc(clip(cleanBody(t.body).replace(/\s*\n+\s*/g, ""), 90)) + "</p>" +
+        '<span class="cl-used' + (u.tpls.length ? "" : " none") + '">' + ic("library") + (u.tpls.length ? "In " + u.tpls.length + " homework" + (u.asg.length ? " · assigned " + u.asg.length + "×" : "") : "Not in any homework yet") + "</span>" +
+        '<footer class="cl-tpl-f"><button class="cl-btn cl-btn--sm cl-btn--primary" data-txhw="' + esc(t.id) + '">' + ic("calendar-plus") + "Make homework</button>" +
+        '<div class="cl-tpl-btn"><button class="cl-btn cl-btn--sm" data-txedit="' + esc(t.id) + '">' + ic("pencil") + "Edit</button>" +
+        iconLink("eye", "Preview as a student", "./text?id=" + encodeURIComponent(t.id), "tx-prevlink") +
+        iconBtn("trash-2", "Delete text", 'data-txdel="' + esc(t.id) + '"', "cl-btn--danger") + "</div></footer></article>";
+    }).join("") + "</div>";
+  },
+  bindTexts(pane) {
+    $$("[data-txnew]", pane).forEach((b) => b.addEventListener("click", () => this.textEditor(null)));
+    $$("[data-txedit]", pane).forEach((b) => b.addEventListener("click", () => this.textEditor(this.texts.find((t) => t.id === b.getAttribute("data-txedit")))));
+    $$("[data-txhw]", pane).forEach((b) => b.addEventListener("click", () => this.editor(null, { tx: b.getAttribute("data-txhw") })));
+    $$("[data-txdel]", pane).forEach((b) => b.addEventListener("click", () => this.deleteText(b.getAttribute("data-txdel"), b)));
+    $$(".tx-prevlink", pane).forEach((a) => a.setAttribute("target", "_blank"));
+  },
+  async deleteText(id, btn) {
+    const t = this.texts.find((x) => x.id === id);
+    if (!t) return;
+    const u = this.textUse(id);
+    const used = u.asg.length ? " It’s in " + u.asg.length + " assigned homework — students won’t be able to open it any more." :
+      u.tpls.length ? " " + u.tpls.length + " homework in your library use it." : "";
+    if (!(await this.confirmDlg({ title: "Delete this text?", danger: true, ok: "Delete text", body: "“" + esc(t.title) + "” is deleted for good." + esc(used) }))) return;
+    return busy(btn, "", async () => {
+      try {
+        await deleteDoc(doc(db(), "texts", id));
+        this.texts = this.texts.filter((x) => x !== t);
+        toast("Text deleted");
+        this.show("library");
+      } catch (e) { fail(e); }
+    });
+  },
+  /* homework editor, right panel, "My texts" */
+  ownListHtml() {
+    const ts = this.texts || [];
+    if (!ts.length) {
+      return '<div class="tx-none">' + ic("pencil") + "<div><b>No texts of your own yet</b><p>Write one — a dialogue, a story, anything — then add it here like a site reading.</p>" +
+        '<button class="cl-btn cl-btn--sm cl-btn--primary" data-txnew-ed>' + ic("pencil") + "Write your own text</button></div></div>";
+    }
+    return '<div class="cl-res tx-res">' + ts.map((t) => '<button class="cl-resi" data-pickt="' + esc(t.id) + '"><span class="tx-glyph tx-glyph--sm" style="--tc:' + txColor(t.level) + '" aria-hidden="true">' + esc(txGlyph(t)) + "</span>" +
+      "<b>" + esc(t.title) + "</b><span>" + (t.level ? "HSK " + t.level + " · " : "") + splitSents(t.body).length + " sentences" + (textWords(t).length ? " · " + textWords(t).length + " words" : "") + "</span>" + ic("chevron-right") + "</button>").join("") + "</div>";
+  },
+  ownPickHtml(id) {
+    const t = (this.texts || []).find((x) => x.id === id);
+    if (!t) return '<p class="cl-muted">This text was deleted.</p>';
+    const ss = splitSents(t.body), ws = textWords(t).filter((w) => w.p && w.e);
+    return '<div class="cl-pickh">' + iconBtn("arrow-left", "Back to readings", 'id="cl-unpick"') +
+      '<div class="cl-pickh-b">' + (t.level ? '<span class="cl-lvb l' + t.level + '">HSK ' + t.level + "</span>" : "") + "<b>" + esc(t.title) + "</b><span>Your text</span></div>" +
+      '<a class="cl-btn cl-btn--ghost cl-btn--sm" href="./text?id=' + encodeURIComponent(t.id) + '" target="_blank" rel="noopener">Preview' + ic("external-link") + "</a></div>" +
+      '<label class="cl-opt"><input type="checkbox" id="cl-t-read" checked><span class="cl-ti">' + ic("book-open") + "</span><span><b>Read</b><small>With pinyin and tap-a-word — the student marks it read</small></span></label>" +
+      '<label class="cl-opt"><input type="checkbox" id="cl-t-speak" checked><span class="cl-ti">' + ic("mic") + "</span><span><b>Read aloud</b><small>Pick sentences — scored and recorded</small></span></label>" +
+      '<div class="cl-optl" id="cl-t-sents">' + ss.map((x, i) => {
+        const long = Array.from(x.z).length > TX_MAX.speak || hanCount(x.z) < 1;
+        return '<label' + (long ? ' class="is-off" title="Too long to score — split it with a full stop"' : "") + '><input type="checkbox" value="' + i + '"' + (i < 3 && !long ? " checked" : "") + (long ? " disabled" : "") + "> <span>" + esc(x.z) + "</span></label>";
+      }).join("") + "</div>" +
+      '<label class="cl-opt' + (ws.length ? "" : " is-off") + '"><input type="checkbox" id="cl-t-words"' + (ws.length ? " checked" : " disabled") + '><span class="cl-ti">' + ic("book-a") + "</span><span><b>Word quiz</b><small>" +
+      (ws.length ? "Pick words — four-choice meanings" : "Add words to the text first (Edit → Words)") + "</small></span></label>" +
+      (ws.length ? '<div class="cl-optl cl-optw" id="cl-t-words-l">' + ws.map((w, i) => '<label><input type="checkbox" value="' + i + '" checked> <span>' + esc(w.z) + " <i>" + esc(w.p) + "</i></span></label>").join("") + "</div>" : "") +
+      '<button class="cl-btn cl-btn--primary" id="cl-addt">' + ic("plus") + "Add to homework</button>";
+  },
+  ownTasks(id, cat) {
+    const t = this.texts.find((x) => x.id === id);
+    if (!t) return [];
+    const ss = splitSents(t.body), ws = textWords(t).filter((w) => w.p && w.e);
+    const base = { tx: t.id, title_zh: t.title, title_en: "", level: t.level || 0 };
+    const out = [];
+    if ($("#cl-t-read").checked) out.push(Object.assign({ type: "read", quiz: [] }, base));
+    const sents = $$("#cl-t-sents input:checked").map((x) => +x.value);
+    if ($("#cl-t-speak").checked && sents.length) out.push(Object.assign({ type: "speak", sents, lines: sents.map((i) => ss[i].z) }, base));
+    const pickW = $$("#cl-t-words-l input:checked").map((x) => ws[+x.value]).map((w) => ({ z: w.z, p: w.p, e: w.e }));
+    const wq = $("#cl-t-words");
+    if (wq && wq.checked && pickW.length) {
+      // wrong answers: meanings of other words at about the same level (the text's own other words first)
+      const lv = t.level || 2;
+      const near = [].concat.apply([], cat.filter((c) => Math.abs(c.l - lv) <= 1).slice(0, 80).map((c) => c.v)).map((w) => w[2]);
+      const pool = Array.from(new Set(ws.map((w) => w.e).concat(shuffle(near)))).filter((e) => pickW.every((w) => w.e !== e)).slice(0, 12);
+      out.push(Object.assign({ type: "words", words: pickW, pool }, base));
+    }
+    return out;
+  },
+
+  /** Write / edit a text. Layout as the lesson-note editor: the form, the word list (auto-filled), a live preview, a sticky save bar. */
+  async textEditor(tx) {
+    const pane = $("#cl-pane");
+    this.markTab("library");
+    skeleton(pane, "editor");
+    const D = (await noteDict()) || { w: {}, c: {}, s: [] };
+    pane.removeAttribute("aria-busy");
+    const self = this;
+    const lookup = (z) => {
+      const hit = D.w[z];
+      if (hit) return { p: hit[0], e: hit[1], sp: "dict", se: "dict" };
+      const syl = Array.from(z).filter((c) => c !== "·").map((c) => D.c[c]);
+      const p = syl.length && syl.every(Boolean) ? syl.map((x, i) => (i && /^[aeoāáǎàēéěèōóǒò]/.test(x) ? "'" : "") + x).join("") : "";
+      return { p, e: "", sp: p ? "guess" : "", se: "" };
+    };
+    const draft = tx ? { title: tx.title || "", level: tx.level || 0, body: cleanBody(tx.body), en: cleanBody(tx.en, TX_MAX.en),
+      words: textWords(tx).map((w) => ({ z: w.z, p: w.p, e: w.e, sp: w.g ? "guess" : "hand", se: "hand" })) }
+      : { title: "", level: 0, body: "", en: "", words: [] };
+    const collect = () => JSON.stringify([draft.title, draft.level, draft.body, draft.en, draft.words.map((w) => [w.z, w.p, w.e, w.sp === "guess"])]);
+    let saved = false;
+    const lvOpts = [["0", "No level"]].concat([1, 2, 3, 4, 5, 6].map((l) => [String(l), "HSK " + l]));
+    function draw() {
+      pane.innerHTML = '<a class="cl-back" href="#library" id="tx-back">' + ic("arrow-left") + "Homework library</a>" +
+        '<div class="nt-ed tx-ed"><section class="cl-panel cl-pad nt-ed-main"><h2 class="cl-h">' + (tx ? "Edit text" : "Write your own text") + "</h2>" +
+        '<div class="tx-ed-row"><div><label class="cl-lbl" for="tx-title">Title</label>' +
+        '<input class="cl-in" id="tx-title" maxlength="' + TX_MAX.title + '" placeholder="e.g. 周末去爬山 · A weekend hike" value="' + esc(draft.title) + '"></div>' +
+        selectIn("tx-level", String(draft.level || 0), lvOpts, "Level") + "</div>" +
+        '<div class="tx-lblrow"><label class="cl-lbl" for="tx-body">Chinese text</label><span class="tx-count" id="tx-count" aria-live="polite"></span></div>' +
+        '<textarea class="cl-in tx-body-in" id="tx-body" lang="zh-CN" rows="9" maxlength="' + TX_MAX.body + '" placeholder="上个周末，我和朋友去爬山。山不高，可是风景很美。我们在山上吃了午饭，下午三点才回家。">' + esc(draft.body) + "</textarea>" +
+        '<p class="nt-add-hint">Paste or type it. A new line starts a new paragraph; sentences end at 。！？</p>' +
+        '<label class="cl-lbl" for="tx-en">English translation <span class="cl-opt-l">optional</span></label>' +
+        '<textarea class="cl-in" id="tx-en" rows="4" maxlength="' + TX_MAX.en + '" placeholder="Last weekend my friend and I went hiking…">' + esc(draft.en) + "</textarea>" +
+        '<p class="nt-add-hint">One line per sentence puts each line under its sentence; otherwise students see it as one block.</p></section>' +
+        '<section class="cl-panel cl-pad nt-ed-words"><div class="nt-ed-h"><h3 class="cl-h3">Words <span class="cl-count" id="nt-wn"></span> <span class="cl-opt-l">optional</span></h3>' +
+        '<span class="cl-muted">Glossed for students, and the word quiz</span></div>' +
+        '<div class="nt-add"><label class="sr-only" for="nt-add-in">Add words</label><span class="nt-add-in">' + ic("plus") +
+        '<input class="cl-in" id="nt-add-in" lang="zh-CN" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Type a word, or paste a list"></span>' +
+        '<button class="cl-btn" id="nt-add-go">Add</button></div>' +
+        '<div class="tx-suggest"><button class="cl-btn cl-btn--sm" id="tx-pick">' + ic("wand-sparkles") + "Pick words from the text</button>" +
+        '<span class="nt-add-hint">Pinyin and meaning fill in from the site’s dictionary. A word’s pinyin here also fixes it in the text.</span></div>' +
+        '<div class="nt-wl-ed" id="nt-wl"></div><p class="nt-wsum" id="nt-wsum" aria-live="polite"></p></section>' +
+        '<section class="cl-panel cl-pad tx-prev-p"><div class="nt-ed-h"><h3 class="cl-h3">' + ic("eye") + "How students see it</h3>" +
+        '<span class="cl-muted" id="tx-prev-m"></span></div><div class="tx-prev text-body" id="tx-prev" lang="zh-CN"></div></section>' +
+        '<div class="nt-ed-bar"><p class="nt-ed-info">' + ic("info") + '<span id="nt-info"></span></p>' +
+        '<button class="cl-btn cl-btn--ghost" id="tx-cancel">Cancel</button><button class="cl-btn cl-btn--primary" id="tx-save">' + ic("check") + (tx ? "Save changes" : "Save text") + "</button></div></div>";
+      drawWords(); preview(); bind();
+    }
+    function info() {
+      const el = $("#nt-info");
+      if (!el) return;
+      const u = tx ? self.textUse(tx.id) : null;
+      el.textContent = u && u.asg.length ? "Students with this text in their homework see your changes. Read-aloud sentences you change or remove stay in their homework as they were."
+        : tx ? "Changes show the next time a student opens it." : "Saved texts go in your library — add one to a homework to assign it.";
+    }
+    let pT = 0;
+    function preview() {
+      clearTimeout(pT);
+      const el = $("#tx-prev"), m = $("#tx-prev-m"), cnt = $("#tx-count");
+      if (!el) return;
+      const ss = splitSents(draft.body), n = hanCount(draft.body), len = Array.from(draft.body).length;
+      cnt.textContent = len ? n + " characters · " + ss.length + (ss.length === 1 ? " sentence" : " sentences") + (len > TX_MAX.body * 0.9 ? " · " + (TX_MAX.body - len) + " left" : "") : "";
+      if (!ss.length) { el.innerHTML = '<div class="cl-ed-none">' + ic("book-open") + "Your text shows here with pinyin, the way students read it.</div>"; m.textContent = ""; return; }
+      const seg = txSegmenter(D, draft.words.filter((w) => w.p));
+      let guess = 0;
+      el.innerHTML = ss.map((x, i) => { const tk = seg(x.z); guess += tk.filter((t) => t.src === "c").length; return txSentHtml(tk, null, "", { pb: x.pb && i > 0, guess: true, noPlay: true }); }).join("");
+      m.innerHTML = guess ? '<span class="tx-guess-k">' + ic("circle-alert") + guess + " character" + (guess === 1 ? "" : "s") + " with a guessed reading</span>" : "";
+    }
+    const previewSoon = () => { clearTimeout(pT); pT = setTimeout(preview, 250); };
+    function rowHtml(w, i) {
+      const known = !!D.w[w.z], g = w.sp === "guess";
+      return '<div class="nt-w" data-i="' + i + '"><input class="cl-in nt-w-z" lang="zh-CN" maxlength="' + NOTE_MAX.z + '" value="' + esc(w.z) + '" aria-label="Word ' + (i + 1) + ', Chinese">' +
+        '<span class="tx-pyc"><input class="cl-in nt-w-p' + (g ? " is-guess" : "") + (w.p ? "" : " is-missing") + '" maxlength="' + NOTE_MAX.p + '" value="' + esc(w.p) + '" placeholder="pinyin"' +
+        ' aria-label="Pinyin of ' + esc(w.z) + '" autocapitalize="off" autocomplete="off" spellcheck="false">' +
+        (g ? '<button class="tx-chk" data-wok="' + i + '" title="Pieced together from the single characters — check it, then tap to confirm" aria-label="Pinyin of ' + esc(w.z) + ' to check — tap to confirm">待核对</button>' : "") + "</span>" +
+        '<input class="cl-in nt-w-e' + (w.e ? "" : " is-missing") + '" maxlength="' + NOTE_MAX.e + '" value="' + esc(w.e) + '" placeholder="' + (known ? "meaning" : "meaning — not in the dictionary") + '" aria-label="Meaning of ' + esc(w.z) + '">' +
+        '<span class="nt-w-a">' + (known ? iconBtn("volume-2", "Listen", 'data-wplay="' + i + '"') : '<span class="nt-w-gap"></span>') +
+        iconBtn("x", "Remove " + w.z, 'data-wrm="' + i + '"') + "</span></div>";
+    }
+    function wsum() {
+      const el = $("#nt-wsum");
+      if (!el) return;
+      const ws = draft.words, d = ws.filter((w) => w.sp === "dict" && w.se === "dict" && w.p && w.e).length;
+      const chk = ws.filter((w) => w.sp === "guess").length, miss = ws.filter((w) => !w.p || !w.e).length;
+      $("#nt-wn").textContent = ws.length || "";
+      el.innerHTML = !ws.length ? "" : (d ? '<span class="nt-ok">' + ic("wand-sparkles") + d + " filled in from the dictionary</span>" : "") +
+        (chk ? '<span class="nt-chk">' + ic("circle-alert") + chk + " pinyin 待核对 (to check)</span>" : "") +
+        (miss ? '<span class="nt-chk">' + ic("circle-alert") + miss + " missing pinyin or meaning</span>" : "") +
+        (ws.length >= TX_MAX.words ? '<span class="nt-chk">' + TX_MAX.words + " words is the limit</span>" : "");
+    }
+    function drawWords() {
+      const el = $("#nt-wl");
+      el.innerHTML = draft.words.length ? '<div class="nt-wh" aria-hidden="true"><span>Word</span><span>Pinyin</span><span>Meaning</span></div>' + draft.words.map(rowHtml).join("")
+        : '<div class="cl-ed-none nt-wnone">' + ic("book-a") + "No words yet — they get a gloss, a star for the student’s review, and the word quiz.</div>";
+      wsum(); info();
+    }
+    function keep() {
+      const g = (id) => { const el = $("#" + id); return el ? el.value : ""; };
+      draft.title = g("tx-title"); draft.body = g("tx-body"); draft.en = g("tx-en");
+      const lv = parseInt(g("tx-level"), 10);
+      draft.level = lv >= 1 && lv <= 6 ? lv : 0;
+    }
+    function addItems(items, bad, quiet) {
+      const dup = [];
+      let added = 0, full = false, last = -1;
+      items.forEach((it) => {
+        if (!it.z) return;
+        const k = draft.words.findIndex((w) => w.z === it.z);
+        if (k >= 0) { dup.push(it.z); last = k; return; }
+        if (draft.words.length >= TX_MAX.words) { full = true; return; }
+        const L = lookup(it.z);
+        draft.words.push({ z: it.z, p: it.p || L.p, e: it.e || L.e, sp: it.p ? "hand" : L.sp, se: it.e ? "hand" : L.se });
+        added++; last = draft.words.length - 1;
+      });
+      drawWords(); previewSoon();
+      const row = last >= 0 && $('.nt-w[data-i="' + last + '"]');
+      if (row) { row.classList.remove("is-flash"); void row.offsetWidth; row.classList.add("is-flash"); if (added > 1 || dup.length) row.scrollIntoView({ block: "nearest" }); }
+      const msg = [];
+      if (dup.length && !quiet) msg.push("Already in the list: " + dup.join("、"));
+      if (full) msg.push("A text holds up to " + TX_MAX.words + " words");
+      if (bad && bad.length) msg.push("Skipped (no Chinese): " + clip(bad.join(" · "), 60));
+      if (msg.length) toast(msg.join(" — "), !added);
+      return added;
+    }
+    function bind() {
+      const back = async (e) => {
+        if (e) e.preventDefault();
+        keep();
+        if (collect() !== start && !saved && !(await self.confirmDlg({ title: "Discard this text?", icon: "circle-alert", ok: "Discard",
+          body: "Your changes to “" + esc(draft.title || "this text") + "” aren’t saved." }))) return;
+        self.show("library");
+      };
+      $("#tx-back").addEventListener("click", back);
+      $("#tx-cancel").addEventListener("click", () => back());
+      const body = $("#tx-body");
+      let composing = false;
+      body.addEventListener("compositionstart", () => { composing = true; });
+      body.addEventListener("compositionend", () => { composing = false; draft.body = body.value; previewSoon(); });
+      body.addEventListener("input", (e) => { draft.body = body.value; if (!composing && !e.isComposing) previewSoon(); });
+      const addIn = $("#nt-add-in");
+      const addNow = () => {
+        const v = addIn.value;
+        if (!v.trim()) { addIn.focus(); return; }
+        const r = parseWords(v);
+        if (!r.items.length) { toast("Type a word in Chinese characters", true); return; }
+        addItems(r.items, r.bad);
+        addIn.value = "";
+        addIn.focus();
+      };
+      addIn.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); addNow(); } });
+      addIn.addEventListener("paste", (e) => {
+        const t = (e.clipboardData || window.clipboardData).getData("text");
+        if (!/[\n,，、;；\t]/.test(t.trim())) return;
+        e.preventDefault();
+        const r = parseWords(t);
+        if (r.items.length) { const n = addItems(r.items, r.bad); if (n) toast("Added " + n + (n === 1 ? " word" : " words")); }
+        else toast("Nothing to add — paste words in Chinese characters", true);
+      });
+      $("#nt-add-go").addEventListener("click", addNow);
+      $("#tx-pick").addEventListener("click", () => {
+        keep();
+        const seg = txSegmenter(D, []), seen = new Set(draft.words.map((w) => w.z)), found = [];
+        splitSents(draft.body).forEach((x) => seg(x.z).forEach((t) => {
+          if (t.k === "w" && t.src === "d" && t.n > 1 && t.e && !seen.has(t.z)) { seen.add(t.z); found.push({ z: t.z, p: "", e: "" }); }
+        }));
+        if (!draft.body.trim()) return toast("Write the text first", true);
+        if (!found.length) return toast("No more dictionary words in the text — type any others above", true);
+        const room = Math.max(0, TX_MAX.words - draft.words.length);
+        const n = addItems(found.slice(0, Math.min(12, room)), null, true);
+        if (n) toast("Added " + n + (n === 1 ? " word" : " words") + " from the text" + (found.length > n ? " — tap again for more" : ""));
+      });
+      const wl = $("#nt-wl");
+      wl.addEventListener("input", (e) => {
+        const row = e.target.closest(".nt-w");
+        if (!row) return;
+        const w = draft.words[+row.getAttribute("data-i")];
+        if (e.target.classList.contains("nt-w-p")) {
+          w.p = e.target.value; w.sp = "hand"; e.target.classList.remove("is-guess");
+          const chk = $(".tx-chk", row); if (chk) chk.remove();
+          previewSoon();
+        } else if (e.target.classList.contains("nt-w-e")) { w.e = e.target.value; w.se = "hand"; }
+        else return;
+        e.target.classList.toggle("is-missing", !e.target.value.trim());
+        wsum();
+      });
+      wl.addEventListener("change", (e) => {
+        if (!e.target.classList.contains("nt-w-z")) return;
+        const i = +e.target.closest(".nt-w").getAttribute("data-i"), w = draft.words[i];
+        const z = cleanZ(e.target.value);
+        if (!z || z === w.z) { e.target.value = w.z; if (!z) toast("A word needs Chinese characters", true); return; }
+        if (draft.words.some((x, k) => k !== i && x.z === z)) { e.target.value = w.z; toast("Already in the list: " + z, true); return; }
+        const L = lookup(z);
+        w.z = z;
+        if (w.sp !== "hand" || !w.p) { w.p = L.p; w.sp = L.sp; }
+        if (w.se !== "hand" || !w.e) { w.e = L.e; w.se = L.se; }
+        drawWords(); previewSoon();
+        const nz = $('.nt-w[data-i="' + i + '"] .nt-w-p');
+        if (nz) nz.focus();
+      });
+      wl.addEventListener("click", (e) => {
+        const rm = e.target.closest("[data-wrm]"), pl = e.target.closest("[data-wplay]"), okb = e.target.closest("[data-wok]");
+        if (rm) { draft.words.splice(+rm.getAttribute("data-wrm"), 1); drawWords(); previewSoon(); addIn.focus({ preventScroll: true }); }
+        if (pl) sayWord(draft.words[+pl.getAttribute("data-wplay")].z);
+        if (okb) {
+          const i = +okb.getAttribute("data-wok"), w = draft.words[i];
+          if (!String(w.p).trim()) { toast("Type the pinyin first", true); return; }
+          w.sp = "hand"; drawWords();
+          const p2 = $('.nt-w[data-i="' + i + '"] .nt-w-p'); if (p2) p2.focus({ preventScroll: true });
+        }
+      });
+      const save = $("#tx-save");
+      save.addEventListener("click", () => self.saveText(tx, draft, keep, save, () => { saved = true; }));
+    }
+    draw();
+    const start = collect();
+    const tEl = $(tx ? "#tx-body" : "#tx-title");
+    if (tEl && !tx) tEl.focus({ preventScroll: true });
+    window.scrollTo({ top: Math.max(0, $("#cl-root").getBoundingClientRect().top + window.scrollY - 90) });
+  },
+  async saveText(tx, draft, keep, btn, done) {
+    keep();
+    const title = cleanTxt(draft.title, TX_MAX.title), body = cleanBody(draft.body).trim(), en = cleanBody(draft.en, TX_MAX.en).trim();
+    if (!title) { const el = $("#tx-title"); if (el) el.focus(); return toast("Give the text a title", true); }
+    if (hanCount(body) < 2) { const el = $("#tx-body"); if (el) el.focus(); return toast("Write the text in Chinese characters", true); }
+    if (splitSents(body, true).length > TX_MAX.sents) return toast("A text holds up to " + TX_MAX.sents + " sentences — split it into two texts", true);
+    const words = draft.words.map((w) => ({ z: cleanZ(w.z), p: cleanTxt(w.p, NOTE_MAX.p), e: cleanTxt(w.e, NOTE_MAX.e), g: w.sp === "guess" })).filter((w) => w.z);
+    const miss = words.filter((w) => !w.p || !w.e);
+    if (miss.length) {
+      $$(".nt-w").forEach((row) => {
+        const w = draft.words[+row.getAttribute("data-i")];
+        $(".nt-w-p", row).classList.toggle("is-missing", !String(w.p).trim());
+        $(".nt-w-e", row).classList.toggle("is-missing", !String(w.e).trim());
+      });
+      const first = $(".nt-w .is-missing");
+      if (first) first.focus();
+      return toast("Add the pinyin and meaning for " + miss.map((w) => w.z).join("、"), true);
+    }
+    const now = new Date().toISOString();
+    const content = { tn: this.tName(), title, level: draft.level || 0, body, en, words: words.map((w) => (w.g ? w : { z: w.z, p: w.p, e: w.e })), updated: now };
+    return busy(btn, "Saving…", async () => {
+      try {
+        let id;
+        if (tx) {
+          await updateDoc(doc(db(), "texts", tx.id), content);
+          Object.assign(tx, content);
+          id = tx.id;
+        } else {
+          const ref = doc(col("texts"));
+          const data = Object.assign({ teacherId: user.uid, sids: {}, created: now }, content);
+          await setDoc(ref, data);
+          this.texts.unshift(Object.assign({ id: ref.id }, data));
+          id = ref.id;
+        }
+        done();
+        this.texts.sort((a, b) => (b.updated || "").localeCompare(a.updated || ""));
+        toast(tx ? "Changes saved" : "Text saved — “Make homework” puts it in a homework");
+        this.show("library");
+        const card = $("#tx-" + CSS.escape(id));
+        if (card) { card.scrollIntoView({ block: "center" }); card.classList.remove("is-flash"); void card.offsetWidth; card.classList.add("is-flash"); }
+      } catch (e) { fail(e); }
+    });
+  },
+  /** Before assigning: students who get a homework with a text of the teacher's own are added to that text's readers. */
+  async grantTexts(plan) {
+    const upd = {};
+    plan.forEach((p) => p.tpl.tasks.forEach((t) => { if (t.tx) (upd[t.tx] = upd[t.tx] || {})[p.stud.studentId] = p.stud.classId; }));
+    for (const id of Object.keys(upd)) {
+      const t = (this.texts || []).find((x) => x.id === id);
+      const ch = {};
+      Object.entries(upd[id]).forEach(([sid, cid]) => { if (!t.sids || t.sids[sid] !== cid) ch["sids." + sid] = cid; });
+      if (!Object.keys(ch).length) continue;
+      await updateDoc(doc(db(), "texts", id), ch);
+      t.sids = Object.assign({}, t.sids || {}, upd[id]);
+    }
+  },
+  /** Homework in the plan that uses a text the teacher has since deleted (can't be assigned). */
+  lostTexts(plan) {
+    const have = new Set((this.texts || []).map((t) => t.id)), out = new Set();
+    plan.forEach((p) => p.tpl.tasks.forEach((t) => { if (t.tx && !have.has(t.tx)) out.add(p.tpl.title); }));
+    return Array.from(out);
+  },
+});
+
+/* ---------- /text: a teacher's own text, read like a site reading (and done as homework with &hw=) ---------- */
+const Own = {
+  async boot() {
+    const art = $("#tx-art");
+    if (!art) return;
+    const P = new URLSearchParams(location.search);
+    const id = String(P.get("id") || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 64), hw = P.get("hw");
+    if (!user) {
+      art.removeAttribute("aria-busy");
+      const g = document.createElement("div");
+      art.innerHTML = "";
+      art.appendChild(g);
+      return signedOut(g, "read this text", "Your teacher wrote this reading for you — sign in with the account you use for homework.");
+    }
+    let t = null, D = null, a = null, sub = null;
+    try {
+      const [ts, d, as, ss] = await Promise.all([
+        id ? getDoc(doc(db(), "texts", id)).catch((e) => { if (e && e.code === "permission-denied") return null; throw e; }) : null,
+        noteDict(),
+        hw ? getDoc(doc(db(), "assignments", hw)).catch(() => null) : null,
+        hw ? getDoc(doc(db(), "submissions", hw)).catch(() => null) : null]);
+      if (ts && ts.exists()) t = Object.assign({ id }, ts.data());
+      D = d || { w: {}, c: {}, s: [] };
+      if (as && as.exists()) a = Object.assign({ id: hw }, as.data());
+      if (ss && ss.exists()) sub = ss.data();
+    } catch (e) {
+      console.warn(e);
+      return this.gone(art, "circle-alert", "Couldn’t load this text", "Check your connection, then try again.", '<a class="cl-btn" href="">' + ic("refresh-cw") + "Try again</a>");
+    }
+    if (!t) {
+      return this.gone(art, "book-open", "This text is not available", "Your teacher may have deleted it, or it isn’t part of your homework.",
+        '<a class="cl-btn cl-btn--primary" href="./homework">' + ic("arrow-left") + "My homework</a>");
+    }
+    this.t = t; this.D = D;
+    this.render(art, t, D, a && a.studentId === user.uid ? a : null);
+    if (hw) Reading.boot({ a: a && a.studentId === user.uid ? a : null, sub, tx: id });
+  },
+  gone(art, icon, title, text, action) {
+    art.removeAttribute("aria-busy");
+    art.innerHTML = '<div class="cl-panel tx-gone">' + blank(icon, title, text, action) + "</div>";
+  },
+  render(art, t, D, a) {
+    const mine = t.teacherId === user.uid;
+    const ws = textWords(t), seg = txSegmenter(D, ws);
+    const S = splitSents(t.body);
+    // read-aloud homework: tasks keep each sentence's number and text. If the teacher has since edited the text, find the
+    // sentence by its text; one that's gone is shown under the text so the homework can still be done.
+    const want = {}, extra = [];
+    ((a && a.tasks) || []).forEach((x) => {
+      if (x.tx !== t.id || x.type !== "speak") return;
+      x.sents.forEach((si, k) => {
+        const L = cleanBody(x.lines[k] || "", 300).trim();
+        if (S[si] && S[si].z === L && want[si] == null) { want[si] = si; return; }
+        const j = S.findIndex((y, n) => y.z === L && want[n] == null);
+        if (j >= 0) want[j] = si; else if (L) extra.push({ z: L, si });
+      });
+    });
+    // numbers the homework uses (found or moved to the extra block) aren't free for another sentence
+    const taken = new Set(Object.values(want).concat(extra.map((x) => x.si)).map(String));
+    const siOf = (i) => (want[i] != null ? String(want[i]) : taken.has(String(i)) ? "x" + i : String(i));
+    const E = txEnglish(t, S.length);
+    const lv = t.level >= 1 && t.level <= 6 ? t.level : 0;
+    art.style.setProperty("--sc", txColor(lv));
+    const titleToks = HAN_RE.test(t.title) ? seg(t.title) : [];
+    const titlePy = titleToks.filter((x) => x.k === "w").map((x) => x.p).filter(Boolean).join(" ");
+    const n = hanCount(t.body);
+    const head = $("#tx-head");
+    head.innerHTML = (mine ? '<div class="tx-preview">' + ic("eye") + "<span><b>Preview</b> — this is how your students see this text.</span>" +
+        '<a class="cl-btn cl-btn--sm" href="./teacher#library">' + ic("pencil") + "Edit in library</a></div>" : "") +
+      '<div class="reader-banner" data-char="' + esc(txGlyph(t)) + '"><span class="feat-tag">' + (lv ? "HSK " + lv + " · " : "") + "From your teacher</span>" +
+      "<h1>" + esc(t.title) + (titlePy ? '<span class="h1-py">' + esc(titlePy) + "</span>" : "") + "</h1>" +
+      '<div class="b-en">Written by ' + esc(t.tn || "your teacher") + " · " + n + " characters · ~" + Math.max(1, Math.round(n / 150)) + " min</div></div>";
+    const body = $("#tx-body");
+    body.innerHTML = S.map((x, i) => txSentHtml(seg(x.z), siOf(i), E.lines ? E.lines[i] : "", { pb: x.pb && i > 0 })).join("") +
+      (extra.length ? '<div class="tx-extra"><span class="tx-extra-k">' + ic("mic") + "Also in your homework</span>" +
+        extra.map((x) => txSentHtml(seg(x.z), String(x.si), "", {})).join("") + "</div>" : "");
+    const enBtn = $("#t-en");
+    if (enBtn) enBtn.hidden = !cleanBody(t.en, TX_MAX.en).trim();
+    $("#tx-cap").hidden = false;
+    let more = "";
+    if (E.block) more += '<section class="tx-en"><h2>Translation <span class="zh">翻译</span></h2><p>' + esc(E.block) + "</p></section>";
+    if (ws.length) {
+      more += '<section class="vocab tx-vocab"><div class="tx-vocab-h"><h2>Key words <span class="zh">生词</span></h2>' +
+        '<button class="cl-btn cl-btn--sm" id="tx-starall">' + ic("star") + "<span>Add all to my review</span></button></div>" +
+        '<div class="vgrid">' + ws.map((w) => {
+          const syl = splitPy(w.p, Array.from(w.z).length, D._S);
+          return '<div class="vitem" data-zh="' + esc(w.z) + '" data-py="' + esc(w.p) + '"' + (D.w[w.z] ? ' data-audio="' + ROOT + "audio/w/" + esc(w.z) + '.mp3"' : "") +
+            (syl ? ' data-syl="' + esc(syl.join(" ")) + '"' : "") + '><button class="s-play" data-say="' + esc(w.z) + '">🔊</button>' +
+            '<div class="vtext"><span class="vzh">' + esc(w.z) + '</span><span class="vpy">' + esc(w.p) + '</span><span class="ven">' + esc(w.e) + "</span></div>" +
+            '<button class="wstar" data-wz="' + esc(w.z) + '" aria-pressed="false" title="Add to your word review">☆</button></div>';
+        }).join("") + "</div></section>";
+    }
+    more += '<div class="reader-foot">' + (mine ? '<a class="tbtn" href="./teacher#library">← Teacher dashboard</a>' : '<a class="tbtn" href="./homework">← My homework</a>') + "</div>";
+    $("#tx-more").innerHTML = more;
+    art.removeAttribute("aria-busy");
+    document.title = t.title + " — " + document.title.replace(/^.*\| /, "");
+    const wire = () => {
+      if (window.RCD_READER) window.RCD_READER.bind(art);
+      if (window.RCD_SPEAK_BIND) window.RCD_SPEAK_BIND(art);
+    };
+    if (window.RCD_SPEAK_BIND || document.readyState === "complete") wire(); else window.addEventListener("load", wire, { once: true });
+    this.stars(art, ws, S);
+  },
+  /** Key words ☆ → the wordbook (= word review), with the sentence of the text it's in for the back of the card. */
+  stars(art, ws, S) {
+    const inBook = () => new Set(wbWords().map((w) => w.z));
+    const paint = () => {
+      const b = inBook();
+      $$(".wstar[data-wz]", art).forEach((el) => {
+        const on = b.has(el.getAttribute("data-wz"));
+        el.classList.toggle("saved", on); el.textContent = on ? "★" : "☆"; el.setAttribute("aria-pressed", String(on));
+        el.title = on ? "In your word review — tap to take it out" : "Add to your word review";
+      });
+      const all = $("#tx-starall", art);
+      if (all) {
+        const left = ws.filter((w) => !b.has(w.z)).length;
+        all.disabled = !left;
+        all.querySelector("span").textContent = left ? "Add all to my review" : "All in your review";
+      }
+    };
+    const entry = (w) => {
+      const it = { z: w.z, p: w.p, e: w.e };
+      const s = S.find((x) => x.z.indexOf(w.z) >= 0);
+      if (s) it.x = cleanTxt(s.z, NOTE_MAX.sz);
+      return it;
+    };
+    const save = (list) => { LS.set("rcd-words", list); document.dispatchEvent(new CustomEvent("rcd-changed")); paint(); };
+    $$(".wstar[data-wz]", art).forEach((el) => el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const w = ws.find((x) => x.z === el.getAttribute("data-wz"));
+      const list = LS.get("rcd-words", []);
+      const i = list.findIndex((x) => x && x.z === w.z);
+      if (i >= 0) list.splice(i, 1); else list.push(entry(w));
+      save(list);
+      toast(i < 0 ? w.z + " added to your word review" : w.z + " taken out of your word review");
+    }));
+    const all = $("#tx-starall", art);
+    if (all) all.addEventListener("click", () => {
+      const list = LS.get("rcd-words", []), have = new Set(list.map((x) => x && x.z));
+      const add = ws.filter((w) => !have.has(w.z));
+      add.forEach((w) => list.push(entry(w)));
+      save(list);
+      toast(add.length + (add.length === 1 ? " word" : " words") + " added to your word review");
+    });
+    paint();
+  },
+};
 
 
 /* ================= INBOX (/inbox) =================

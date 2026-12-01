@@ -33,6 +33,15 @@ rules_version = '2';
 //                             生词进学生的复习:老师写不了学生的 srs/users,所以由学生自己的客户端在打开
 //                             /homework /review /inbox 时导入生词本(users/{uid}.ln = {nid: [已导入的词]},不会重复导入)。
 //                             规则查不了列表里每一项,单个词/句子的长度由客户端限制,学生导入时再清洗一遍。
+//
+// 老师自己出的课文(/teacher 作业库里写,学生在 /text?id=<id> 读,和网站课文一样能布置成作业):
+//   texts/{tid}               {teacherId, tn, title, level(0 = 不分级, 1–6 = HSK), body(中文正文), en(英文翻译),
+//                              words: [{z,p,e,g?}] ≤ 60, sids: {学生uid: 班级id}, created, updated}
+//                             只有作者老师能写。谁能读:作者本人 + 被布置过这篇课文、而且现在还在那个班里的学生。
+//                             sids 由老师在布置作业时顺手写进来(学生读不到别的课文:规则按 sids[自己] 查进班记录)。
+//                             为什么不是"他所有的学生":规则拿不到"这个老师的任意一个班",只能按 id 查进班记录;
+//                             记下布置给了谁(和在哪个班),规则就能一次 get 确认"现在还是他的学生"。
+//                             学生不能写;正文/翻译/标题有长度上限,生词 ≤ 60 个,sids ≤ 500 人;单个词的长度由客户端限制。
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -132,6 +141,30 @@ service cloud.firestore {
         && str(d.get('summary', ''), 4000) && str(d.get('homework', ''), 2000)
         && d.words is list && d.words.size() <= 60 && d.sents is list && d.sents.size() <= 20
         && (d.words.size() + d.sents.size() > 0 || d.get('summary', '').size() > 0)
+        && str(d.created, 40) && str(d.updated, 40);
+    }
+
+    match /texts/{tid} {
+      allow get: if signedIn() && (resource == null || resource.data.teacherId == me()
+        || (resource.data.sids.get(me(), null) is string
+            && inClass(resource.data.sids.get(me(), ''), resource.data.teacherId, me())));
+      allow list: if signedIn() && resource.data.teacherId == me();
+      allow create: if isTeacher() && request.resource.data.teacherId == me() && validText(request.resource.data)
+        && request.resource.data.sids.size() == 0;
+      allow update: if isTeacher() && resource.data.teacherId == me() && validText(request.resource.data)
+        && !changed().hasAny(['teacherId', 'created']);
+      allow delete: if isTeacher() && resource.data.teacherId == me();
+    }
+    function validText(d) {
+      return d.keys().hasAll(['teacherId', 'title', 'level', 'body', 'words', 'sids', 'created', 'updated'])
+        && d.keys().hasOnly(['teacherId', 'tn', 'title', 'level', 'body', 'en', 'words', 'sids', 'created', 'updated'])
+        && d.teacherId is string && str(d.get('tn', ''), 80)
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 80
+        && d.level is int && d.level >= 0 && d.level <= 6
+        && d.body is string && d.body.size() > 0 && d.body.size() <= 3000
+        && str(d.get('en', ''), 5000)
+        && d.words is list && d.words.size() <= 60
+        && d.sids is map && d.sids.size() <= 500
         && str(d.created, 40) && str(d.updated, 40);
     }
 

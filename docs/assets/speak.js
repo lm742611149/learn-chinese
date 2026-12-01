@@ -549,10 +549,17 @@
   /* ======================= browser UI ======================= */
 
   // sentences + the vocabulary list
-  var lines = document.querySelectorAll(".zh-line[data-audio], .vitem[data-audio]");
+  // data-si: a sentence with no recorded audio (a teacher's own text) — scored all the same, just no native recording to compare
+  var LINE_SEL = ".zh-line[data-audio], .zh-line[data-si], .vitem[data-audio]";
+  var lines = document.querySelectorAll(LINE_SEL);
   var canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia &&
     (window.AudioContext || window.webkitAudioContext));
-  if (!lines.length || !canRecord) return;
+  // classroom.js draws a teacher's text after load and calls this to add the mic buttons
+  root.RCD_SPEAK_BIND = function (box) {
+    if (!canRecord) return;
+    (box || document).querySelectorAll(LINE_SEL).forEach(function (l) { bindLine(l); });
+  };
+  if (!canRecord) return;
 
   var ctx = null, busy = false;
 
@@ -580,6 +587,7 @@
 
   var refCache = {};
   function loadRef(url) {
+    if (!url) return Promise.reject(new Error("no audio"));
     if (refCache[url]) return refCache[url];
     var marksUrl = url.replace(/\.mp3$/, ".json");
     var isWord = /\/audio\/w\//.test(url);    // single words have no timing file
@@ -699,7 +707,10 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function grade(s) { return s >= 75 ? "good" : s >= 55 ? "ok" : "bad"; }
 
-  lines.forEach(function (line) {
+  lines.forEach(function (line) { bindLine(line); });
+  function bindLine(line) {
+    if (line._spb) return;
+    line._spb = 1;
     var play = line.querySelector(".s-play");
     var mic = el("button", "s-mic", ICON.mic);
     mic.title = "Record yourself and compare";
@@ -779,7 +790,7 @@
         bindAgain(p);
       }).then(function () { busy = false; });
     }
-  });
+  }
 
   /* ---------- scoring: iFlytek speech assessment via /api/ise ---------- */
   function pcmB64(x) {
@@ -958,6 +969,8 @@
       });
       var au = p._line ? p._line.getAttribute("data-audio") || "" : "";
       var m = /\/(\d+)\.mp3$/.exec(au);
+      var si = p._line ? p._line.getAttribute("data-si") : null;
+      if (si != null && /^\d+$/.test(si)) m = [si, si];
       document.dispatchEvent(new CustomEvent("rcd-speak", { detail: {
         sent: m && !(p._line && p._line.classList.contains("vitem")) ? +m[1] : null,
         word: p._line && p._line.classList.contains("vitem") ? p._line.getAttribute("data-zh") : null,
