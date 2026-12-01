@@ -312,6 +312,9 @@ def page(title, desc, body, rel="", path=None, noindex=False, ld=None, classroom
                f'window.RCD_PROVIDERS={json.dumps(providers)};{cl}'
                f'window.RCD_CL_SRC="./classroom.js?v={ASSET_V["classroom.js"]}";</script>\n'
                f'<script type="module" src="{rel}assets/auth.js?v={ASSET_V["auth.js"]}"></script>'
+               # classroom pages: fetch classroom.js alongside auth.js instead of after it
+               + (f'\n<link rel="modulepreload" href="{rel}assets/classroom.js?v={ASSET_V["classroom.js"]}">'
+                  if classroom else "")
                if fb else "")
     verify = "\n".join(
         f'<meta name="{"p:domain_verify" if k == "pinterest" else k}" content="{esc(v)}">'
@@ -2857,13 +2860,44 @@ def build_progress(texts):
                 path="progress", noindex=True)
 
 
+def _sk_ln(w, h=None):
+    return f'<span class="sk sk-ln" style="width:{w}' + (f';height:{h}px' if h else '') + '"></span>'
+
+
+def _sk_stats(n):
+    tile = ('<div class="cl-stat sk-stat"><span class="sk sk-ic"></span><div>'
+            + _sk_ln("46px", 22) + _sk_ln("86px", 10) + '</div></div>')
+    return f'<div class="cl-stats{" cl-stats4" if n == 4 else ""}">' + tile * n + '</div>'
+
+
+def _sk_rows(n):
+    return '<div class="cl-card sk-list">' + "".join(
+        '<div class="sk-row"><span class="sk sk-ava"></span><div class="sk-grow">'
+        + _sk_ln(f"{38 + (i * 17) % 28}%", 13) + _sk_ln(f"{22 + (i * 11) % 20}%", 10)
+        + '</div>' + _sk_ln("64px", 12) + '</div>' for i in range(n)) + '</div>'
+
+
+def classroom_skeleton(kind):
+    """Loading skeleton for /teacher and /homework, painted with the HTML so the page never sits
+    empty while Firebase and classroom.js load. Same markup as SK in assets/classroom.js."""
+    if kind == "teacher":
+        body = ('<div class="sk-tabs">' + "".join(_sk_ln(f"{w}px", 16) for w in (104, 84, 150, 98))
+                + '</div>' + _sk_stats(4) + _sk_rows(5))
+    else:
+        card = ('<div class="cl-card sk-cardh">' + _sk_ln("72%", 16) + _sk_ln("48%", 10) + _sk_ln("60%", 10)
+                + '<span class="sk sk-btn" style="display:block"></span></div>')
+        body = ('<div class="sk-hi">' + _sk_ln("190px", 22) + '</div>' + _sk_stats(3)
+                + '<div class="sk-grid">' + card * 3 + '</div>')
+    return '<span class="sr-only">Loading…</span>' + body
+
+
 def build_homework():
     body = """
   <section class="about cl-hero">
     <h1>My Homework <span style="font-family:var(--serif);color:var(--red)">作业</span></h1>
     <p>Readings, read-aloud and word quizzes from your teacher.</p>
   </section>
-  <div id="cl-root" class="cl-root"><div class="sk" style="height:120px"></div></div>"""
+  <div id="cl-root" class="cl-root" aria-busy="true">""" + classroom_skeleton("student") + """</div>"""
     return page(f"My Homework | {SITE['site_name']}",
                 "Homework from your Chinese teacher: readings, read-aloud practice and word quizzes.",
                 body, path="homework", noindex=True, classroom="student")
@@ -2875,7 +2909,7 @@ def build_teacher():
     <h1>Teacher <span style="font-family:var(--serif);color:var(--red)">老师</span></h1>
     <p>Your students, your homework library, and who has done what.</p>
   </section>
-  <div id="cl-root" class="cl-root cl-teacher"><div class="sk" style="height:220px"></div></div>"""
+  <div id="cl-root" class="cl-root cl-teacher" aria-busy="true">""" + classroom_skeleton("teacher") + """</div>"""
     return page(f"Teacher | {SITE['site_name']}", "Teacher dashboard.", body,
                 path="teacher", noindex=True, classroom="teacher")
 

@@ -1155,6 +1155,32 @@ html[data-auth="1"] #gated[hidden] { display: block !important; }
 html[data-theme="dark"] .sk::after {
   background: linear-gradient(90deg, transparent,
     rgba(255,255,255,.08), transparent); }
+html[data-theme="dark"] .sk { background: rgba(255,255,255,.075); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* classroom skeletons: same shapes as the loaded teacher / student dashboards */
+.sk-ln { display: block; height: 12px; border-radius: 6px; margin: 7px 0; max-width: 100%; }
+.sk-tabs { display: flex; gap: 26px; padding: 4px 0 14px; border-bottom: 1px solid var(--line); margin-bottom: 20px; overflow: hidden; }
+.sk-tabs .sk-ln { margin: 0; flex: 0 0 auto; }
+.sk-stat .sk-ic { flex: 0 0 42px; width: 42px; height: 42px; border-radius: 11px; }
+.sk-stat > div { flex: 1; min-width: 0; }
+.sk-list { padding: 4px 20px; margin-top: 16px; }
+.sk-row { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.sk-row:last-child { border-bottom: 0; }
+.sk-ava { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%; }
+.sk-grow { flex: 1; min-width: 0; }
+.sk-row > .sk-ln { flex: 0 0 auto; }
+.sk-hi { margin: 2px 0 16px; }
+.sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+.sk-cardh { min-height: 128px; }
+.sk-cardh .sk-btn { width: 96px; height: 32px; border-radius: 999px; margin-top: 18px; }
+@media (max-width: 600px) { .sk-stat > div .sk-ln { margin-left: auto; margin-right: auto; } .sk-tabs { gap: 18px; } }
+/* busy buttons: spinner + disabled while a save is in flight */
+.cl-spin { display: inline-block; flex: 0 0 auto; width: 14px; height: 14px; margin-right: 7px; vertical-align: -2px;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: cl-spin .7s linear infinite; }
+@keyframes cl-spin { to { transform: rotate(360deg); } }
+.is-busy { cursor: progress; opacity: .85; pointer-events: none; }
+.is-busy:hover, .is-busy:active { transform: none; }
+@media (prefers-reduced-motion: reduce) { .cl-spin { animation-duration: 1.8s; } .sk::after { animation: none; } }
 
 /* ---------- top progress bar on navigation ---------- */
 #pgbar { position: fixed; top: 0; left: 0; right: 0; height: 3px;

@@ -79,6 +79,48 @@ function toast(msg, bad) {
   t._h = setTimeout(() => { t.className = ""; }, 2600);
 }
 function fail(e) { console.warn(e); toast("Something went wrong — " + (e && e.code || e && e.message || e), true); }
+/** Run an async action from a button: disabled with a spinner (and an optional label) until it settles,
+ *  so a slow save shows progress and can't be sent twice. */
+async function busy(btn, label, fn) {
+  if (!btn) return fn();
+  if (btn.getAttribute("aria-busy") === "true") return;
+  const html = btn.innerHTML;
+  btn.style.minWidth = btn.offsetWidth + "px";
+  btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.classList.add("is-busy");
+  btn.innerHTML = '<span class="cl-spin" aria-hidden="true"></span>' + (label ? esc(label) : html);
+  try { return await fn(); }
+  finally {
+    if (btn.isConnected) {
+      btn.disabled = false; btn.removeAttribute("aria-busy"); btn.classList.remove("is-busy");
+      btn.style.minWidth = ""; btn.innerHTML = html;
+    }
+  }
+}
+/* Loading skeletons in the shape of the loaded page (build.py puts the same markup in the HTML,
+ * so it shows before any script runs). */
+const skLn = (w, h) => '<span class="sk sk-ln" style="width:' + w + (h ? ";height:" + h + "px" : "") + '"></span>';
+function skStats(n) {
+  return '<div class="cl-stats' + (n === 4 ? " cl-stats4" : "") + '">' + Array.from({ length: n }, () =>
+    '<div class="cl-stat sk-stat"><span class="sk sk-ic"></span><div>' + skLn("46px", 22) + skLn("86px", 10) + "</div></div>").join("") + "</div>";
+}
+function skRows(n) {
+  return '<div class="cl-card sk-list">' + Array.from({ length: n }, (_, i) =>
+    '<div class="sk-row"><span class="sk sk-ava"></span><div class="sk-grow">' + skLn(38 + (i * 17) % 28 + "%", 13) +
+    skLn(22 + (i * 11) % 20 + "%", 10) + "</div>" + skLn("64px", 12) + "</div>").join("") + "</div>";
+}
+const SK = {
+  teacher: () => '<div class="sk-tabs">' + [104, 84, 150, 98].map((w) => skLn(w + "px", 16)).join("") + "</div>" + skStats(4) + skRows(5),
+  student: () => '<div class="sk-hi">' + skLn("190px", 22) + "</div>" + skStats(3) + '<div class="sk-grid">' +
+    Array.from({ length: 3 }, () => '<div class="cl-card sk-cardh">' + skLn("72%", 16) + skLn("48%", 10) + skLn("60%", 10) +
+      '<span class="sk sk-btn" style="display:block"></span></div>').join("") + "</div>",
+  detail: () => '<div class="sk-hi">' + skLn("120px", 12) + skLn("260px", 24) + "</div>" + skRows(3),
+  editor: () => '<div class="cl-card">' + skLn("60px", 10) + skLn("100%", 36) + skLn("140px", 10) + skLn("100%", 52) + "</div>" +
+    '<div class="cl-card">' + skLn("200px", 16) + skLn("100%", 36) + skRows(4) + "</div>",
+};
+function skeleton(root, kind) {
+  root.setAttribute("aria-busy", "true");
+  root.innerHTML = '<span class="sr-only">Loading…</span>' + SK[kind]();
+}
 async function qAll(name, field, val) {
   const s = await getDocs(query(col(name), where(field, "==", val)));
   return s.docs.map((d) => Object.assign({ id: d.id }, d.data()));
@@ -227,7 +269,7 @@ const Student = {
     if (!root) return;
     const P = new URLSearchParams(location.search);
     if (!user) return signedOut(root, P.get("join") ? "join your teacher's class" : "see your homework");
-    root.innerHTML = '<div class="sk" style="height:120px"></div><div class="sk" style="height:84px"></div>';
+    if (!root.querySelector(".sk")) skeleton(root, P.get("a") ? "detail" : "student");
     try {
       // a teacher who lands here (old link, menu) is sent on to their dashboard instead of a student's empty page
       if (!P.get("join") && !P.get("a") && (await getDoc(doc(db(), "teachers", user.uid)).catch(() => null))?.exists()) {
@@ -241,6 +283,7 @@ const Student = {
       if (P.get("a")) return this.detail(root, P.get("a"));
       this.list(root);
     } catch (e) { fail(e); root.innerHTML = '<p class="cl-empty">Couldn\'t load your homework. Please refresh.</p>'; }
+    finally { root.removeAttribute("aria-busy"); }
   },
   async load() {
     const [enr, asg, subs] = await Promise.all([
@@ -269,17 +312,18 @@ const Student = {
       "<p>You’ll get homework here, and your teacher will see your name (<b>" + esc(nameOf(user)) +
       "</b>), email and results.</p>" +
       '<button class="gate-btn" id="cl-join-go">Join class</button></div>';
-    $("#cl-join-go").addEventListener("click", async (e) => {
-      e.target.disabled = true;
+    const go = $("#cl-join-go");
+    go.addEventListener("click", () => busy(go, "Joining…", async () => {
       try {
         await setDoc(doc(db(), "enrollments", eid), {
           classId: v.classId, teacherId: v.teacherId, studentId: user.uid,
           name: nameOf(user), email: user.email || "", joined: new Date().toISOString() });
         history.replaceState(null, "", location.pathname);
         toast("Joined! 🎉");
+        skeleton(root, "student");
         this.boot();
-      } catch (err) { e.target.disabled = false; fail(err); }
-    });
+      } catch (err) { fail(err); }
+    }));
   },
   joinForm() {
     return '<form class="cl-joinf" id="cl-joinf"><input class="cl-in" id="cl-code" placeholder="Invite code, e.g. K7P2QM" ' +
@@ -423,7 +467,7 @@ const Student = {
         tries: ((prev && prev.tries) || 0) + 1 };
       root.innerHTML = '<div class="cl-card cl-wq"><div class="cl-wq-done">' + correct + " / " + items.length + "</div>" +
         "<p>" + (wrong.length ? "Words to review: <b>" + wrong.map(esc).join("、") + "</b>" : "Perfect — every word right!") + "</p>" +
-        '<p class="cl-saving">Saving…</p></div>';
+        '<p class="cl-saving" aria-live="polite"><span class="cl-spin" aria-hidden="true"></span>Saving your result…</p></div>';
       try {
         // 多次做只留最好的一次
         if (!prev || !prev.total || correct / items.length >= prev.correct / prev.total) {
@@ -520,10 +564,8 @@ const Reading = {
       '<a class="hw-btn" href="../homework?a=' + esc(a.id) + '">' + (done ? "🎉 All done →" : "All tasks →") + "</a></div>" +
       (items ? '<div class="hw-items">' + items + "</div>" : "");
     $$("[data-go]", this.bar).forEach((b) => b.addEventListener("click", () => this.go(b.getAttribute("data-go"))));
-    $$("[data-mark]", this.bar).forEach((b) => b.addEventListener("click", async () => {
-      b.disabled = true;
-      await this.save(+b.getAttribute("data-mark"), { done: true, at: new Date().toISOString() });
-    }));
+    $$("[data-mark]", this.bar).forEach((b) => b.addEventListener("click", () => busy(b, "Saving…", () =>
+      this.save(+b.getAttribute("data-mark"), { done: true, at: new Date().toISOString() }))));
   },
   go(type) {
     let el = null;
@@ -573,7 +615,7 @@ const Reading = {
         items[d.sent] = Object.assign({}, old, { tries });
         if (note) note.textContent = "Homework keeps your best try (" + old.score + "). Your teacher can listen to it.";
       } else {
-        if (note) note.textContent = "Saving to your homework…";
+        if (note) note.innerHTML = '<span class="cl-spin" aria-hidden="true"></span>Uploading your recording to your homework…';
         let rec = null;
         try { rec = await uploadRec(this.a.id, "t" + x.i + "-s" + d.sent, d.audio); } catch (err) { console.warn(err); }
         items[d.sent] = { score: d.score, tone: d.tone == null ? null : Math.round(d.tone),
@@ -595,7 +637,7 @@ const Teacher = {
     const root = $("#cl-root");
     if (!root) return;
     if (!user) return signedOut(root, "open the teacher dashboard");
-    root.innerHTML = '<div class="sk" style="height:60px"></div><div class="sk" style="height:220px"></div>';
+    if (!root.querySelector(".sk")) skeleton(root, "teacher");
     try {
       const me = await getDoc(doc(db(), "teachers", user.uid));
       if (!me.exists()) {
@@ -607,6 +649,7 @@ const Teacher = {
       this.me = me.data();
       await this.load();
     } catch (e) { fail(e); root.innerHTML = '<p class="cl-empty">Couldn\'t load. Please refresh.</p>'; return; }
+    finally { root.removeAttribute("aria-busy"); }
     const tabs = [["progress", "📊 Progress"], ["assign", "📅 Assign"], ["library", "📚 Homework library"], ["students", "👥 Students"]];
     root.innerHTML = '<nav class="cl-tabs" id="cl-tabs">' +
       tabs.map(([k, l]) => '<button data-tab="' + k + '">' + l + "</button>").join("") + "</nav>" +
@@ -761,29 +804,36 @@ const Teacher = {
     const m = this.modal(h);
     $$("[data-ref]", m).forEach((b) => b.addEventListener("click", () => playUrl(ROOT + "audio/" + b.getAttribute("data-ref") + ".mp3")));
     $$("[data-rec]", m).forEach((b) => b.addEventListener("click", () => playRec(b.getAttribute("data-rec"), b)));
-    $("#cl-fb-save", m).addEventListener("click", async () => {
+    const fbBtn = $("#cl-fb-save", m);
+    fbBtn.addEventListener("click", () => busy(fbBtn, "Saving…", async () => {
       try {
         const fb = $("#cl-fb", m).value.trim();
         await updateDoc(doc(db(), "assignments", aid), { feedback: fb, feedbackAt: new Date().toISOString() });
         a.feedback = fb; toast("Comment saved ✓");
       } catch (e) { fail(e); }
-    });
+    }));
     $("#cl-date", m).addEventListener("change", async (e) => {
+      const el = e.target;
+      el.disabled = true; el.classList.add("is-busy");
       try {
-        await updateDoc(doc(db(), "assignments", aid), { date: e.target.value });
-        a.date = e.target.value; toast("Date changed ✓"); this.show(this.tab);
+        await updateDoc(doc(db(), "assignments", aid), { date: el.value });
+        a.date = el.value; toast("Date changed ✓"); this.show(this.tab);
       } catch (err) { fail(err); }
+      finally { el.disabled = false; el.classList.remove("is-busy"); }
     });
-    $("#cl-del", m).addEventListener("click", async () => {
+    const delBtn = $("#cl-del", m);
+    delBtn.addEventListener("click", () => {
       if (!confirm("Delete this homework for " + this.studentName(a.studentId) + "? Their results for it are deleted too.")) return;
-      try {
-        const b = writeBatch(db());
-        b.delete(doc(db(), "assignments", aid));
-        if (this.subs[aid]) b.delete(doc(db(), "submissions", aid));
-        await b.commit();
-        this.asg = this.asg.filter((x) => x.id !== aid);
-        m.remove(); toast("Deleted"); this.show(this.tab);
-      } catch (e) { fail(e); }
+      return busy(delBtn, "Deleting…", async () => {
+        try {
+          const b = writeBatch(db());
+          b.delete(doc(db(), "assignments", aid));
+          if (this.subs[aid]) b.delete(doc(db(), "submissions", aid));
+          await b.commit();
+          this.asg = this.asg.filter((x) => x.id !== aid);
+          m.remove(); toast("Deleted"); this.show(this.tab);
+        } catch (e) { fail(e); }
+      });
     });
   },
   modal(html) {
@@ -831,48 +881,59 @@ const Teacher = {
       const c = this.classes.find((x) => x.id === b.getAttribute("data-rename"));
       const n = prompt("Class name", c.name);
       if (!n || !n.trim()) return;
-      try {
-        await updateDoc(doc(db(), "classes", c.id), { name: n.trim() });
-        // 邀请码不能改(规则不让 update),删了按原码重建
-        await deleteDoc(doc(db(), "invites", c.code));
-        await setDoc(doc(db(), "invites", c.code), { classId: c.id, teacherId: user.uid, className: n.trim(), teacherName: this.me.name || nameOf(user) });
-        c.name = n.trim(); this.tab_students(pane);
-      } catch (e) { fail(e); }
+      return busy(b, "Saving…", async () => {
+        try {
+          await updateDoc(doc(db(), "classes", c.id), { name: n.trim() });
+          // 邀请码不能改(规则不让 update),删了按原码重建
+          await deleteDoc(doc(db(), "invites", c.code));
+          await setDoc(doc(db(), "invites", c.code), { classId: c.id, teacherId: user.uid, className: n.trim(), teacherName: this.me.name || nameOf(user) });
+          c.name = n.trim(); this.tab_students(pane);
+        } catch (e) { fail(e); }
+      });
     }));
     $$("[data-newcode]", pane).forEach((b) => b.addEventListener("click", async () => {
       const c = this.classes.find((x) => x.id === b.getAttribute("data-newcode"));
       if (!confirm("Make a new invite code? The old link and code stop working (students already in the class stay).")) return;
-      try {
-        const code = rid(6);
-        await setDoc(doc(db(), "invites", code), { classId: c.id, teacherId: user.uid, className: c.name, teacherName: this.me.name || nameOf(user) });
-        await deleteDoc(doc(db(), "invites", c.code));
-        await updateDoc(doc(db(), "classes", c.id), { code });
-        c.code = code; this.tab_students(pane); toast("New code: " + code);
-      } catch (e) { fail(e); }
+      return busy(b, "Making…", async () => {
+        try {
+          const code = rid(6);
+          await setDoc(doc(db(), "invites", code), { classId: c.id, teacherId: user.uid, className: c.name, teacherName: this.me.name || nameOf(user) });
+          await deleteDoc(doc(db(), "invites", c.code));
+          await updateDoc(doc(db(), "classes", c.id), { code });
+          c.code = code; this.tab_students(pane); toast("New code: " + code);
+        } catch (e) { fail(e); }
+      });
     }));
     $$("[data-sname]", pane).forEach((b) => b.addEventListener("click", async () => {
       const s = this.students.find((x) => x.id === b.getAttribute("data-sname"));
       const n = prompt("Name shown for this student (only you see it)", s.name);
       if (!n || !n.trim()) return;
-      try { await updateDoc(doc(db(), "enrollments", s.id), { name: n.trim() }); s.name = n.trim(); this.tab_students(pane); }
-      catch (e) { fail(e); }
+      return busy(b, "Saving…", async () => {
+        try { await updateDoc(doc(db(), "enrollments", s.id), { name: n.trim() }); s.name = n.trim(); this.tab_students(pane); }
+        catch (e) { fail(e); }
+      });
     }));
     $$("[data-remove]", pane).forEach((b) => b.addEventListener("click", async () => {
       const s = this.students.find((x) => x.id === b.getAttribute("data-remove"));
       if (!confirm("Remove " + s.name + " from the class? Their past homework stays in your records.")) return;
-      try { await deleteDoc(doc(db(), "enrollments", s.id)); this.students = this.students.filter((x) => x !== s); this.tab_students(pane); }
-      catch (e) { fail(e); }
+      return busy(b, "Removing…", async () => {
+        try { await deleteDoc(doc(db(), "enrollments", s.id)); this.students = this.students.filter((x) => x !== s); this.tab_students(pane); }
+        catch (e) { fail(e); }
+      });
     }));
-    $("#cl-newclass", pane).addEventListener("click", async () => {
+    const nc = $("#cl-newclass", pane);
+    nc.addEventListener("click", async () => {
       const n = prompt("Name of the new class", "Class " + (this.classes.length + 1));
       if (!n || !n.trim()) return;
-      try {
-        const ref = doc(col("classes"));
-        const c = { teacherId: user.uid, name: n.trim(), code: rid(6), created: new Date().toISOString() };
-        await setDoc(ref, c);
-        await setDoc(doc(db(), "invites", c.code), { classId: ref.id, teacherId: user.uid, className: c.name, teacherName: this.me.name || nameOf(user) });
-        this.classes.push(Object.assign({ id: ref.id }, c)); this.tab_students(pane);
-      } catch (e) { fail(e); }
+      return busy(nc, "Creating…", async () => {
+        try {
+          const ref = doc(col("classes"));
+          const c = { teacherId: user.uid, name: n.trim(), code: rid(6), created: new Date().toISOString() };
+          await setDoc(ref, c);
+          await setDoc(doc(db(), "invites", c.code), { classId: ref.id, teacherId: user.uid, className: c.name, teacherName: this.me.name || nameOf(user) });
+          this.classes.push(Object.assign({ id: ref.id }, c)); this.tab_students(pane);
+        } catch (e) { fail(e); }
+      });
     });
   },
 
@@ -898,20 +959,25 @@ const Teacher = {
       const ref = doc(col("templates"));
       const c = Object.assign({}, t, { title: t.title + " (copy)", created: new Date().toISOString(), order: this.templates.length + 1 });
       delete c.id;
-      try { await setDoc(ref, c); this.templates.push(Object.assign({ id: ref.id }, c)); this.tab_library(pane); } catch (e) { fail(e); }
+      return busy(b, "Copying…", async () => {
+        try { await setDoc(ref, c); this.templates.push(Object.assign({ id: ref.id }, c)); this.tab_library(pane); } catch (e) { fail(e); }
+      });
     }));
     $$("[data-deltpl]", pane).forEach((b) => b.addEventListener("click", async () => {
       const t = this.templates.find((x) => x.id === b.getAttribute("data-deltpl"));
       if (!confirm("Delete “" + t.title + "” from your library? Homework already assigned stays.")) return;
-      try { await deleteDoc(doc(db(), "templates", t.id)); this.templates = this.templates.filter((x) => x !== t); this.tab_library(pane); }
-      catch (e) { fail(e); }
+      return busy(b, "Deleting…", async () => {
+        try { await deleteDoc(doc(db(), "templates", t.id)); this.templates = this.templates.filter((x) => x !== t); this.tab_library(pane); }
+        catch (e) { fail(e); }
+      });
     }));
   },
   async editor(tpl) {
     const pane = $("#cl-pane");
     const draft = tpl ? JSON.parse(JSON.stringify(tpl)) : { title: "Homework " + (this.templates.length + 1), note: "", tasks: [] };
-    pane.innerHTML = '<div class="sk" style="height:300px"></div>';
+    skeleton(pane, "editor");
     const cat = await catalog();
+    pane.removeAttribute("aria-busy");
     const bySlug = {};
     cat.forEach((t) => { bySlug[t.s] = t; });
     let level = 0, q = "", pick = null;
@@ -1005,23 +1071,26 @@ const Teacher = {
         pick = null; draw();
         toast("Added ✓");
       });
-      $("#cl-ed-save").addEventListener("click", async () => {
+      const saveBtn = $("#cl-ed-save");
+      saveBtn.addEventListener("click", () => {
         keep();
         if (!draft.title.trim()) return toast("Give it a title", true);
         if (!draft.tasks.length) return toast("Add at least one task", true);
         const data = { teacherId: user.uid, title: draft.title.trim(), note: draft.note.trim(), tasks: draft.tasks,
           updated: new Date().toISOString(), created: draft.created || new Date().toISOString(), order: draft.order || self.templates.length + 1 };
-        try {
-          if (tpl) {
-            await setDoc(doc(db(), "templates", tpl.id), data);
-            Object.assign(tpl, data);
-          } else {
-            const ref = doc(col("templates"));
-            await setDoc(ref, data);
-            self.templates.push(Object.assign({ id: ref.id }, data));
-          }
-          toast("Saved ✓"); self.show("library");
-        } catch (e) { fail(e); }
+        return busy(saveBtn, "Saving…", async () => {
+          try {
+            if (tpl) {
+              await setDoc(doc(db(), "templates", tpl.id), data);
+              Object.assign(tpl, data);
+            } else {
+              const ref = doc(col("templates"));
+              await setDoc(ref, data);
+              self.templates.push(Object.assign({ id: ref.id }, data));
+            }
+            toast("Saved ✓"); self.show("library");
+          } catch (e) { fail(e); }
+        });
       });
     }
     draw();
@@ -1091,8 +1160,7 @@ const Teacher = {
     $("#cl-spread", pane).addEventListener("change", (e) => { S.spread = e.target.value; redraw(); });
     $("#cl-due", pane).addEventListener("change", (e) => { S.due = e.target.value; redraw(); });
     const go = $("#cl-go", pane);
-    if (go) go.addEventListener("click", async () => {
-      go.disabled = true; go.textContent = "Assigning…";
+    if (go) go.addEventListener("click", () => busy(go, "Assigning " + plan.length + "…", async () => {
       try {
         const now = new Date().toISOString();
         for (let i = 0; i < plan.length; i += 400) {
@@ -1110,8 +1178,8 @@ const Teacher = {
         toast("Assigned " + plan.length + " ✓");
         S.tpls = []; S.studs = [];
         this.show("progress");
-      } catch (e) { go.disabled = false; go.textContent = "Assign"; fail(e); }
-    });
+      } catch (e) { fail(e); }
+    }));
   },
   plan() {
     const S = this.sched;
