@@ -164,6 +164,11 @@ if (cfg && cfg.apiKey) {
 
   /* ---------- header button ---------- */
   // Google / Facebook profile photo; falls back to the name's first letter
+  // full display name; accounts without one show the part of the email before "@"
+  function nameOf(u) {
+    const n = ((u && u.displayName) || "").trim();
+    return n || ((u && u.email) || "?").split("@")[0];
+  }
   function photoOf(u) {
     let p = (u && u.photoURL) || "";
     if (/^https:\/\/graph\.facebook\.com\/[^?]+\/picture$/.test(p)) p += "?height=96&width=96";
@@ -190,9 +195,9 @@ if (cfg && cfg.apiKey) {
     const ava = document.querySelector(".acct-ava");
     if (user) {
       const label = (user.displayName || user.email || "?").trim();
-      const first = label.split(" ")[0].split("@")[0];
-      if (lbl) lbl.textContent = first;
-      paintAva(ava, photoOf(user), first.charAt(0).toUpperCase() || "👤");
+      const name = nameOf(user);
+      if (lbl) lbl.textContent = name;
+      paintAva(ava, photoOf(user), name.charAt(0).toUpperCase() || "👤");
       const an = document.getElementById("acct-name");
       const ap = document.getElementById("acct");
       if (an) an.textContent = label;
@@ -287,9 +292,7 @@ if (cfg && cfg.apiKey) {
     // immediately instead of flashing the logged-out UI
     try {
       if (u) {
-        const label = (u.displayName || u.email || "?").trim()
-          .split(" ")[0].split("@")[0];
-        localStorage.setItem("rcd-auth", label);
+        localStorage.setItem("rcd-auth", nameOf(u));
         if (photoOf(u)) localStorage.setItem("rcd-auth-photo", photoOf(u));
         else localStorage.removeItem("rcd-auth-photo");
         document.documentElement.setAttribute("data-auth", "1");
