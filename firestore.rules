@@ -11,6 +11,8 @@ rules_version = '2';
 //   templates/{tid}           老师的作业库 {teacherId, title, note, tasks, ...}
 //   assignments/{aid}         布置给某个学生的一份作业(tasks 是模板的快照)
 //   submissions/{aid}         学生的完成情况,和 assignment 同 id。老师只读。
+//                             跟读录音:tasks[i].items[句子] = {score, tone, phone, fluency, tries, rec(KV key), at},每句只留最好的一次。
+//                             录音成长档案(/homework?rec=1、老师看学生)直接读这些,不另存;学生可加星 fav = {"t<i>-s<j>": bool}(≤ 300)。
 //
 // 站内信(inbox)。没有 Cloud Functions,自动通知由「做这件事的人」在客户端顺手写:
 //   inbox/{uid}               角标计数 {n: 未读通知, m: 未读私信, nk, mt, mm}。全站每页只监听这一个小文档。
@@ -197,9 +199,15 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/assignments/$(aid)).data.teacherId
            == request.resource.data.teacherId;
       allow update: if signedIn() && resource.data.studentId == me()
-                    && !changed().hasAny(['studentId', 'teacherId', 'assignmentId']);
+                    && !changed().hasAny(['studentId', 'teacherId', 'assignmentId'])
+                    && validFav(request.resource.data);
       // 老师删作业时一起清掉提交记录
       allow delete: if signedIn() && resource.data.teacherId == me();
+    }
+
+    // 录音成长档案:学生给自己的录音加星 fav = {"t<任务>-s<句子>": true/false},只能是 map,最多 300 项
+    function validFav(d) {
+      return !('fav' in d) || (d.fav is map && d.fav.size() <= 300);
     }
 
     /* ---------------- inbox: badge counters ---------------- */

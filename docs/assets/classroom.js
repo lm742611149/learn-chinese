@@ -74,6 +74,8 @@ const ICONS = {
   "arrow-left": '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
   "arrow-right": '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
   "arrow-up": '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+  "audio-lines": '<path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>',
+  "award": '<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/>',
   "bell": '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
   "book-a": '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="m8 13 4-7 4 7"/><path d="M9.1 11h5.7"/>',
   "book-open": '<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/>',
@@ -116,6 +118,7 @@ const ICONS = {
   "mic": '<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
   "notebook-pen": '<path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/>',
   "notebook-text": '<path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9.5 8h5"/><path d="M9.5 12H16"/><path d="M9.5 16H14"/>',
+  "pause": '<rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/>',
   "pencil": '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
   "play": '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
   "plus": '<path d="M5 12h14"/><path d="M12 5v14"/>',
@@ -129,6 +132,7 @@ const ICONS = {
   "star": '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
   "target": '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
   "trash-2": '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  "trending-up": '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
   "trophy": '<path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/>',
   "user-minus": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="22" x2="16" y1="11" y2="11"/>',
   "user-plus": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
@@ -211,7 +215,7 @@ async function busy(btn, label, fn) {
   const html = btn.innerHTML;
   btn.style.minWidth = btn.offsetWidth + "px";
   btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.classList.add("is-busy");
-  btn.innerHTML = spinHtml() + (btn.classList.contains("cl-ibtn") ? "" : label ? esc(label) : html);
+  btn.innerHTML = spinHtml() + (btn.classList.contains("cl-ibtn") || btn.classList.contains("fo-play") ? "" : label ? esc(label) : html);
   try { return await fn(); }
   finally {
     if (btn.isConnected) {
@@ -364,16 +368,20 @@ async function uploadRec(aid, key, samples) {
   return (await r.json()).key;
 }
 const recCache = {};
+/** A recording's blob URL (fetched once per page; the Worker checks the key belongs to this teacher or student). */
+async function recUrl(key) {
+  if (!recCache[key]) {
+    const tok = await user.getIdToken();
+    const r = await fetch(ROOT + "api/rec?key=" + encodeURIComponent(key), { headers: { authorization: "Bearer " + tok } });
+    if (!r.ok) throw new Error("rec " + r.status);
+    recCache[key] = URL.createObjectURL(await r.blob());
+  }
+  return recCache[key];
+}
 async function playRec(key, btn) {
   try {
     if (btn) btn.classList.add("busy");
-    if (!recCache[key]) {
-      const tok = await user.getIdToken();
-      const r = await fetch(ROOT + "api/rec?key=" + encodeURIComponent(key), { headers: { authorization: "Bearer " + tok } });
-      if (!r.ok) throw new Error("rec " + r.status);
-      recCache[key] = URL.createObjectURL(await r.blob());
-    }
-    new Audio(recCache[key]).play();
+    new Audio(await recUrl(key)).play();
   } catch (e) { toast("Couldn't load the recording", true); }
   finally { if (btn) btn.classList.remove("busy"); }
 }
@@ -574,8 +582,8 @@ const Student = {
     const P = new URLSearchParams(location.search);
     if (!user) return signedOut(root, P.get("join") ? "join your teacher's class" : "see your homework");
     // the HTML ships the list skeleton; a homework page (?a=) swaps in its own shape
-    const one = P.get("a") ? "detail" : P.get("note") ? "note" : "";
-    if (!root.querySelector(".sk") || (one && !root.querySelector(".sk-dh"))) skeleton(root, one || "student");
+    const one = P.get("a") ? "detail" : P.get("note") ? "note" : P.get("rec") ? "folio" : "";
+    if (!root.querySelector(".sk") || (one && !root.querySelector(one === "folio" ? ".sk-fo" : ".sk-dh"))) skeleton(root, one || "student");
     try {
       // a teacher who lands here (old link, menu) is sent on to their dashboard instead of a student's empty page
       const isTeacher = !P.get("join") && !P.get("a") && !P.get("note")
@@ -592,6 +600,7 @@ const Student = {
       if (P.get("a")) return this.detail(root, P.get("a"));
       if (P.get("note")) return this.noteDetail(root, P.get("note"));
       if (P.get("notes")) return this.notesAll(root);
+      if (P.get("rec")) return this.folio(root);
       this.list(root);
     } catch (e) {
       fail(e);
@@ -708,7 +717,7 @@ const Student = {
       tTile("circle-check", "Finished", done.length, avg != null ? "Average " + avg + "%" : "None yet", done.length ? "ok" : "") +
       tTile("flame", "Streak", streak + "<small>" + (streak === 1 ? "day" : "days") + "</small>",
         streak ? "In a row, all done" : "Finish today’s to start", streak ? "warn" : "") + "</div>";
-    h += this.reviewStrip();
+    h += this.reviewStrip() + this.folioStrip();
     h += this.sec("To do", "待完成", todo.length);
     h += todo.length ? '<div class="cl-hwgrid">' + todo.map((a) => this.card(a)).join("") + "</div>"
       : '<div class="cl-panel">' + blank("sparkles", "All done!", later.length ? "Your next homework opens " + whenTxt(later[0].date) + "." : "Nothing left for now — nice work.") + "</div>";
@@ -1555,6 +1564,7 @@ const Teacher = {
     }
   },
   show(tab) {
+    Folio.stop();
     this.tab = tab;
     history.replaceState(null, "", "#" + tab);
     $$("#cl-tabs button").forEach((b) => {
@@ -1616,7 +1626,8 @@ const Teacher = {
         const streak = hwStreak(all, this.subs);
         h += '<div class="cl-srow"><div class="cl-sid">' + avatar(s.name) +
           '<div class="cl-sname"><a class="cl-sname-a" href="./inbox?with=' + encodeURIComponent(s.studentId) + '" title="Message ' + esc(s.name) + '">' +
-          "<b>" + esc(s.name) + "</b>" + ic("message-square", "cl-sname-ic") + "</a><span>" + (s.email ? esc(s.email) : "") + "</span></div></div>" +
+          "<b>" + esc(s.name) + "</b>" + ic("message-square", "cl-sname-ic") + "</a><span>" + (s.email ? esc(s.email) : "") + "</span></div>" +
+          iconBtn("audio-lines", "Recordings — " + s.name, 'data-folio="' + esc(s.studentId) + '"', "fo-open") + "</div>" +
           '<div class="cl-chips">' + (mine.length ? mine.slice(0, 40).map((a) => {
             const st = status(a, this.subs[a.id]);
             const v = st.st === "done" ? (st.score != null ? st.score + "%" : ic("check")) : st.st === "future" ? "—" : st.pct + "%";
@@ -1638,6 +1649,7 @@ const Teacher = {
     const fut = $("#cl-fut", pane);
     onChange(fut, () => { this.showFuture = fut.checked; this.tab_progress(pane); });
     $$("[data-a]", pane).forEach((b) => b.addEventListener("click", () => this.detail(b.getAttribute("data-a"))));
+    $$("[data-folio]", pane).forEach((b) => b.addEventListener("click", () => this.folio(b.getAttribute("data-folio"))));
     this.bindTabLinks(pane);
   },
   /* ---------- word review: one row per student, from the summary the student keeps on their enrollment ---------- */
@@ -1811,7 +1823,7 @@ const Teacher = {
             (rv ? '<span title="Word review: due today · remembered (30 days)">' + ic("repeat") + rv.due + " due" + (rv.ret != null ? " · " + rv.ret + "%" : "") + "</span>" : "") +
             "<span>" + ic("clock") +
             (last ? "Active " + nice(last.slice(0, 10)) : "Joined " + nice(s.joined.slice(0, 10))) + "</span></div>" +
-            '<div class="cl-rbtn">' + iconBtn("notebook-pen", "Write a lesson note for " + s.name, 'data-snote="' + s.id + '"') +
+            '<div class="cl-rbtn">' + iconBtn("audio-lines", "Recordings — " + s.name, 'data-folio="' + esc(s.studentId) + '"') + iconBtn("notebook-pen", "Write a lesson note for " + s.name, 'data-snote="' + s.id + '"') +
             iconLink("message-square", "Message " + s.name, "./inbox?with=" + encodeURIComponent(s.studentId)) +
             iconBtn("pencil", "Rename " + s.name, 'data-sname="' + s.id + '"') +
             iconBtn("user-minus", "Remove from class", 'data-remove="' + s.id + '"', "cl-btn--danger") + "</div></div>";
@@ -1855,6 +1867,7 @@ const Teacher = {
       });
     }));
     $$("[data-snote]", pane).forEach((b) => b.addEventListener("click", () => this.noteEditor(null, b.getAttribute("data-snote"))));
+    $$("[data-folio]", pane).forEach((b) => b.addEventListener("click", () => this.folio(b.getAttribute("data-folio"))));
     $$("[data-sname]", pane).forEach((b) => b.addEventListener("click", async () => {
       const s = this.students.find((x) => x.id === b.getAttribute("data-sname"));
       const n = await this.promptDlg({ title: "Rename student", label: "Name shown for this student", value: s.name, ok: "Save",
@@ -4084,3 +4097,385 @@ const Inbox = {
     finally { this.reading = false; }
   }
 };
+
+/* ================= RECORDING PORTFOLIO 录音成长档案 =================
+ * Student: /homework?rec=1 (linked from the homework list). Teacher: Progress / Students → a current student's recordings.
+ * No new upload path and no new collection: each read-aloud homework already keeps the best try of every sentence in
+ * submissions/{aid}.tasks[i].items[si] = {score, tone, phone, fluency, tries, rec (Workers KV key), at}; this gathers them
+ * over time. Only the best try per homework sentence is stored, so "then vs now" compares the same sentence across
+ * different homework. The Worker (functions/api/rec.js) serves a recording only to the student or the teacher in its key.
+ * The one write: the student can star a recording — submissions/{aid}.fav = {"t<i>-s<j>": bool} (firestore.rules: own
+ * submission only, ≤ 300 entries). KV drops audio 180 days after upload, so older entries keep their score, not the audio. */
+const REC_DAYS = 180;
+const FOLIO_MONTHS = 3;   // months drawn before "Show earlier months"
+const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/** Monday of the week that `ds` (YYYY-MM-DD) falls in. */
+function weekOf(ds) { const d = parseDay(ds); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return day(d); }
+const mean = (v) => v.reduce((a, b) => a + b, 0) / v.length;
+const shortDay = (ds) => { const d = parseDay(ds); return MO[d.getMonth()] + " " + d.getDate(); };
+
+/** Every scored read-aloud sentence in these assignments, oldest first. */
+function folioItems(asgs, subs) {
+  const out = [], now = Date.now();
+  asgs.forEach((a) => {
+    const sub = subs[a.id];
+    if (!sub || !sub.tasks) return;
+    const fav = sub.fav || {};
+    (a.tasks || []).forEach((t, ti) => {
+      const r = t.type === "speak" ? sub.tasks[ti] : null;
+      if (!r || !r.items) return;
+      (t.sents || []).forEach((si, k) => {
+        const it = r.items[si];
+        if (!it || typeof it.score !== "number") return;
+        const at = it.at || sub.updated || a.date + "T12:00:00.000Z";
+        const when = new Date(at);
+        if (isNaN(when.getTime())) return;
+        const key = "t" + ti + "-s" + si, line = (t.lines || [])[k] || "";
+        out.push({ aid: a.id, key, line, title: t.title_zh || a.title || "", hw: a.title || "",
+          // the same sentence = the same words (a teacher's text can be edited and its sentences renumbered)
+          sid: line ? "z:" + line.replace(/\s+/g, "") : (t.tx ? "x:" + t.tx : "s:" + t.slug) + "#" + si,
+          score: Math.round(it.score), tries: it.tries || 1, rec: it.rec || null, at, d: day(when), fav: fav[key] === true,
+          old: now - when.getTime() > REC_DAYS * 864e5, tts: t.tx ? line : "", ref: t.tx ? "" : t.slug + "/" + si });
+      });
+    });
+  });
+  return out.sort((x, y) => x.at.localeCompare(y.at));
+}
+
+/** Only what the stored data supports: counts, best, weekly averages, a weekly streak, repeated sentences. */
+function folioStats(items) {
+  const wk = {};
+  items.forEach((x) => { (wk[weekOf(x.d)] = wk[weekOf(x.d)] || []).push(x.score); });
+  const weeks = Object.keys(wk).sort().map((w) => ({ w, n: wk[w].length, avg: Math.round(mean(wk[w])) }));
+  let streak = 0, w = weekOf(today());
+  if (!wk[w]) w = addDays(w, -7);          // this week isn't over: an empty one doesn't break the streak
+  while (wk[w]) { streak++; w = addDays(w, -7); }
+  const by = {};
+  items.forEach((x) => { (by[x.sid] = by[x.sid] || []).push(x); });
+  const pairs = Object.values(by).map((l) => {
+    const first = l[0], last = l[l.length - 1];
+    return first.aid === last.aid ? null : { first, last, n: new Set(l.map((x) => x.aid)).size, delta: last.score - first.score };
+  }).filter(Boolean).sort((p, q) => q.delta - p.delta || q.last.at.localeCompare(p.last.at));
+  const best = items.reduce((b, x) => (!b || x.score > b.score || (x.score === b.score && x.at > b.at) ? x : b), null);
+  return { n: items.length, sents: Object.keys(by).length, tries: items.reduce((s, x) => s + x.tries, 0), best, weeks, streak, pairs };
+}
+
+const Folio = {
+  /** o = { mine: bool (the student's own page: can star), name: first name for the empty texts } */
+  html(items, o) {
+    if (!items.length) {
+      return '<div class="cl-panel fo-empty">' + blank("mic", o.mine ? "No recordings yet" : esc(o.name) + " hasn’t recorded anything yet",
+        o.mine ? "When you read sentences aloud for homework, each one is saved here with its score — so later you can hear how much you’ve improved."
+          : "Read-aloud homework is recorded and scored. Each sentence " + esc(o.name) + " reads shows up here, so you can listen back over the weeks.",
+        o.action || "") + "</div>";
+    }
+    const S = folioStats(items);
+    const w0 = S.weeks[0], wN = S.weeks[S.weeks.length - 1];
+    const gain = S.weeks.length > 1 ? wN.avg - w0.avg : null;
+    let h = '<div class="cl-tiles fo-tiles">' +
+      tTile("audio-lines", "Read aloud", S.n + "<small>" + (S.n === 1 ? "sentence" : "sentences") + "</small>",
+        S.sents + " different · " + S.tries + (S.tries === 1 ? " try" : " tries"), "") +
+      tTile("award", "Best score", S.best.score, esc(clip(S.best.line || S.best.title, 22)), scoreCls(S.best.score) === "good" ? "ok" : "") +
+      tTile("trending-up", "Progress", gain == null ? "—" : (gain > 0 ? "+" : gain < 0 ? "−" : "") + Math.abs(gain) + "<small>pts</small>",
+        gain == null ? "Shows after a second week" : "Weekly average " + w0.avg + " → " + wN.avg, gain > 0 ? "ok" : gain < 0 ? "warn" : "") +
+      tTile("flame", "Week streak", S.streak + "<small>" + (S.streak === 1 ? "week" : "weeks") + "</small>",
+        S.streak ? "In a row with a recording" : o.mine ? "Record this week to start" : "No recording last week", S.streak ? "warn" : "") + "</div>";
+    // trend: drawn by draw() once the box has a width
+    h += '<section class="cl-panel fo-trend"><header class="cl-panel-h"><div class="cl-panel-t"><h2 class="cl-h">Score over time <span class="zh">成绩</span></h2>' +
+      '<span class="cl-sub">' + (S.weeks.length > 1 ? "Weekly average, " + shortDay(w0.w) + " – " + shortDay(addDays(wN.w, 6)) : "Week of " + shortDay(w0.w)) + "</span></div>" +
+      '<div class="fo-legend" aria-hidden="true"><span><i class="fo-lg-line"></i>Weekly average</span><span><i class="fo-lg-dot"></i>One recording</span>' +
+      '<span><i class="fo-lg-band"></i>80+</span></div></header><div class="fo-chart" data-fo-chart></div></section>';
+    h += this.pairsHtml(S.pairs, o);
+    const nFav = items.filter((x) => x.fav).length;
+    h += '<section class="cl-panel fo-list"><header class="cl-panel-h"><div class="cl-panel-t"><h2 class="cl-h">All recordings <span class="zh">录音</span></h2>' +
+      '<span class="cl-sub">Newest first' + (items.some((x) => x.old) ? " · audio is kept " + REC_DAYS + " days, scores forever" : "") + "</span></div>" +
+      (o.mine || nFav ? '<div class="cl-panel-tools fo-filt" role="group" aria-label="Show">' +
+        '<button class="cl-pill fo-pill on" data-fo-f="all" aria-pressed="true">All<span class="nt-fc">' + items.length + "</span></button>" +
+        '<button class="cl-pill fo-pill" data-fo-f="fav" aria-pressed="false">' + ic("star") + 'Starred<span class="nt-fc" data-fo-nfav>' + nFav + "</span></button></div>" : "") +
+      '</header><div class="fo-tl" data-fo-tl></div></section>';
+    return h;
+  },
+  pairsHtml(pairs, o) {
+    let h = '<section class="cl-panel fo-tvn"><header class="cl-panel-h"><div class="cl-panel-t"><h2 class="cl-h">Then vs now <span class="zh">前后对比</span></h2>' +
+      '<span class="cl-sub">The same sentence in different homework — first try and latest</span></div></header>';
+    if (!pairs.length) {
+      return h + '<div class="fo-tvn-none"><span class="cl-ti">' + ic("repeat") + "</span><p>" +
+        (o.mine ? "No sentence recorded twice yet. When a sentence comes back in later homework, you can play your first and latest recording side by side here."
+          : "No sentence recorded twice yet. Assign a text again in a few weeks and both recordings show up here side by side.") + "</p></div></section>";
+    }
+    const side = (x, k) => {
+      const can = x.rec && !x.old;
+      return '<div class="fo-ab' + (k === "Now" ? " is-now" : "") + '"><span class="fo-ab-k">' + k + "</span>" +
+        this.playBtn(x, "fo-play--sm") + '<span class="fo-ab-d">' + shortDay(x.d) + yearOf(x.d) + (can ? "" : '<small>' + (x.old ? "audio expired" : "no audio") + "</small>") + "</span>" +
+        '<span class="cl-score sc-' + scoreCls(x.score) + '">' + x.score + "</span></div>";
+    };
+    h += '<div class="fo-pairs">' + pairs.map((p, i) => {
+      const both = p.first.rec && !p.first.old && p.last.rec && !p.last.old;
+      const d = p.delta;
+      return '<div class="fo-pair' + (i >= 4 ? " is-more" : "") + '"' + (i >= 4 ? " hidden" : "") + '><div class="fo-pair-h"><span class="fo-z" lang="zh-CN">' + esc(p.first.line || p.first.title) + "</span>" +
+        '<span class="fo-delta ' + (d > 0 ? "up" : d < 0 ? "down" : "same") + '">' + (d > 0 ? ic("arrow-up") + "+" + d : d < 0 ? ic("arrow-down") + "−" + -d : "Same score") + "</span></div>" +
+        '<div class="fo-ab-row">' + side(p.first, "Then") + side(p.last, "Now") +
+        (both ? '<button class="cl-btn cl-btn--sm fo-both" data-rec="' + esc(p.first.rec + " " + p.last.rec) + '" aria-label="Play then and now, one after the other">' + ic("play") + "Play both</button>" : "") +
+        "</div>" + (p.n > 2 ? '<span class="fo-pair-n">Recorded in ' + p.n + " homework</span>" : "") + "</div>";
+    }).join("") + "</div>";
+    if (pairs.length > 4) h += '<button class="nt-more fo-more" data-fo-pairs>Show all ' + pairs.length + " sentences" + ic("chevron-down") + "</button>";
+    return h + "</section>";
+  },
+  playBtn(x, cls) {
+    const can = x.rec && !x.old;
+    const what = x.line ? ": " + x.line : "";
+    return can ? '<button class="fo-play' + (cls ? " " + cls : "") + '" data-rec="' + esc(x.rec) + '" aria-label="Play recording' + esc(what) + '">' + ic("play") + "</button>"
+      : tip(x.old ? "Audio expired — recordings are kept " + REC_DAYS + " days" : "No audio was saved for this one",
+        '<button class="fo-play is-off' + (cls ? " " + cls : "") + '" disabled aria-label="' + (x.old ? "Audio expired" : "No audio saved") + '">' + ic(x.old ? "clock" : "mic") + "</button>");
+  },
+  row(x, o) {
+    const sc = scoreCls(x.score);
+    return '<div class="fo-row' + (x.fav ? " is-fav" : "") + '">' + this.playBtn(x) +
+      '<div class="fo-row-b"><span class="fo-z" lang="zh-CN">' + esc(x.line || x.title) + "</span>" +
+      '<span class="fo-m"><span lang="zh-CN">' + esc(x.title) + '</span><span class="cl-dot"></span>' + nice(x.d, true) + yearOf(x.d) +
+      (x.tries > 1 ? '<span class="cl-dot"></span>best of ' + x.tries : "") +
+      (x.rec && !x.old ? "" : '<span class="cl-dot"></span><span class="fo-noaudio">' + (x.old ? "audio expired" : "no audio") + "</span>") + "</span></div>" +
+      '<span class="cl-score sc-' + sc + '">' + x.score + "</span>" +
+      '<div class="fo-row-a">' + iconBtn("volume-2", "Listen to the model", x.tts ? 'data-tts="' + esc(x.tts) + '"' : 'data-ref="' + esc(x.ref) + '"') +
+      (o.mine ? iconBtn("star", x.fav ? "Unstar" : "Star this recording", 'data-fav="' + esc(x.aid + "|" + x.key) + '" aria-pressed="' + x.fav + '"', "fo-star" + (x.fav ? " on" : ""))
+        : x.fav ? tip((o.name || "The student") + " starred this", '<span class="fo-star on fo-star-ro" role="img" aria-label="Starred">' + ic("star") + "</span>") : "") +
+      "</div></div>";
+  },
+  /** timeline: months (newest first) → weeks → recordings; "Starred" is one flat list */
+  drawList(root, st) {
+    const box = $("[data-fo-tl]", root);
+    if (!box) return;
+    const items = st.items.slice().reverse();
+    if (st.filter === "fav") {
+      const fav = items.filter((x) => x.fav);
+      box.innerHTML = fav.length ? '<div class="fo-week">' + fav.map((x) => this.row(x, st.o)).join("") + "</div>"
+        : blank("star", "No starred recordings yet", st.o.mine ? "Tap the star on a recording you’re proud of. It stays here for you — and your teacher can hear it too."
+          : esc(st.o.name) + " hasn’t starred any recordings.");
+      return this.bindRows(box, st);
+    }
+    const months = [];
+    items.forEach((x) => {
+      const m = x.d.slice(0, 7);
+      let M = months[months.length - 1];
+      if (!M || M.m !== m) months.push(M = { m, weeks: [] });
+      const w = weekOf(x.d);
+      let W = M.weeks[M.weeks.length - 1];
+      if (!W || W.w !== w) M.weeks.push(W = { w, xs: [] });
+      W.xs.push(x);
+    });
+    const show = months.slice(0, st.months);
+    box.innerHTML = show.map((M) => {
+      const [y, mo] = M.m.split("-").map(Number);
+      const n = M.weeks.reduce((s, W) => s + W.xs.length, 0);
+      return '<div class="fo-month"><h3 class="fo-month-h">' + MONTHS_LONG[mo - 1] + (y !== new Date().getFullYear() ? " " + y : "") +
+        '<span>' + n + (n === 1 ? " recording" : " recordings") + "</span></h3>" +
+        M.weeks.map((W) => {
+          const avg = Math.round(mean(W.xs.map((x) => x.score)));
+          return '<div class="fo-week"><div class="fo-week-h"><span>' + (W.w === weekOf(today()) ? "This week" : "Week of " + shortDay(W.w)) + "</span>" +
+            '<span class="fo-week-s">' + W.xs.length + (W.xs.length === 1 ? " recording" : " recordings") + ' · average <b class="sc-' + scoreCls(avg) + '">' + avg + "</b></span></div>" +
+            W.xs.map((x) => this.row(x, st.o)).join("") + "</div>";
+        }).join("") + "</div>";
+    }).join("") +
+      (months.length > st.months ? '<button class="nt-more fo-more" data-fo-older>Show earlier months (' + (months.length - st.months) + ")" + ic("chevron-down") + "</button>" : "");
+    const older = $("[data-fo-older]", box);
+    if (older) older.addEventListener("click", () => { st.months += FOLIO_MONTHS; this.drawList(root, st); });
+    this.bindRows(box, st);
+  },
+  bindRows(box, st) {
+    this.bindPlay(box);
+    $$("[data-ref]", box).forEach((b) => b.addEventListener("click", () => playUrl(ROOT + "audio/" + b.getAttribute("data-ref") + ".mp3")));
+    $$("[data-tts]", box).forEach((b) => b.addEventListener("click", () => ttsSay(b.getAttribute("data-tts"))));
+    $$("[data-fav]", box).forEach((b) => b.addEventListener("click", () => this.star(b, st)));
+  },
+  bindPlay(el) {
+    $$("button[data-rec]", el).forEach((b) => b.addEventListener("click", () => this.play(b)));
+  },
+  /* one recording at a time; "Play both" plays then → now. The button shows a spinner while loading, pause while playing. */
+  cur: null,
+  stop() {
+    const c = this.cur;
+    if (!c) return;
+    this.cur = null;
+    c.audio.pause();
+    c.btn.classList.remove("is-playing");
+    if (c.btn.isConnected) c.btn.innerHTML = c.html;
+    if (c.label != null) c.btn.setAttribute("aria-label", c.label);
+  },
+  async play(btn) {
+    const mine = this.cur && this.cur.btn === btn;
+    this.stop();
+    if (mine || btn.getAttribute("aria-busy") === "true") return;
+    const keys = btn.getAttribute("data-rec").split(" ").filter(Boolean);
+    let urls;
+    await busy(btn, btn.classList.contains("fo-both") ? "Loading…" : "", async () => {
+      try { urls = await Promise.all(keys.map(recUrl)); } catch (e) { toast("Couldn’t load the recording — check your connection", true); }
+    });
+    if (!urls || !btn.isConnected) return;
+    const c = { btn, html: btn.innerHTML, label: btn.getAttribute("aria-label"), audio: new Audio() };
+    this.cur = c;
+    btn.classList.add("is-playing");
+    btn.innerHTML = ic("pause") + (btn.classList.contains("fo-both") ? "Stop" : "");
+    btn.setAttribute("aria-label", "Stop");
+    let i = 0;
+    const next = () => {
+      if (this.cur !== c) return;
+      if (i >= urls.length) return this.stop();
+      c.audio.src = urls[i++];
+      c.audio.play().catch(() => this.stop());
+    };
+    c.audio.addEventListener("ended", () => setTimeout(next, i < urls.length ? 450 : 0));
+    next();
+  },
+  async star(btn, st) {
+    const [aid, key] = btn.getAttribute("data-fav").split("|");
+    const x = st.items.find((y) => y.aid === aid && y.key === key);
+    if (!x) return;
+    const on = !x.fav;
+    await busy(btn, "", async () => {
+      try {
+        await updateDoc(doc(db(), "submissions", aid), { ["fav." + key]: on });
+        x.fav = on;
+        const sub = st.subs[aid];
+        if (sub) sub.fav = Object.assign({}, sub.fav, { [key]: on });
+      } catch (e) { fail(e); }
+    });
+    if (x.fav !== on) return;
+    const row = btn.closest(".fo-row");
+    if (row) row.classList.toggle("is-fav", on);
+    btn.classList.toggle("on", on);
+    btn.setAttribute("aria-pressed", String(on));
+    btn.setAttribute("aria-label", on ? "Unstar" : "Star this recording");
+    const tt = btn.closest("sl-tooltip");
+    if (tt) tt.setAttribute("content", on ? "Unstar" : "Star this recording");
+    const n = $("[data-fo-nfav]", st.root);
+    if (n) n.textContent = st.items.filter((y) => y.fav).length;
+    toast(on ? "Starred — it’s in your Starred list" : "Unstarred");
+    if (st.filter === "fav" && !on) this.drawList(st.root, st);
+  },
+  /** Inline SVG trend: weekly average line over each recording's score, 80+ band, real dates on the x axis. */
+  drawChart(root, st) {
+    const box = $("[data-fo-chart]", root);
+    if (!box || !st.items.length) return;
+    const S = st.stats || (st.stats = folioStats(st.items));
+    const W = Math.max(260, Math.round(box.clientWidth || 600)), H = W < 520 ? 190 : 230;
+    if (box._w === W) return;
+    box._w = W;
+    const P = { l: 34, r: 14, t: 12, b: 28 };
+    const t0 = parseDay(S.weeks[0].w).getTime(), DAY = 864e5;
+    const span = Math.max(7, Math.round((parseDay(S.weeks[S.weeks.length - 1].w).getTime() - t0) / DAY) + 7);
+    const lo = Math.min(40, Math.floor(Math.min(...st.items.map((x) => x.score)) / 20) * 20);
+    const X = (ds, off) => P.l + (W - P.l - P.r) * ((parseDay(ds).getTime() - t0) / DAY + off) / span;
+    const Y = (v) => P.t + (H - P.t - P.b) * (1 - (v - lo) / (100 - lo));
+    const f = (n) => Math.round(n * 10) / 10;
+    let g = '<rect class="fo-band" x="' + P.l + '" y="' + f(Y(100)) + '" width="' + (W - P.l - P.r) + '" height="' + f(Y(80) - Y(100)) + '" rx="4"/>';
+    for (let v = lo; v <= 100; v += 20) {
+      g += '<line class="fo-grid" x1="' + P.l + '" x2="' + (W - P.r) + '" y1="' + f(Y(v)) + '" y2="' + f(Y(v)) + '"/>' +
+        '<text class="fo-ax" x="' + (P.l - 8) + '" y="' + f(Y(v) + 4) + '" text-anchor="end">' + v + "</text>";
+    }
+    // x ticks: at most ~one label per 90px, on week starts
+    const step = Math.max(1, Math.ceil((span / 7) / Math.max(1, Math.floor((W - P.l - P.r) / 90))));
+    for (let k = 0; k * 7 < span; k += step) {
+      const ds = addDays(S.weeks[0].w, k * 7), x = X(ds, 0);
+      g += '<line class="fo-tick" x1="' + f(x) + '" x2="' + f(x) + '" y1="' + (H - P.b) + '" y2="' + (H - P.b + 4) + '"/>' +
+        '<text class="fo-ax" x="' + f(x) + '" y="' + (H - P.b + 17) + '" text-anchor="' + (k === 0 ? "start" : "middle") + '">' + shortDay(ds) + "</text>";
+    }
+    st.items.forEach((x) => {
+      g += '<circle class="fo-dot" cx="' + f(X(x.d, .5)) + '" cy="' + f(Y(x.score)) + '" r="3"><title>' + esc(shortDay(x.d) + " · " + x.score + (x.line ? " · " + x.line : "")) + "</title></circle>";
+    });
+    const pts = S.weeks.map((wk) => [f(X(wk.w, 3.5)), f(Y(wk.avg)), wk]);
+    if (pts.length > 1) {
+      const line = pts.map((p, i) => (i ? "L" : "M") + p[0] + " " + p[1]).join(" ");
+      g += '<path class="fo-area" d="' + line + " L" + pts[pts.length - 1][0] + " " + (H - P.b) + " L" + pts[0][0] + " " + (H - P.b) + ' Z"/>' +
+        '<path class="fo-line" d="' + line + '"/>';
+    }
+    pts.forEach((p) => {
+      g += '<circle class="fo-pt" cx="' + p[0] + '" cy="' + p[1] + '" r="5"><title>Week of ' + shortDay(p[2].w) + ": average " + p[2].avg +
+        " (" + p[2].n + (p[2].n === 1 ? " recording" : " recordings") + ")</title></circle>";
+    });
+    const id = "fo-c" + (++this.uid);
+    const first = S.weeks[0], last = S.weeks[S.weeks.length - 1];
+    const desc = S.weeks.length > 1 ? "Weekly average read-aloud score went from " + first.avg + " in the week of " + shortDay(first.w) +
+      " to " + last.avg + " in the week of " + shortDay(last.w) + ", over " + S.n + " recordings in " + S.weeks.length + " weeks."
+      : S.n + (S.n === 1 ? " recording" : " recordings") + " in the week of " + shortDay(first.w) + ", average " + first.avg + ".";
+    box.innerHTML = '<svg class="fo-svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-labelledby="' + id + "t " + id + 'd">' +
+      '<title id="' + id + 't">Read-aloud score over time</title><desc id="' + id + 'd">' + esc(desc) + "</desc>" + g + "</svg>" +
+      '<ul class="sr-only">' + S.weeks.map((wk) => "<li>Week of " + shortDay(wk.w) + ": average " + wk.avg + ", " + wk.n + " recordings</li>").join("") + "</ul>";
+  },
+  uid: 0,
+  /** draw the dynamic parts and wire everything up; `subs` lets a star update the cached submission */
+  bind(root, items, subs, o) {
+    const st = { root, items, subs, o, filter: "all", months: FOLIO_MONTHS };
+    if (!items.length) return st;
+    this.drawChart(root, st);
+    this.drawList(root, st);
+    this.bindPlay($(".fo-tvn", root));
+    const more = $("[data-fo-pairs]", root);
+    if (more) more.addEventListener("click", () => { $$(".fo-pair.is-more", root).forEach((el) => { el.hidden = false; }); more.remove(); });
+    $$("[data-fo-f]", root).forEach((b) => b.addEventListener("click", () => {
+      st.filter = b.getAttribute("data-fo-f");
+      $$("[data-fo-f]", root).forEach((x) => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
+      this.drawList(root, st);
+    }));
+    const box = $("[data-fo-chart]", root);
+    if (box && window.ResizeObserver) {
+      let raf = 0;
+      const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (!box.isConnected) return ro.disconnect(); this.drawChart(root, st); }); });
+      ro.observe(box);
+    }
+    return st;
+  },
+  skeleton() {
+    return '<div class="sk-fo">' + skLn("110px", 14) + '<div class="cl-sec nt-sec-top">' + skLn("220px", 22) + "</div>" + skTiles(4) +
+      '<div class="cl-panel"><div class="cl-panel-h">' + skLn("160px", 20) + '</div><div class="fo-chart"><span class="sk fo-sk-chart"></span></div></div>' +
+      '<div class="cl-panel"><div class="cl-panel-h">' + skLn("140px", 20) + "</div>" +
+      Array.from({ length: 4 }, (_, i) => '<div class="fo-row"><span class="sk fo-play"></span><div class="fo-row-b">' + skLn(50 + (i * 17) % 35 + "%", 16) +
+        skLn(30 + (i * 11) % 20 + "%", 10) + '</div><span class="sk sk-btn fo-sk-sc"></span></div>').join("") + "</div></div>";
+  },
+};
+SK.folio = () => Folio.skeleton();
+
+Object.assign(Student, {
+  /** "Your recordings" strip on the homework list (only once there is something to hear) */
+  folioStrip() {
+    const items = folioItems(this.asg, this.subs);
+    if (!items.length) return "";
+    const S = folioStats(items);
+    const g = S.weeks.length > 1 ? S.weeks[S.weeks.length - 1].avg - S.weeks[0].avg : null;
+    return '<a class="rv-strip fo-strip" href="?rec=1"><span class="rv-strip-i">' + ic("audio-lines") + "</span>" +
+      '<span class="rv-strip-b"><b>My recordings</b><span>' + S.n + (S.n === 1 ? " sentence" : " sentences") + " read aloud" +
+      (g != null && g > 0 ? " · up " + g + " points since " + shortDay(S.weeks[0].w) : " · best score " + S.best.score) + "</span></span>" +
+      '<span class="cl-btn">Listen back' + ic("arrow-right") + "</span></a>";
+  },
+  folio(root) {
+    const items = folioItems(this.asg, this.subs);
+    const sp = this.asg.find((a) => a.date <= today() && (a.tasks || []).some((t) => t.type === "speak") && status(a, this.subs[a.id]).st !== "done");
+    root.innerHTML = '<a class="cl-back" href="./homework">' + ic("arrow-left") + "My homework</a>" +
+      '<div class="fo-top"><h2 class="cl-h">My recordings <span class="zh">录音成长档案</span></h2>' +
+      "<p>Every sentence you’ve read aloud for homework. Listen back and hear how far you’ve come.</p></div>" +
+      Folio.html(items, { mine: true, action: sp ? '<a class="cl-btn cl-btn--primary" href="?a=' + esc(sp.id) + '">' + ic("mic") + "Open your read-aloud homework</a>"
+        : '<a class="cl-btn" href="./homework">' + ic("arrow-left") + "My homework</a>" });
+    Folio.bind(root, items, this.subs, { mine: true });
+  },
+});
+
+Object.assign(Teacher, {
+  /** A current student's recordings, in the dashboard pane (back returns to the tab it was opened from). */
+  folio(sid) {
+    const s = this.students.find((x) => x.studentId === sid);
+    if (!s) { toast("That student isn’t in your classes any more", true); return; }
+    const pane = $("#cl-pane");
+    const items = folioItems(this.asg.filter((a) => a.studentId === sid), this.subs);
+    const first = s.name.split(" ")[0];
+    const back = this.tab === "students" ? "Students" : "Progress";
+    pane.innerHTML = '<button class="cl-back fo-back" type="button" data-fo-back>' + ic("arrow-left") + back + "</button>" +
+      '<section class="cl-panel fo-who">' + avatar(s.name) + '<div class="fo-who-b"><span class="nt-k">' + ic("audio-lines") + "Recordings · 录音成长档案</span>" +
+      '<h2 class="fo-who-n">' + esc(s.name) + "</h2><span class=\"fo-who-m\">" + esc(this.className(s.classId)) + (s.email ? '<span class="cl-dot"></span>' + esc(s.email) : "") + "</span></div>" +
+      '<a class="cl-btn fo-who-msg" href="./inbox?with=' + encodeURIComponent(sid) + '">' + ic("message-square") + "Message</a></section>" +
+      Folio.html(items, { mine: false, name: first, action: '<a class="cl-btn" href="#assign" data-tab-go="assign">' + ic("calendar-plus") + "Assign read-aloud homework</a>" });
+    Folio.bind(pane, items, this.subs, { mine: false, name: first });
+    $("[data-fo-back]", pane).addEventListener("click", () => { Folio.stop(); this.show(this.tab); });
+    this.bindTabLinks(pane);
+    const top = $("#cl-tabs");
+    if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ block: "start" });
+  },
+});

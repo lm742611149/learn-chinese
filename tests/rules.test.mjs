@@ -119,6 +119,24 @@ expect("student cannot change teacherId", await patch(A, "submissions/a1", { tea
 expect("teacher reads submission", await get(T, "submissions/a1"), true);
 expect("teacher cannot edit results", await patch(T, "submissions/a1", { completed: false }, ["completed"]), false);
 expect("other teacher cannot read submission", await get(T2, "submissions/a1"), false);
+console.log("recording portfolio (submissions: read-aloud recordings + stars)");
+const favMask = (k) => ["fav.`" + k + "`"];
+expect("student reads own recordings (own submission)", await get(A, "submissions/a1"), true);
+expect("student lists own submissions (portfolio)", await list(A, "submissions", "studentId", A.uid), true);
+expect("other student cannot read the recordings", await get(B, "submissions/a1"), false);
+expect("other student cannot list them", await list(B, "submissions", "studentId", A.uid), false);
+expect("other teacher cannot list them", await list(T2, "submissions", "studentId", A.uid), false);
+expect("signed-out visitor cannot read the recordings", await fetch(`${FS}/submissions/a1`).then((r) => r.status), false);
+expect("student stars a recording", await patch(A, "submissions/a1", { fav: { "t0-s1": true } }, favMask("t0-s1")), true);
+expect("student unstars it", await patch(A, "submissions/a1", { fav: { "t0-s1": false } }, favMask("t0-s1")), true);
+expect("teacher cannot star the student's recording", await patch(T, "submissions/a1", { fav: { "t0-s2": true } }, favMask("t0-s2")), false);
+expect("other student cannot star it", await patch(B, "submissions/a1", { fav: { "t0-s2": true } }, favMask("t0-s2")), false);
+expect("other teacher cannot star it", await patch(T2, "submissions/a1", { fav: { "t0-s2": true } }, favMask("t0-s2")), false);
+expect("signed-out visitor cannot star it", await fetch(`${FS}/submissions/a1?updateMask.fieldPaths=fav`, { method: "PATCH", headers: { "content-type": "application/json" },
+  body: body({ fav: { "t0-s2": true } }) }).then((r) => r.status), false);
+expect("stars: fav must be a map", await patch(A, "submissions/a1", { fav: ["t0-s1"] }, ["fav"]), false);
+expect("stars: 300 entries accepted", await patch(A, "submissions/a1", { fav: Object.fromEntries(Array.from({ length: 300 }, (_, i) => ["t0-s" + i, true])) }, ["fav"]), true);
+expect("stars: over 300 entries refused", await patch(A, "submissions/a1", { fav: Object.fromEntries(Array.from({ length: 301 }, (_, i) => ["t0-s" + i, true])) }, ["fav"]), false);
 expect("teacher lists own submissions", await list(T, "submissions", "teacherId", T.uid), true);
 expect("teacher deletes submission", await del(T, "submissions/a1"), true);
 
