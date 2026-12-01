@@ -1729,8 +1729,8 @@ html[data-theme="dark"] .sp-alert { color: #ffb3a1; border-color: #6a3326; }
 html[data-theme="dark"] .s-lips { background: #2d261e; color: #ff9a7d; }
 
 /* ---------- classroom: homework (student) + teacher dashboard ---------- */
-.cl-hero { padding-bottom: 14px; max-width: 860px; }
-.cl-root { max-width: 860px; margin: 0 auto 60px; --ok: #3e9464; --ok-bg: #e7f4ec; --warn: #cf7622; --warn-bg: #fdf1e2;
+.cl-hero { padding-bottom: 14px; }
+.cl-root { margin: 0 auto 60px; --ok: #3e9464; --ok-bg: #e7f4ec; --warn: #cf7622; --warn-bg: #fdf1e2;
   --bad-bg: #fdebe7; --mute-bg: #f3ecdd; }
 html[data-theme="dark"] .cl-root { --ok: #6cc08d; --ok-bg: #1d2f24; --warn: #e5a052; --warn-bg: #33261a;
   --bad-bg: #35201a; --mute-bg: #2d261e; }
