@@ -165,22 +165,50 @@ if (cfg && cfg.apiKey) {
 
   /* ---------- header button ---------- */
   function renderBtn() {
-    if (!btn) return;
-    btn.hidden = false;
-    btn.classList.toggle("signed", !!user);
+    const lbl = document.getElementById("acct-lbl");
+    const ava = document.querySelector(".acct-ava");
     if (user) {
       const label = (user.displayName || user.email || "?").trim();
-      btn.textContent = "👤 " + label.split(" ")[0].split("@")[0];
-      btn.title = "Signed in as " + label + " — open my progress";
+      const first = label.split(" ")[0].split("@")[0];
+      if (lbl) lbl.textContent = first;
+      if (ava) ava.textContent = first.charAt(0).toUpperCase() || "👤";
       const an = document.getElementById("acct-name");
       const ap = document.getElementById("acct");
       if (an) an.textContent = label;
       if (ap) ap.hidden = false;
     } else {
-      btn.textContent = "Sign in";
-      btn.title = "Sign in to sync your wordbook and streak";
+      if (lbl) lbl.textContent = "Sign in";
+      if (ava) ava.textContent = "👤";
+    }
+    if (!btn) return;
+    // the "Sign in" item only makes sense when signed out; signed in, the menu holds the learner's pages
+    btn.hidden = !!user;
+    btn.classList.toggle("signed", !!user);
+  }
+
+  /* ---------- teachers: the menu's Homework item becomes their dashboard ---------- */
+  function setTeacherNav(isTeacher) {
+    const hw = document.getElementById("nav-hw");
+    if (!hw) return;
+    const href = hw.getAttribute("href");
+    const set = (sel, t) => { const el = hw.querySelector(sel); if (el) el.textContent = t; };
+    if (isTeacher) {
+      hw.setAttribute("href", href.replace(/homework(\.html)?$/, "teacher$1"));
+      set("b", "Teacher dashboard"); set("i", "Assign and review homework"); set(".nd-i", "🍎");
+    } else {
+      hw.setAttribute("href", href.replace(/teacher(\.html)?$/, "homework$1"));
+      set("b", "Homework"); set("i", "From your teacher"); set(".nd-i", "📝");
     }
   }
+  async function checkTeacher(u) {
+    if (!u) { try { localStorage.removeItem("rcd-teacher"); } catch (e) {} setTeacherNav(false); return; }
+    try {
+      const t = (await getDoc(doc(db, "teachers", u.uid))).exists();
+      localStorage.setItem("rcd-teacher", t ? "1" : "0");
+      setTeacherNav(t);
+    } catch (e) { /* not a teacher, or offline: keep what the cache painted */ }
+  }
+
   if (btn) {
     btn.addEventListener("click", async () => {
       if (user) {
@@ -238,6 +266,7 @@ if (cfg && cfg.apiKey) {
     } catch (e) {}
     renderBtn();
     applyGate();
+    checkTeacher(u);
     if (u) {
       await pullAndMerge();
       if (firstAuth && sessionStorage.getItem("rcd-just-signed") !== u.uid) {

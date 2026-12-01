@@ -32,9 +32,9 @@ body {
   line-height: 1.65;
 }
 a { color: var(--red); text-decoration: none; }
-.wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
-/* The outer frame is wide so browse pages (cards, shelves, tables) use a big
-   screen. Anything read line by line keeps its own narrow measure: the reading
+.wrap { max-width: none; margin: 0 auto; padding: 0 clamp(16px, 3vw, 48px); }
+/* The outer frame is full width so browse pages (cards, shelves, tables) use the
+   whole screen. Anything read line by line keeps its own narrow measure: the reading
    page stays at the old 1000px column, prose blocks keep 660-730px. */
 .reading { max-width: 1000px; margin: 0 auto; }
 /* 全站统一宽度 —— 列表页、课文页、首页都跟随 .wrap,和 header 对齐 */
@@ -48,7 +48,7 @@ a { color: var(--red); text-decoration: none; }
   box-shadow: 0 6px 22px rgba(70,45,25,.08); }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800;
   font-size: .98rem; color: var(--ink); letter-spacing: .01em;
-  flex: 1 1 auto; min-width: 0; }
+  flex: 0 1 auto; min-width: 0; margin-right: 18px; }
 .brand .seal { flex: 0 0 auto; display: inline-flex; align-items: center;
   justify-content: center; width: 36px; height: 36px; background:
   linear-gradient(150deg, #de5335, var(--red-dark)); color: #fff;
@@ -58,15 +58,25 @@ a { color: var(--red); text-decoration: none; }
 .brand:hover .seal { transform: rotate(0deg); }
 .brand .bname { display: block; white-space: nowrap; overflow: hidden;
   text-overflow: ellipsis; min-width: 0; }
-.nav-menu { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.nav-menu { display: flex; align-items: center; gap: 4px; flex: 1 1 auto; }
+.nav-sp { flex: 1 1 auto; }
 .nav-burger, .nav-close { display: none; border: none; background: transparent;
   font-size: 1.25rem; color: var(--ink-2); cursor: pointer; padding: 6px 10px;
   font-family: inherit; }
 .nav-backdrop { display: none; }
-.nl { display: none; }              /* desktop: icons + tooltips only */
-.nav-menu > .nav-link[href*="words"] .nl,
-.nav-menu > .nav-link[href*="grammar"] .nl,
-.nav-menu > .nav-link[href*="videos"] .nl { display: inline; } /* keep "Words"/"Grammar"/"Videos" text */
+/* desktop: the main links are words only; icons appear in the mobile drawer */
+.nav-menu > .nav-link .ni, .nav-menu > .nav-drop > .nav-drop-btn .ni { display: none; }
+/* account menu: last on the bar, after Book a lesson */
+.nav-acct { order: 3; }
+.nav-cta-book { order: 2; margin-right: 6px; }
+.acct-btn { gap: 7px !important; padding: 5px 10px 5px 5px; border: 1px solid var(--line) !important; border-radius: 999px; }
+.acct-ava { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px;
+  border-radius: 50%; background: var(--paper-2); font-size: .8rem; }
+:root[data-auth="1"] .acct-ava { background: var(--red); color: #fff; font-weight: 800; font-size: .78rem; }
+.acct-lbl { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-acct .acct-panel { left: auto; right: 0; transform: none; width: 280px; grid-template-columns: 1fr; }
+.acct-panel .nd-item { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.acct-panel #t-theme { border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; margin-top: 4px; padding-top: 12px; }
 
 .menu-head { display: none; }
 .menu-sec { display: none; }
@@ -151,14 +161,22 @@ a { color: var(--red); text-decoration: none; }
 .nav-cta-book { background: var(--red);
   box-shadow: 0 4px 14px rgba(199,62,42,.32); }
 .nav-cta-book:hover { background: var(--red-dark); }
-/* 桌面窄屏时 Follow 收成纯图标,给预订按钮让位 */
-@media (max-width: 880px) and (min-width: 720px) {
-  .nav-menu .nav-cta:not(.nav-cta-book) .nc-t { display: none; }
-  .nav-menu .nav-cta:not(.nav-cta-book) { padding: 8px 11px; }
+.nav-cta { white-space: nowrap; }
+/* narrow desktop: the account button drops its label, the brand keeps only its seal */
+@media (max-width: 960px) and (min-width: 720px) {
+  .brand .bname { display: none; }
+  .brand { margin-right: 6px; }
+  .acct-lbl { display: none; }
+  .acct-btn { padding: 5px 8px 5px 5px; }
 }
-/* 侧边栏里两个 CTA 竖排堆叠,只有第一个吃 margin-top:auto */
+/* mobile drawer: account items are a plain list under "Me"; Book a lesson sits at the bottom */
 @media (max-width: 719px) {
-  .nav-menu .nav-cta + .nav-cta { margin-top: 8px; }
+  .nav-sp { display: none; }
+  .nav-acct > .acct-btn { display: none; }
+  .nav-menu > .nav-drop > .nav-drop-btn .ni { display: inline-flex; }
+  .nav-acct { order: 0; }
+  .nav-cta-book { order: 4; margin-right: 0; }
+  .acct-panel #t-theme { border-top: 0; margin-top: 0; padding-top: 7px; }
 }
 @media (max-width: 480px) {
   .brand .bname { font-size: .9rem; }
@@ -1149,6 +1167,8 @@ html[data-theme="dark"] .sk::after {
   to { transform: translateX(290%); } }
 
 html[data-theme="dark"] .nav-menu .nav-link .ni { background: #2d261e; }
+html[data-theme="dark"] .nav-link:hover { background: #2d261e; color: var(--ink); }
+html[data-theme="dark"] .acct-ava { background: #2d261e; }
 
 /* ---------- home: level entry cards ---------- */
 .lvlgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px;

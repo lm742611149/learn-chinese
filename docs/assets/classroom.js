@@ -217,6 +217,13 @@ const Student = {
     if (!user) return signedOut(root, P.get("join") ? "join your teacher's class" : "see your homework");
     root.innerHTML = '<div class="sk" style="height:120px"></div><div class="sk" style="height:84px"></div>';
     try {
+      // a teacher who lands here (old link, menu) is sent on to their dashboard instead of a student's empty page
+      if (!P.get("join") && !P.get("a") && (await getDoc(doc(db(), "teachers", user.uid)).catch(() => null))?.exists()) {
+        root.innerHTML = '<div class="cl-card cl-join"><div class="cl-join-seal">师</div><h2>You’re signed in as a teacher</h2>' +
+          "<p>This page is where students see the homework you assign. Your classes, homework library and progress are on the teacher dashboard.</p>" +
+          '<div style="margin-top:18px"><a class="gate-btn" href="./teacher">Open teacher dashboard →</a></div></div>';
+        return;
+      }
       if (P.get("join")) return await this.join(root, P.get("join").trim().toUpperCase());
       await this.load();
       if (P.get("a")) return this.detail(root, P.get("a"));

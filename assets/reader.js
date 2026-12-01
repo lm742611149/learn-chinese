@@ -362,9 +362,18 @@
   var authBtn0 = document.getElementById("t-auth");
   try {
     var cachedUser = localStorage.getItem("rcd-auth");
-    if (authBtn0 && cachedUser) {
-      authBtn0.textContent = "👤 " + cachedUser;
-      authBtn0.classList.add("signed");
+    var lbl0 = document.getElementById("acct-lbl");
+    if (cachedUser && lbl0) lbl0.textContent = cachedUser;
+    if (authBtn0 && cachedUser) authBtn0.hidden = true;
+    // a teacher's "Homework" item is their dashboard (auth.js re-checks after sign in)
+    if (cachedUser && localStorage.getItem("rcd-teacher") === "1") {
+      var hw0 = document.getElementById("nav-hw");
+      if (hw0) {
+        hw0.setAttribute("href", hw0.getAttribute("href").replace(/homework(\.html)?$/, "teacher$1"));
+        hw0.querySelector("b").textContent = "Teacher dashboard";
+        hw0.querySelector("i").textContent = "Assign and review homework";
+        hw0.querySelector(".nd-i").textContent = "🍎";
+      }
     }
   } catch (e) {}
 
@@ -1037,12 +1046,18 @@
 })();
 
 
-/* ---------- Explore dropdown: click/tap toggle (hover and focus are CSS) ---------- */
-(function () {
-  var d = document.getElementById("nav-drop"), b = document.getElementById("nav-drop-btn");
+/* ---------- header dropdowns (Explore, account): click/tap toggle (hover and focus are CSS) ---------- */
+[["nav-drop", "nav-drop-btn"], ["nav-acct", "acct-btn"]].forEach(function (ids) {
+  var d = document.getElementById(ids[0]), b = document.getElementById(ids[1]);
   if (!d || !b) return;
   b.addEventListener("click", function (e) {
     e.stopPropagation();
+    // signed out: the account button goes straight to sign in
+    var signin = document.getElementById("t-auth");
+    if (ids[0] === "nav-acct" && signin && !signin.hidden && !document.documentElement.getAttribute("data-auth")) {
+      signin.click();
+      return;
+    }
     var open = d.classList.toggle("open");
     b.setAttribute("aria-expanded", open ? "true" : "false");
   });
@@ -1052,4 +1067,4 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") { d.classList.remove("open"); b.setAttribute("aria-expanded", "false"); }
   });
-})();
+});

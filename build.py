@@ -285,8 +285,6 @@ def page(title, desc, body, rel="", path=None, noindex=False, ld=None, classroom
     body = with_poster(body, path)
     name = esc(SITE["site_name"])
     fb = SITE.get("firebase") or {}
-    auth_btn = ('<button class="nav-link" id="t-auth">Sign in</button>'
-                if fb else "")
     canon = (SITE.get("canonical_url") or "").rstrip("/")
     redir = ""
     if canon:
@@ -351,24 +349,17 @@ def page(title, desc, body, rel="", path=None, noindex=False, ld=None, classroom
       <button class="nav-close" id="nav-close" aria-label="Close">✕</button>
       <div class="menu-head"><span class="mh-seal">读</span>
         <div class="mh-t"><b>{name}</b><i>Real Chinese, 5 min a day</i></div></div>
-      {auth_btn}
       <div class="menu-sec">Learn</div>
-      <a class="nav-link" href="{rel}words.html"><span class="ni">📖</span><span class="nl"> Words</span></a>
-      <a class="nav-link" href="{rel}grammar.html"><span class="ni">🧩</span><span class="nl"> Grammar</span></a>
-      {'<a class="nav-link" href="' + rel + 'videos.html"><span class="ni">▶️</span><span class="nl"> Videos</span></a>' if VIDEOS else ''}
+      <a class="nav-link" href="{rel}words.html"><span class="ni">📖</span><span class="nl">Words</span></a>
+      <a class="nav-link" href="{rel}grammar.html"><span class="ni">🧩</span><span class="nl">Grammar</span></a>
+      {'<a class="nav-link" href="' + rel + 'videos.html"><span class="ni">▶️</span><span class="nl">Videos</span></a>' if VIDEOS else ''}
       {explore_nav(rel)}
-      <a class="nav-link" href="{rel}wordbook.html" title="My wordbook"><span class="ni">⭐</span><span class="nl"> My Wordbook</span></a>
-      <a class="nav-link" href="{rel}progress.html" title="My progress"><span class="ni">🏆</span><span class="nl"> Progress</span></a>
-      <a class="nav-link" href="{rel}homework.html" title="Homework from my teacher"><span class="ni">📝</span><span class="nl"> Homework</span></a>
-      <div class="menu-sec">More</div>
-      <button class="nav-link" id="t-theme" title="Dark mode"><span class="ni" id="t-theme-i">🌙</span><span class="nl"> Dark mode</span></button>
-      <a class="nav-link" href="{rel}about.html"><span class="ni">👋</span><span class="nl"> About</span></a>
+      <span class="nav-sp" aria-hidden="true"></span>
+      <div class="menu-sec">Me</div>
+      {acct_nav(rel, bool(fb))}
       <a class="nav-cta nav-cta-book" href="{esc(SITE['preply_url'])}" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M12 3 2 8l10 5 8-4v6h2V8L12 3zM6 12.2V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-3.8l-6 3-6-3z"/></svg>
         <span class="nc-t">Book a lesson</span></a>
-      <a class="nav-cta" href="{esc(SITE['facebook_url'])}" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M13.4 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.7-1.6h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V21h3.3z"/></svg>
-        <span class="nc-t">Follow</span></a>
     </nav>
     <div class="nav-backdrop" id="nav-backdrop"></div>
   </header>
@@ -1560,6 +1551,30 @@ EXPLORE = [
 ]
 
 
+def acct_nav(rel, has_auth):
+    """Header account menu: sign in, the learner's own pages, dark mode and About.
+    Desktop: one dropdown at the right of the bar, every item named and described.
+    Mobile drawer: shown as a plain list under "Me" (the dropdown CSS flattens it)."""
+    def item(href, icon, title, sub, extra=""):
+        return (f'<a class="nd-item" href="{rel}{href}"{extra}><span class="nd-i">{icon}</span>'
+                f'<span class="nd-t"><b>{title}</b><i>{sub}</i></span></a>')
+    signin = ('<button class="nd-item" id="t-auth" type="button" hidden><span class="nd-i">🔑</span>'
+              '<span class="nd-t"><b>Sign in</b><i>Save your wordbook and streak</i></span></button>'
+              if has_auth else "")
+    return (f'<div class="nav-drop nav-acct" id="nav-acct">'
+            f'<button class="nav-link nav-drop-btn acct-btn" id="acct-btn" type="button" aria-expanded="false" aria-haspopup="true">'
+            f'<span class="acct-ava" aria-hidden="true">👤</span><span class="acct-lbl" id="acct-lbl">{"Sign in" if has_auth else "Me"}</span>'
+            f'<span class="nd-caret" aria-hidden="true">▾</span></button>'
+            f'<div class="nav-drop-panel acct-panel" role="menu">{signin}'
+            + item("wordbook.html", "⭐", "My Wordbook", "Words you starred")
+            + item("progress.html", "🏆", "My Progress", "Streak and finished readings")
+            + item("homework.html", "📝", "Homework", "From your teacher", ' id="nav-hw"')
+            + '<button class="nd-item" id="t-theme" type="button"><span class="nd-i" id="t-theme-i">🌙</span>'
+              '<span class="nd-t"><b>Dark mode</b><i>Easier on the eyes at night</i></span></button>'
+            + item("about.html", "👋", "About", "Who writes the readings")
+            + '</div></div>')
+
+
 def explore_nav(rel):
     links = "".join(
         f'<a class="nd-item" href="{rel}{slug}.html"><span class="nd-i">{icon}</span>'
@@ -1567,7 +1582,7 @@ def explore_nav(rel):
         for slug, icon, name, desc in EXPLORE)
     return (f'<div class="nav-drop" id="nav-drop">'
             f'<button class="nav-link nav-drop-btn" id="nav-drop-btn" type="button" aria-expanded="false" aria-haspopup="true">'
-            f'<span class="ni">🌏</span><span class="nl"> Explore</span><span class="nd-caret" aria-hidden="true">▾</span></button>'
+            f'<span class="ni">🌏</span><span class="nl">Explore</span><span class="nd-caret" aria-hidden="true">▾</span></button>'
             f'<div class="nav-drop-panel" role="menu">{links}</div></div>')
 
 
