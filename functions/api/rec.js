@@ -1,5 +1,5 @@
 /**
- * /api/rec —— 作业跟读录音(存 R2,给老师回放)。assets/classroom.js 调用。
+ * /api/rec —— 作业跟读录音(存 Workers KV,给老师回放)。assets/classroom.js 调用。
  *
  * POST /api/rec?a=<assignmentId>&k=<t0-s3>   body = audio/wav(16 kHz 单声道 16-bit)
  *   Authorization: Bearer <Firebase ID token>
@@ -10,12 +10,14 @@
  * GET /api/rec?key=<key>   Authorization: Bearer <token>
  *   只有 key 里的老师或学生本人能取。
  *
- * 绑定: R2 bucket -> env.REC(wrangler.jsonc)。没绑定时返回 501,前端只是不存录音。
+ * 绑定: KV namespace readmandarin-recordings -> env.REC(wrangler.jsonc)。没绑定时返回 501,前端只是不存录音。
+ * 用 KV 不用 R2:R2 要绑卡,KV 在免费套餐里(1 GB、每天 1000 次写)。录音存 180 天后自动过期,免得占满。
  * 本地 dev_server.mjs 用 FB_EMULATOR=1 接 Firebase 模拟器(无签名 token)。
  */
 
 const PROJECT = "daily-chinese-34493";
 const MAX_BYTES = 1_200_000;          // ≈ 37 s of 16 kHz 16-bit mono
+const KEEP_SECONDS = 180 * 24 * 3600; // recordings expire after 180 days
 const KEY_RE = /^rec\/([A-Za-z0-9]{1,128})\/([A-Za-z0-9]{1,128})\/([A-Za-z0-9]{1,64})\/(t\d{1,2}-s\d{1,3})\.wav$/;
 const json = (o, status = 200) => new Response(JSON.stringify(o), {
 	status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
@@ -42,7 +44,7 @@ export async function onRequestPost({ request, env }) {
 		return json({ error: "bad audio" }, 400);
 
 	const key = `rec/${asg.teacherId}/${uid}/${aid}/${k}.wav`;
-	await env.REC.put(key, body, { httpMetadata: { contentType: "audio/wav" } });
+	await env.REC.put(key, body, { expirationTtl: KEEP_SECONDS });
 	return json({ key });
 }
 
@@ -54,9 +56,9 @@ export async function onRequestGet({ request, env }) {
 	const m = KEY_RE.exec(key);
 	if (!m) return json({ error: "bad key" }, 400);
 	if (uid !== m[1] && uid !== m[2]) return json({ error: "forbidden" }, 403);
-	const obj = await env.REC.get(key);
-	if (!obj) return json({ error: "not found" }, 404);
-	return new Response(obj.body, {
+	const buf = await env.REC.get(key, "arrayBuffer");
+	if (!buf) return json({ error: "not found" }, 404);
+	return new Response(buf, {
 		headers: { "content-type": "audio/wav", "cache-control": "private, max-age=3600" },
 	});
 }

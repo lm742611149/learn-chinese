@@ -2,7 +2,7 @@
  *   window.RCD_CLASSROOM = "student"  /homework  学生:进班、作业列表、做作业、生词测验
  *   window.RCD_CLASSROOM = "teacher"  /teacher   老师:班级与邀请码、作业库、排期布置、完成情况
  *   课文页带 ?hw=<assignmentId>                   做作业:顶部作业条 + 收测验/跟读成绩 + 存录音
- * 数据结构和权限见 firestore.rules;录音存 R2 见 functions/api/rec.js。 */
+ * 数据结构和权限见 firestore.rules;录音存 Workers KV 见 functions/api/rec.js。 */
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
@@ -140,7 +140,7 @@ function hwStreak(asgs, subs) {
 }
 function scoreCls(s) { return s == null ? "" : s >= 80 ? "good" : s >= 60 ? "ok" : "bad"; }
 
-/* ---------- recordings (R2 via /api/rec) ---------- */
+/* ---------- recordings (Workers KV via /api/rec) ---------- */
 function wav16k(x) {
   const n = x.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
   const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };

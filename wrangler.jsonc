@@ -11,5 +11,9 @@
       "database_name": "readmandarin-clicks",
       "database_id": "5976434c-eeb3-4942-af14-82878deec64d"
     }
+  ],
+  // functions/api/rec.js 存作业跟读录音(KV 免费套餐;R2 要绑卡)
+  "kv_namespaces": [
+    { "binding": "REC", "id": "f82287bd05e744189d85ae49d1913d3a" }
   ]
 }

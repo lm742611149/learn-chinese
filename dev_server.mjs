@@ -11,11 +11,11 @@ const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), "docs");
 const PORT = +(process.argv[2] || 8765);
 const C = JSON.parse(fs.readFileSync(path.join(process.env.HOME, ".config/readmandarin/xfyun.json"), "utf8"));
 const env = { XF_APPID: C.appid, XF_KEY: C.apiKey, XF_SECRET: C.apiSecret };
-// 作业录音:本地用 .wrangler/rec/ 目录模拟 R2;FB_EMULATOR=1 时接 Firebase 模拟器
+// 作业录音:本地用 .wrangler/rec/ 目录模拟 KV;FB_EMULATOR=1 时接 Firebase 模拟器
 const REC_DIR = path.join(path.dirname(new URL(import.meta.url).pathname), ".wrangler", "rec");
 env.REC = {
   async put(key, body) { const f = path.join(REC_DIR, key); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, Buffer.from(body)); },
-  async get(key) { const f = path.join(REC_DIR, key); return fs.existsSync(f) ? { body: fs.readFileSync(f) } : null; },
+  async get(key) { const f = path.join(REC_DIR, key); return fs.existsSync(f) ? fs.readFileSync(f) : null; },
 };
 if (process.env.FB_EMULATOR) env.FB_EMULATOR = "1";
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".glb": "model/gltf-binary", ".webp": "image/webp", ".css": "text/css", ".json": "application/json",
