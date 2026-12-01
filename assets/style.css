@@ -2531,7 +2531,12 @@ html[data-theme="dark"] .cl-btn--danger-solid, html[data-theme="dark"] .cl-btn--
 .cl-sum-empty .ic { width: 26px; height: 26px; margin-bottom: 6px; color: var(--cl-border-3); }
 
 /* toasts (sl-alert toast stack) */
-.sl-toast-stack { top: auto; bottom: 0; }
+/* Shoelace's theme CSS loads after ours and puts the stack top-right (over the header on phones):
+ * outrank it and pin toasts to the bottom; full width, centred, on phones. */
+html body .sl-toast-stack { top: auto; bottom: 0; }
+@media (max-width: 600px) {
+  html body .sl-toast-stack { inset-inline: 0; width: 100%; padding-bottom: env(safe-area-inset-bottom); }
+}
 sl-alert.cl-alert::part(base) { border: 1px solid var(--cl-border); border-top: 0; border-left: 3px solid var(--ok); border-radius: var(--cl-r);
   box-shadow: var(--cl-sh-2); background: var(--cl-surface); font-size: var(--cl-fs-sm); font-weight: 600; color: var(--cl-text); }
 sl-alert.cl-alert[variant="danger"]::part(base) { border-left-color: var(--bad); }
