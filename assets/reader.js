@@ -224,7 +224,7 @@
       });
       document.getElementById("pop-star").addEventListener("click", function (ev) {
         ev.stopPropagation();
-        var s = wtoggle(zh, py, en);
+        var s = wtoggle(zh, py, en, sentenceOf(w));
         this.classList.toggle("saved", s);
         this.textContent = s ? "★" : "☆";
       });
@@ -321,27 +321,76 @@
     }
     return p;
   }
-  function streak(p) {
+  // a day counts if you finished a reading or reviewed words (rcd-progress.rv, written by /review)
+  function studyDays(p) {
+    if (window.RCD_SRS) return RCD_SRS.studyDays(p);
     var days = {};
-    Object.keys(p.done).forEach(function (k) { days[p.done[k]] = 1; });
+    Object.keys(p.done || {}).forEach(function (k) { days[p.done[k]] = 1; });
+    return days;
+  }
+  function streak(p) {
+    var days = studyDays(p);
     var s = 0, d = new Date();
     if (!days[localDay(d)]) d.setDate(d.getDate() - 1); // today not read yet
     while (days[localDay(d)]) { s++; d.setDate(d.getDate() - 1); }
     return s;
   }
 
+  /* ---------- word review: "N due today" wherever the page asks for it ----------
+   * [data-srs-due] gets the number, [data-srs-due-t] a sentence, #nav-review (account menu) both.
+   * Counts come from localStorage (no network); auth.js refreshes the cards on pages that show them. */
+  function srsCards() {
+    try { return (JSON.parse(localStorage.getItem("rcd-srs")) || {}).c || {}; } catch (e) { return {}; }
+  }
+  function dueToday() {
+    return window.RCD_SRS ? RCD_SRS.queue(wget(), srsCards(), localDay(new Date())).total : 0;
+  }
+  function paintDue() {
+    var n = dueToday(), nw = wget().length;
+    var txt = !nw ? "Star words to start" : n ? n + (n === 1 ? " word" : " words") + " due today" : "All caught up";
+    document.querySelectorAll("[data-srs-due]").forEach(function (el) { el.textContent = n; });
+    document.querySelectorAll("[data-srs-due-t]").forEach(function (el) { el.textContent = txt; });
+    document.querySelectorAll("[data-srs-has]").forEach(function (el) { el.hidden = !n; });
+    var nr = document.getElementById("nav-review");
+    if (nr) {
+      var sub = nr.querySelector(".nd-t i"), b = nr.querySelector(".nd-cnt");
+      if (sub) sub.textContent = txt;
+      if (b) { b.textContent = n > 99 ? "99+" : n ? String(n) : ""; b.hidden = !n; }
+    }
+  }
+  window.RCD_PAINT_DUE = paintDue;
+  document.addEventListener("rcd-changed", paintDue);
+  document.addEventListener("rcd-srs-synced", paintDue);
+
   /* ---------- wordbook store ---------- */
   var WSTORE = "rcd-words";
+  // the sentence a word is starred from (shown on the back of its review card): zh, en, reading slug, sentence index
+  function sentenceOf(w) {
+    var sent = w && w.closest && w.closest(".sent");
+    if (!sent) return null;
+    var zl = sent.querySelector(".zh-line"), el = sent.querySelector(".en-line");
+    var m = location.pathname.match(/\/texts\/([^/.]+)/);
+    var au = zl && zl.getAttribute("data-audio"), k = au && au.match(/\/(\d+)\.mp3$/);
+    var o = { x: ((zl && zl.getAttribute("data-say")) || "").slice(0, 200), xe: ((el && el.textContent) || "").slice(0, 300) };
+    if (!o.x) return null;
+    if (m) o.s = m[1];
+    if (k) o.k = +k[1];
+    return o;
+  }
   function wget() {
     try { return JSON.parse(localStorage.getItem(WSTORE)) || []; }
     catch (e) { return []; }
   }
   function whas(z) { return wget().some(function (w) { return w.z === z; }); }
-  function wtoggle(z, p, e) {
+  function wtoggle(z, p, e, from) {
     var l = wget();
     var i = l.findIndex(function (w) { return w.z === z; });
     if (i >= 0) { l.splice(i, 1); }
-    else if (p !== undefined && p !== null) { l.push({ z: z, p: p, e: e }); }
+    else if (p !== undefined && p !== null) {
+      var it = { z: z, p: p, e: e };
+      if (from) Object.keys(from).forEach(function (k) { it[k] = from[k]; });
+      l.push(it);
+    }
     localStorage.setItem(WSTORE, JSON.stringify(l));
     document.dispatchEvent(new CustomEvent("rcd-changed"));
     return i < 0;
@@ -357,6 +406,8 @@
       b.textContent = s ? "★" : "☆";
     });
   });
+
+  paintDue();   // (here, after the wordbook store above is set up)
 
   /* ---------- cached auth state: paint signed-in UI before Firebase loads ---------- */
   var authBtn0 = document.getElementById("t-auth");
@@ -779,16 +830,17 @@
     var pp = pget(), doneMap = pp.done || {};
     var doneSlugs = Object.keys(doneMap);
     var doneN = doneSlugs.length, wordsN = wget().length;
-    var dayCount = {};
+    var dayCount = {}, rvMap = pp.rv || {};
     doneSlugs.forEach(function (s) {
       dayCount[doneMap[s]] = (dayCount[doneMap[s]] || 0) + 1;
     });
+    var studied = studyDays(pp);
     function nextDay(s) {
       var d = new Date(s + "T00:00:00");
       d.setDate(d.getDate() + 1);
       return localDay(d);
     }
-    var ds = Object.keys(dayCount).sort();
+    var ds = Object.keys(studied).sort();
     var best = 0, run = 0, prev = null;
     ds.forEach(function (d) {
       run = (prev && nextDay(prev) === d) ? run + 1 : 1;
@@ -838,6 +890,24 @@
         b[2] + "</div></div>";
     }).join("");
 
+    // word review card: due today + last 7 days + how much sticks
+    var pgRv = document.getElementById("pg-review");
+    function paintReview() {
+      if (!pgRv || !window.RCD_SRS) return;
+      var S = RCD_SRS, td = localDay(new Date()), p2 = pget(), ws = wget(), cs = srsCards();
+      var q = S.queue(ws, cs, td), w7 = S.logStats(p2.rv, td, 7), w30 = S.logStats(p2.rv, td, 30);
+      var nx = S.nextDue(ws, cs, td);
+      var stat = function (v, l) { return '<div class="pr-s"><b>' + v + "</b><span>" + l + "</span></div>"; };
+      pgRv.innerHTML = '<div class="pr-main"><div class="pr-n"><b>' + q.total + "</b><span>" + (q.total === 1 ? "word" : "words") +
+        " due today</span></div><p>" + (!ws.length ? "Star words while you read — they come back here, spaced so they stick."
+          : q.total ? "A few minutes now keeps your streak going." : nx ? "All caught up. Next review " + (nx.day === S.addDays(td, 1) ? "tomorrow"
+            : "on " + new Date(nx.day + "T00:00:00").toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric" })) + "." : "All caught up.") +
+        '</p><a class="tb-play pr-go" href="review.html">' + (q.total ? "Review now →" : "Open review") + "</a></div>" +
+        '<div class="pr-stats">' + stat(w7.n, "reviewed this week") + stat(w30.ret == null ? "—" : w30.ret + "%", "remembered (30 days)") +
+        stat(Object.keys(cs).filter(function (z) { return ws.some(function (w) { return w.z === z; }); }).length + " / " + ws.length, "words started") + "</div>";
+    }
+    paintReview();
+    document.addEventListener("rcd-srs-synced", paintReview);
     var calEl = document.getElementById("pg-cal");
     var now = new Date(), vy = now.getFullYear(), vm = now.getMonth();
     function renderCal() {
@@ -854,11 +924,13 @@
       for (var d = 1; d <= dim; d++) {
         var key = vy + "-" + String(vm + 1).padStart(2, "0") + "-" +
           String(d).padStart(2, "0");
-        var n = dayCount[key] || 0;
+        var n = dayCount[key] || 0, nr = (rvMap[key] || [])[0] || 0;
         var isToday = key === localDay(new Date());
-        html += '<span class="cal-day' + (n ? " on" : "") +
+        var tt = [n ? n + (n === 1 ? " reading" : " readings") : "", nr ? nr + (nr === 1 ? " word reviewed" : " words reviewed") : ""]
+          .filter(Boolean).join(" · ");
+        html += '<span class="cal-day' + (n || nr ? " on" : "") +
           (isToday ? " td" : "") + '"' +
-          (n ? ' title="' + n + ' reading(s)"' : "") + ">" + d + "</span>";
+          (tt ? ' title="' + tt + '"' : "") + ">" + d + "</span>";
       }
       calEl.innerHTML = html + "</div>";
       document.getElementById("cal-prev").onclick = function () {

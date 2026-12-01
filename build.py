@@ -40,7 +40,7 @@ def _asset_v(name):
 # /teacher only. Pinned exact version (2.20.1, March 2025); bump deliberately.
 SHOELACE_V = "2.20.1"
 SHOELACE_COMPONENTS = ("dialog", "tooltip", "alert", "input", "select", "option", "switch", "spinner")
-ASSET_V = {n: _asset_v(n) for n in ("style.css", "reader.js", "auth.js", "speak.js", "mouth.js", "classroom.js")}
+ASSET_V = {n: _asset_v(n) for n in ("style.css", "reader.js", "auth.js", "speak.js", "mouth.js", "classroom.js", "srs.js")}
 VIDEOS = (json.load(open(VIDEOS_PATH, encoding="utf-8"))
           if os.path.exists(VIDEOS_PATH) else [])
 
@@ -417,6 +417,7 @@ def page(title, desc, body, rel="", path=None, noindex=False, ld=None, classroom
   </footer>
 </div>
 <div id="pop"></div>
+<script src="{rel}assets/srs.js?v={ASSET_V['srs.js']}"></script>
 <script src="{rel}assets/reader.js?v={ASSET_V['reader.js']}"></script>
 <script src="{rel}assets/mouth.js?v={ASSET_V['mouth.js']}" defer></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("{rel}sw.js");</script>
@@ -1589,6 +1590,9 @@ def acct_nav(rel, has_auth):
             f'<span class="nd-caret" aria-hidden="true">▾</span></button>'
             f'<div class="nav-drop-panel acct-panel" role="menu">{signin}'
             + item("wordbook.html", "⭐", "My Wordbook", "Words you starred")
+            + (f'<a class="nd-item" href="{rel}review.html" id="nav-review"><span class="nd-i">🔁</span>'
+               '<span class="nd-t"><b>Review words</b><i>Words due today</i></span>'
+               '<span class="nd-cnt" hidden></span></a>')
             + item("progress.html", "🏆", "My Progress", "Streak and finished readings")
             + item("homework.html", "📝", "Homework", "From your teacher", ' id="nav-hw"')
             + (f'<a class="nd-item" href="{rel}inbox.html" id="nav-inbox"><span class="nd-i">📬</span>'
@@ -2834,8 +2838,9 @@ def build_wordbook():
     <h1>My Wordbook <span style="font-family:var(--serif);color:var(--red)">生词本</span></h1>
     <p>Words you saved with ☆ while reading. Stored on this device.</p>
   </section>
-  <div class="wb-actions">
-    <button class="tb-play" id="wb-practice">Practice flashcards</button>
+  <div class="wb-actions" data-srs-sync>
+    <a class="tb-play" href="review.html">Review <span class="wb-due" data-srs-has hidden><span data-srs-due></span> due</span> →</a>
+    <button class="tbtn" id="wb-practice">Practice flashcards</button>
   </div>
   <div class="wlist" id="wb-list">""" + '<div class="sk" style="height:64px"></div>' * 6 + """</div>
   <div class="deck" id="deck" hidden>
@@ -2860,7 +2865,7 @@ def build_progress(texts):
     body = gated(f"""
   <section class="about" style="padding-bottom:10px">
     <h1>My Progress <span style="font-family:var(--serif);color:var(--red)">学习记录</span></h1>
-    <p>Streak, badges and your reading calendar — synced to your account.</p>
+    <p>Streak, word review, badges and your study calendar — synced to your account.</p>
   </section>
   <div class="acct" id="acct" hidden>
     <div class="acct-who">Signed in as <b id="acct-name">…</b></div>
@@ -2868,11 +2873,15 @@ def build_progress(texts):
   </div>
   <div class="pg-stats" id="pg-stats">{'<div class="sk" style="height:92px"></div>' * 4}</div>
   <section class="pgsec">
+    <h2>Word review <span class="zh">复习</span></h2>
+    <div class="pg-review" id="pg-review" data-srs-sync><div class="sk" style="height:132px"></div></div>
+  </section>
+  <section class="pgsec">
     <h2>Badges <span class="zh">徽章</span></h2>
     <div class="badges" id="pg-badges">{'<div class="sk" style="height:96px"></div>' * 6}</div>
   </section>
   <section class="pgsec">
-    <h2>Reading calendar <span class="zh">打卡日历</span></h2>
+    <h2>Study calendar <span class="zh">打卡日历</span></h2>
     <div class="cal" id="pg-cal"><div class="sk" style="height:280px"></div></div>
   </section>""", "学习记录",
         "Track your streak, earn badges and fill your reading calendar.") + f"""
@@ -2932,7 +2941,7 @@ def build_homework():
     <h1>My Homework <span style="font-family:var(--serif);color:var(--red)">作业</span></h1>
     <p>Readings, read-aloud and word quizzes from your teacher.</p>
   </section>
-  <div id="cl-root" class="cl-root cl-student" aria-busy="true">""" + classroom_skeleton("student") + """</div>"""
+  <div id="cl-root" class="cl-root cl-student" aria-busy="true" data-srs-sync>""" + classroom_skeleton("student") + """</div>"""
     return page(f"My Homework | {SITE['site_name']}",
                 "Homework from your Chinese teacher: readings, read-aloud practice and word quizzes.",
                 body, path="homework", noindex=True, classroom="student", shoelace=True)
@@ -2947,6 +2956,23 @@ def build_teacher():
   <div id="cl-root" class="cl-root cl-teacher" aria-busy="true">""" + classroom_skeleton("teacher") + """</div>"""
     return page(f"Teacher | {SITE['site_name']}", "Teacher dashboard.", body,
                 path="teacher", noindex=True, classroom="teacher", shoelace=True)
+
+
+def build_review():
+    sk = ('<span class="sr-only">Loading…</span>' + _sk_tiles()
+          + '<div class="rv-start sk-panel"><div class="rv-start-b">' + _sk_ln("120px", 12) + _sk_ln("260px", 30) + _sk_ln("70%", 12)
+          + '</div><span class="sk sk-btn rv-sk-go"></span></div>'
+          + '<div class="cl-panel sk-panel"><div class="cl-panel-h">' + _sk_ln("140px", 18) + '</div>'
+          + '<div class="rv-fc">' + "".join(f'<div class="rv-fc-d"><span class="sk rv-fc-sk" style="height:{h}px"></span>{_sk_ln("28px", 9)}</div>'
+                                            for h in (46, 18, 30, 10, 24, 8, 14)) + '</div></div>')
+    body = """
+  <section class="about cl-hero rv-hero">
+    <h1>Review <span style="font-family:var(--serif);color:var(--red)">复习</span></h1>
+    <p>The words you starred, each one timed to come back just before you’d forget it.</p>
+  </section>
+  <div id="cl-root" class="cl-root cl-review" aria-busy="true" data-srs-sync>""" + sk + """</div>"""
+    return page(f"Review words | {SITE['site_name']}", "Daily spaced-repetition review of the words in your wordbook.", body,
+                path="review", noindex=True, classroom="review", shoelace=True)
 
 
 def build_inbox():
@@ -3207,6 +3233,7 @@ def main():
     open(os.path.join(OUT, "homework.html"), "w", encoding="utf-8").write(build_homework())
     open(os.path.join(OUT, "teacher.html"), "w", encoding="utf-8").write(build_teacher())
     open(os.path.join(OUT, "inbox.html"), "w", encoding="utf-8").write(build_inbox())
+    open(os.path.join(OUT, "review.html"), "w", encoding="utf-8").write(build_review())
     json.dump(classroom_catalog(texts), open(os.path.join(OUT, "assets", "classroom-texts.json"),
               "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     for f in ("manifest.webmanifest", "sw.js"):
@@ -3276,7 +3303,7 @@ def main():
         # 个人数据页不进索引
         open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8").write(
             "User-agent: *\nAllow: /\n"
-            "Disallow: /wordbook\nDisallow: /progress\nDisallow: /homework\nDisallow: /teacher\n\n"
+            "Disallow: /wordbook\nDisallow: /progress\nDisallow: /homework\nDisallow: /teacher\nDisallow: /review\n\n"
             f"Sitemap: {canon}/sitemap.xml\n")
 
     strip_html_links(OUT)

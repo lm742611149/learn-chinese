@@ -4,5 +4,6 @@ Disallow: /wordbook
 Disallow: /progress
 Disallow: /homework
 Disallow: /teacher
+Disallow: /review
 
 Sitemap: https://readmandarin.com/sitemap.xml

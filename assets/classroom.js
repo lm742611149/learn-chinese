@@ -2,6 +2,7 @@
  *   window.RCD_CLASSROOM = "student"  /homework  学生:进班、作业列表、做作业、生词测验
  *   window.RCD_CLASSROOM = "teacher"  /teacher   老师:班级与邀请码、作业库、排期布置、完成情况
  *   window.RCD_CLASSROOM = "inbox"    /inbox     站内信:通知(作业布置/完成/评语/到期…)+ 师生私信
+ *   window.RCD_CLASSROOM = "review"   /review    生词复习:生词本上的间隔重复(排期见 assets/srs.js),老师能看到计数摘要
  *   课文页带 ?hw=<assignmentId>                   做作业:顶部作业条 + 收测验/跟读成绩 + 存录音
  * 数据结构和权限见 firestore.rules;录音存 Workers KV 见 functions/api/rec.js。 */
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -28,6 +29,7 @@ export function start(ctx) {
     if (mode === "student") Student.boot();
     else if (mode === "teacher") Teacher.boot();
     else if (mode === "inbox") Inbox.boot();
+    else if (mode === "review") Review.boot();
     else Reading.boot();
   });
 }
@@ -69,14 +71,16 @@ const ICONS = {
   "arrow-left": '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
   "arrow-right": '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
   "arrow-up": '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+  "bell": '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
   "book-a": '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="m8 13 4-7 4 7"/><path d="M9.1 11h5.7"/>',
   "book-open": '<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/>',
+  "brain": '<path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 01-3-4 4.17 4.17 0 01-3 4"/><path d="M17.707 6.294A3 3 0 1012 5a3 3 0 10-5.707 1.294"/><path d="M17.996 5.125a4 4 0 012.526 5.77"/><path d="M18 18a4 4 0 002-7.465"/><path d="M19.967 17.482a4 4 0 11-7.967.517 4 4 0 11-7.967-.517"/><path d="M6 18a4 4 0 01-2-7.465"/><path d="M6.004 5.125a4 4 0 00-2.526 5.77"/>',
   "calendar": '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>',
   "calendar-check": '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m9 15 2 2 4-4"/>',
   "calendar-clock": '<path d="M16 14v2.2l1.6 1"/><path d="M16 2v3"/><path d="M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338"/><path d="M3 9h5.859"/><path d="M8 2v3"/><circle cx="16" cy="16" r="6"/>',
-  "calendar-x": '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m14 13-4 4"/><path d="m10 13 4 4"/>',
+  "calendar-days": '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/>',
   "calendar-plus": '<path d="M16 18h6"/><path d="M16 2v3"/><path d="M19 15v6"/><path d="M21 11.5V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h8.3"/><path d="M3 9h18"/><path d="M8 2v3"/>',
-  "bell": '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+  "calendar-x": '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m14 13-4 4"/><path d="m10 13 4 4"/>',
   "chart-column": '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
   "check": '<path d="M20 6 9 17l-5-5"/>',
   "check-check": '<path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/>',
@@ -90,12 +94,16 @@ const ICONS = {
   "clock": '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   "copy": '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   "external-link": '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  "eye": '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
   "flame": '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>',
   "graduation-cap": '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+  "history": '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
   "hourglass": '<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>',
   "inbox": '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
   "info": '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
   "key-round": '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
+  "keyboard": '<path d="M10 8h.01"/><path d="M12 12h.01"/><path d="M14 8h.01"/><path d="M16 12h.01"/><path d="M18 8h.01"/><path d="M6 8h.01"/><path d="M7 16h10"/><path d="M8 12h.01"/><rect width="20" height="16" x="2" y="4" rx="2"/>',
+  "layers": '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
   "library": '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
   "link": '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
   "log-in": '<path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>',
@@ -106,10 +114,12 @@ const ICONS = {
   "play": '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
   "plus": '<path d="M5 12h14"/><path d="M12 5v14"/>',
   "refresh-cw": '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+  "repeat": '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
   "rotate-ccw": '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
-  "send": '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
   "search": '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+  "send": '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
   "sparkles": '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
+  "star": '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
   "target": '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
   "trash-2": '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
   "trophy": '<path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/>',
@@ -557,11 +567,13 @@ const Student = {
       // a teacher who lands here (old link, menu) is sent on to their dashboard instead of a student's empty page
       const isTeacher = !P.get("join") && !P.get("a")
         ? getDoc(doc(db(), "teachers", user.uid)).then((d) => d.exists()).catch(() => false) : false;
-      const [teacher] = await Promise.all([isTeacher, slReady()]);
+      const [teacher] = await Promise.all([isTeacher, slReady(), C.synced ? C.synced().catch(() => {}) : null]);
       if (teacher) { root.innerHTML = this.teacherCard(); return; }
       if (P.get("join")) return await this.join(root, P.get("join"));
       await this.load();
       remind(this.asg, this.subs);
+      // keep the word-review summary the teacher sees up to date (no write if nothing changed)
+      pushReviewSummary(this.enr).catch((e) => console.warn("review summary failed", e));
       if (P.get("a")) return this.detail(root, P.get("a"));
       this.list(root);
     } catch (e) {
@@ -677,6 +689,7 @@ const Student = {
       tTile("circle-check", "Finished", done.length, avg != null ? "Average " + avg + "%" : "None yet", done.length ? "ok" : "") +
       tTile("flame", "Streak", streak + "<small>" + (streak === 1 ? "day" : "days") + "</small>",
         streak ? "In a row, all done" : "Finish today’s to start", streak ? "warn" : "") + "</div>";
+    h += this.reviewStrip();
     h += this.sec("To do", "待完成", todo.length);
     h += todo.length ? '<div class="cl-hwgrid">' + todo.map((a) => this.card(a)).join("") + "</div>"
       : '<div class="cl-panel">' + blank("sparkles", "All done!", later.length ? "Your next homework opens " + whenTxt(later[0].date) + "." : "Nothing left for now — nice work.") + "</div>";
@@ -691,6 +704,17 @@ const Student = {
       '<div class="cl-more-b"><p>Got an invite code from another teacher? Type it here.</p>' + this.joinForm() + "</div></details>";
     root.innerHTML = h;
     this.bindJoin(root);
+  },
+  /** "N words to review today" — the wordbook's daily review, between the tiles and the homework. */
+  reviewStrip() {
+    const S = SRS(), ws = wbWords();
+    if (!S || !ws.length) return "";
+    const q = S.queue(ws, srsCardsLocal(), today());
+    const nx = q.total ? null : S.nextDue(ws, srsCardsLocal(), today());
+    return '<a class="rv-strip' + (q.total ? "" : " is-done") + '" href="./review"><span class="rv-strip-i">' + ic(q.total ? "repeat" : "check-check") + "</span>" +
+      '<span class="rv-strip-b"><b>' + (q.total ? q.total + (q.total === 1 ? " word" : " words") + " to review today" : "Word review: all caught up") + "</b>" +
+      "<span>" + (q.total ? "From your wordbook · about " + Math.max(1, Math.round(q.total * MIN_PER_CARD)) + " min" : nx ? "Next review " + whenTxt(nx.day) : "From your wordbook") + "</span></span>" +
+      '<span class="cl-btn' + (q.total ? " cl-btn--primary" : "") + '">' + (q.total ? "Review now" : "Open") + ic("arrow-right") + "</span></a>";
   },
   card(a) {
     const s = a.s, st = s.st;
@@ -1022,6 +1046,367 @@ const Reading = {
   }
 };
 
+/* ================= WORD REVIEW (/review) =================
+ * Spaced repetition over the wordbook. Scheduling is assets/srs.js (window.RCD_SRS, pure, unit-tested).
+ * Storage: localStorage is the working copy for everyone (rcd-srs = {uid, c, dirty}; the day log is rcd-progress.rv,
+ * so the streak on /progress counts review days). Signed in, each grade also writes its one card to srs/{uid}
+ * (setDoc merge) and auth.js merges local ↔ cloud on sign-in. The teacher sees only counts: enrollments/{id}.rv. */
+const SRS = () => window.RCD_SRS;
+const LS = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+const wbWords = () => LS.get("rcd-words", []).filter((w) => w && w.z);
+const srsCardsLocal = () => LS.get("rcd-srs", {}).c || {};
+const progLocal = () => LS.get("rcd-progress", { done: {} });
+/** JSON with sorted keys, to compare a summary with the one already stored. */
+function canon(v) {
+  if (Array.isArray(v)) return "[" + v.map(canon).join(",") + "]";
+  if (v && typeof v === "object") return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + canon(v[k])).join(",") + "}";
+  return JSON.stringify(v === undefined ? null : v);
+}
+/** Write the review summary to each of the student's enrollments whose copy is out of date (one batch). */
+async function pushReviewSummary(enr) {
+  const S = SRS();
+  if (!user || !S || !enr || !enr.length) return;
+  const ws = wbWords();
+  if (!ws.length && enr.every((e) => !e.rv)) return;
+  const rv = S.summary(ws, srsCardsLocal(), progLocal(), today());
+  const stale = enr.filter((e) => canon(e.rv || null) !== canon(rv));
+  if (!stale.length) return;
+  const b = writeBatch(db());
+  stale.forEach((e) => b.update(doc(db(), "enrollments", e.id), { rv }));
+  await b.commit();
+  stale.forEach((e) => { e.rv = rv; });
+}
+const MIN_PER_CARD = 8 / 60;
+const GRADES = [[1, "Again", "rv-g1"], [2, "Hard", "rv-g2"], [3, "Good", "rv-g3"], [4, "Easy", "rv-g4"]];
+/** "hsk1-apples-and-rice" → "Apples and rice · HSK 1" */
+function slugTitle(s) {
+  const m = String(s || "").match(/^hsk(\d)-(.+)$/);
+  if (!m) return "";
+  const t = m[2].replace(/-/g, " ");
+  return t.charAt(0).toUpperCase() + t.slice(1) + " · HSK " + m[1];
+}
+let wexP = null;
+/** word-examples.json (1.5 MB) — only fetched when a card has no sentence of its own. */
+function wordExamples() {
+  if (!wexP) wexP = fetch(ROOT + "assets/word-examples.json").then((r) => r.json()).catch(() => null);
+  return wexP;
+}
+function markWord(sent, z) {
+  const i = sent.indexOf(z);
+  return i < 0 ? esc(sent) : esc(sent.slice(0, i)) + "<mark>" + esc(z) + "</mark>" + esc(sent.slice(i + z.length));
+}
+const SESS_KEY = "rcd-rv-sess";
+
+const Review = {
+  async boot() {
+    const root = $("#cl-root");
+    if (!root) return;
+    this.root = root;
+    if (!SRS()) {
+      root.innerHTML = '<div class="cl-panel">' + blank("circle-alert", "Review couldn't load", "Refresh the page to try again.") + "</div>";
+      return;
+    }
+    // signed in: wait for auth.js to merge the wordbook, progress and cards into localStorage first
+    try { await Promise.all([slReady(), C.synced ? C.synced() : null]); } catch (e) { /* offline: local copy */ }
+    root.removeAttribute("aria-busy");
+    if (!this.bound) {
+      this.bound = true;
+      document.addEventListener("keydown", (e) => this.onKey(e));
+      window.addEventListener("pagehide", () => this.flush());
+      document.addEventListener("rcd-srs-synced", () => { if (!this.sess) this.overview(); });
+    }
+    this.enr = null;
+    const saved = this.loadSession();
+    if (saved) this.start(saved); else this.overview();
+  },
+
+  /* ---------- overview: today's numbers + start ---------- */
+  overview() {
+    this.sess = null;
+    document.body.classList.remove("rv-on");
+    const S = SRS(), ws = wbWords(), cs = srsCardsLocal(), td = today(), p = progLocal();
+    const root = this.root;
+    const note = user ? "" : '<p class="rv-note">' + ic("info") + "<span>Your reviews are saved on this device. " +
+      '<button class="cl-linkbtn" id="rv-signin">Sign in</button> to keep them on every device.</span></p>';
+    if (!ws.length) {
+      root.innerHTML = '<div class="cl-panel">' + blank("star", "Your wordbook is empty",
+        "Tap any word while you read and press ☆ — it comes back here the next day, then again just before you’d forget it.",
+        '<a class="cl-btn cl-btn--primary" href="./hsk1">' + ic("book-open") + "Start reading</a>") + "</div>" + note;
+      return this.bindNote();
+    }
+    const q = S.queue(ws, cs, td), log = (p.rv || {})[td] || [0, 0, 0];
+    const w30 = S.logStats(p.rv, td, 30), st = S.streak(S.studyDays(p), td);
+    const retTone = w30.ret == null ? "" : w30.ret >= 85 ? "ok" : w30.ret >= 70 ? "warn" : "bad";
+    const rest = q.review + q.relearn;
+    let h = '<div class="cl-tiles">' +
+      tTile("layers", "Due today", q.total, q.total ? [q.fresh ? q.fresh + " new" : "", rest ? rest + " to review" : ""].filter(Boolean).join(" · ") : "All caught up", q.total ? "" : "ok") +
+      tTile("check-check", "Done today", log[0], log[1] ? Math.round(log[2] * 100 / log[1]) + "% remembered" : log[0] ? "New words so far" : "Not yet today", log[0] ? "ok" : "") +
+      tTile("brain", "Remembered", w30.ret == null ? "—" : w30.ret + "<small>%</small>",
+        w30.r ? "Last 30 days · " + w30.r + " review" + (w30.r === 1 ? "" : "s") : "Shows after your first reviews", retTone) +
+      tTile("flame", "Streak", st + "<small>" + (st === 1 ? "day" : "days") + "</small>", st ? "Read or review daily" : "Review today to start", st ? "warn" : "") +
+      "</div>";
+    if (q.total) {
+      const mins = Math.max(1, Math.round(q.total * MIN_PER_CARD));
+      h += '<section class="rv-start"><div class="rv-start-b"><span class="rv-k">Today’s review</span>' +
+        '<h2><b>' + q.total + "</b> " + (q.total === 1 ? "word" : "words") + " due</h2>" +
+        "<p>About " + mins + " min" + (q.fresh ? " · " + q.fresh + " new " + (q.fresh === 1 ? "word" : "words") + " from your wordbook" : "") + "</p></div>" +
+        '<div class="rv-start-a"><button class="cl-btn cl-btn--primary cl-btn--lg" id="rv-go">' + ic("play") + "Start review</button>" +
+        '<span class="rv-hint"><kbd>Space</kbd> to start</span></div></section>';
+    } else {
+      const nx = S.nextDue(ws, cs, td);
+      h += '<section class="rv-start is-done"><span class="rv-start-i">' + ic("sparkles") + '</span><div class="rv-start-b"><span class="rv-k">Today’s review</span>' +
+        "<h2>All caught up</h2><p>" + (nx ? "Next review " + whenTxt(nx.day) + " · " + nx.n + " " + (nx.n === 1 ? "word" : "words") : "Nothing scheduled yet") + "</p></div>" +
+        '<div class="rv-start-a"><a class="cl-btn" href="./wordbook">' + ic("star") + "My wordbook</a>" +
+        '<a class="cl-btn cl-btn--primary" href="./hsk1">' + ic("book-open") + "Keep reading</a></div></section>";
+    }
+    const fc = S.forecast(ws, cs, td, 7), mx = Math.max(1, ...fc);
+    h += '<section class="cl-panel"><header class="cl-panel-h"><div class="cl-panel-t"><h2 class="cl-h">Coming up <span class="zh">接下来</span></h2>' +
+      '<span class="cl-sub">' + ws.length + " words in your wordbook · " + Object.keys(cs).filter((z) => ws.some((w) => w.z === z)).length + " started</span></div></header>" +
+      '<div class="rv-fc" role="list">' + fc.map((n, i) => {
+        const d = addDays(td, i), lbl = i === 0 ? "Today" : i === 1 ? "Tmrw" : WD[parseDay(d).getDay()];
+        return '<div class="rv-fc-d' + (i === 0 ? " is-today" : "") + '" role="listitem" aria-label="' + esc((i === 0 ? "Today" : nice(d, true)) + ": " + n) + '">' +
+          '<span class="rv-fc-n">' + (n || "") + '</span><span class="rv-fc-bar"><i style="height:' + (n ? Math.max(14, Math.round(n * 100 / mx)) : 0) + '%"></i></span>' +
+          '<span class="rv-fc-l">' + lbl + "</span></div>";
+      }).join("") + "</div></section>" + note;
+    root.innerHTML = h;
+    const go = $("#rv-go", root);
+    if (go) go.addEventListener("click", () => this.start());
+    this.bindNote();
+  },
+  bindNote() {
+    const b = $("#rv-signin", this.root);
+    if (b) b.addEventListener("click", () => C.openSignin());
+  },
+
+  /* ---------- session ---------- */
+  start(saved) {
+    const S = SRS(), q = S.queue(wbWords(), srsCardsLocal(), today());
+    const base = saved || { day: today(), uid: user ? user.uid : "", done: 0, first: {}, grades: { 1: 0, 2: 0, 3: 0, 4: 0 }, t0: Date.now() };
+    this.sess = Object.assign(base, { order: q.order.slice(), total: base.done + q.order.length });
+    document.body.classList.add("rv-on");
+    if (!this.sess.order.length) return this.summary();
+    this.root.innerHTML = '<div class="rv-sess">' +
+      '<div class="rv-bar">' + tip("End the session (Esc)", '<button class="cl-btn cl-btn--ghost cl-btn--sm rv-exit" id="rv-exit">' + ic("x") + "<span>End</span></button>") +
+      '<div class="rv-prog" role="progressbar" aria-label="Words done" aria-valuemin="0"><i></i></div>' +
+      '<span class="rv-count" id="rv-count"></span></div>' +
+      '<article class="rv-card" id="rv-card"></article>' +
+      '<div class="rv-act" id="rv-act"></div>' +
+      '<p class="rv-keys">' + ic("keyboard") + "<span><kbd>Space</kbd> show answer, then Good</span><span><kbd>1</kbd>–<kbd>4</kbd> grade</span>" +
+      "<span><kbd>R</kbd> play again</span><span><kbd>Esc</kbd> end</span></p></div>";
+    $("#rv-exit").addEventListener("click", () => this.end());
+    this.next();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  },
+  next() {
+    const s = this.sess;
+    this.saveSession();
+    if (!s.order.length) return this.summary();
+    const z = s.order.shift();
+    s.cur = z; s.open = false;
+    const w = wbWords().find((x) => x.z === z) || { z, p: "", e: "" };
+    s.w = w;
+    const c = srsCardsLocal()[z];
+    const tag = !c || !c.t ? ["New", "rv-tag-new"] : c.r === 0 ? ["Again", "rv-tag-again"] : ["Review", "rv-tag-rev"];
+    const pr = $(".rv-prog", this.root);
+    pr.setAttribute("aria-valuemax", s.total); pr.setAttribute("aria-valuenow", s.done);
+    $("i", pr).style.width = (s.total ? Math.round(s.done * 100 / s.total) : 0) + "%";
+    $("#rv-count").innerHTML = "<b>" + s.done + "</b> / " + s.total;
+    const card = $("#rv-card");
+    card.className = "rv-card";
+    card.innerHTML = '<div class="rv-card-top"><span class="cl-badge rv-tag ' + tag[1] + '">' + tag[0] + "</span>" +
+      tip("Play (R)", '<button class="rv-say" id="rv-say" aria-label="Play the word">' + ic("volume-2") + "</button>") + "</div>" +
+      '<div class="rv-z" lang="zh-CN">' + esc(z) + "</div>" +
+      '<div class="rv-ans" id="rv-ans" aria-hidden="true"><div class="rv-ans-in">' +
+      '<div class="rv-py">' + esc(w.p || "") + '</div><div class="rv-en">' + esc(w.e || "") + "</div>" +
+      '<div class="rv-exslot" id="rv-exslot">' + this.exHtml(w) + "</div></div></div>";
+    void card.offsetWidth; card.classList.add("is-in");
+    $("#rv-say").addEventListener("click", () => this.say());
+    this.bindEx();
+    const act = $("#rv-act");
+    act.className = "rv-act";
+    act.innerHTML = '<button class="rv-show" id="rv-show">' + ic("eye") + "Show answer<kbd>Space</kbd></button>";
+    $("#rv-show").addEventListener("click", () => this.reveal());
+    $("#rv-show").focus({ preventScroll: true });
+    if (!w.x) this.lazyEx(w);
+  },
+  exHtml(w, borrowed) {
+    if (!w.x) return "";
+    const from = slugTitle(w.s);
+    return '<figure class="rv-ex"><p class="rv-ex-zh" lang="zh-CN">' + markWord(w.x, w.z) + "</p>" +
+      (w.xe ? '<p class="rv-ex-en">' + esc(w.xe) + "</p>" : "") +
+      '<figcaption><span class="rv-ex-src">' + ic("book-open") + (w.s && from ? (borrowed ? "Example from " : "Saved from ") + '<a href="./texts/' + esc(w.s) + '">' + esc(from) + "</a>" : "Example") + "</span>" +
+      (w.s && w.k != null ? '<button class="cl-btn cl-btn--ghost cl-btn--sm" data-sent="' + esc(w.s + "/" + w.k) + '" aria-label="Play the sentence">' + ic("volume-2") + '<span class="rv-sent-l">Sentence</span></button>' : "") +
+      "</figcaption></figure>";
+  },
+  bindEx() {
+    const b = $("[data-sent]", this.root);
+    if (b) b.addEventListener("click", () => playUrl(ROOT + "audio/" + b.getAttribute("data-sent") + ".mp3", this.sess && this.sess.w && this.sess.w.x));
+  },
+  /** Words starred before sentences were kept: borrow the first example sentence from the site's corpus. */
+  async lazyEx(w) {
+    const d = await wordExamples();
+    const e = d && d.w && d.w[w.z];
+    if (!e || !e.ex || !e.ex.length || !this.sess || this.sess.cur !== w.z) return;
+    const s = d.s[e.ex[0]];
+    if (!s) return;
+    const ex = { z: w.z, x: s[0].map((t) => t[0]).join(""), xe: s[1], s: s[2] };
+    const slot = $("#rv-exslot");
+    if (slot) { slot.innerHTML = this.exHtml(ex, true); this.bindEx(); }
+  },
+  say() { if (this.sess && this.sess.cur) playUrl(ROOT + "audio/w/" + encodeURIComponent(this.sess.cur) + ".mp3", this.sess.cur); },
+  reveal() {
+    const s = this.sess;
+    if (!s || s.open || !s.cur) return;
+    s.open = true;
+    $("#rv-card").classList.add("is-open");
+    $("#rv-ans").setAttribute("aria-hidden", "false");
+    const S = SRS(), pv = S.preview(srsCardsLocal()[s.cur], today());
+    const act = $("#rv-act");
+    act.classList.add("is-open");
+    act.innerHTML = '<div class="rv-grades" role="group" aria-label="How well did you know it?">' + GRADES.map(([g, l, cls]) =>
+      '<button class="rv-g ' + cls + '" data-g="' + g + '"><b>' + l + "</b><span>" + S.fmtIvl(pv[g - 1]) + "</span><kbd>" + g + "</kbd></button>").join("") + "</div>";
+    $$("[data-g]", act).forEach((b) => b.addEventListener("click", () => this.rate(+b.getAttribute("data-g"))));
+    $("[data-g='3']", act).focus({ preventScroll: true });
+    this.say();
+  },
+  rate(g) {
+    const s = this.sess;
+    if (!s || !s.open || !s.cur || this.busy) return;
+    this.busy = true;
+    const S = SRS(), td = today(), z = s.cur;
+    const loc = LS.get("rcd-srs", {}), cs = loc.c || {};
+    const before = cs[z], wasReview = !!(before && before.t && before.r > 0);
+    const nc = S.grade(before, g, td);
+    cs[z] = nc;
+    LS.set("rcd-srs", Object.assign(loc, { c: cs }, user ? { uid: user.uid } : { dirty: 1 }));
+    const p = progLocal();
+    p.rv = S.logGrade(p.rv, td, wasReview, g);
+    LS.set("rcd-progress", p);
+    document.dispatchEvent(new CustomEvent("rcd-changed"));   // auth.js pushes the log; the menu count repaints
+    if (user) this.saveCard(z, nc);
+    if (!(z in s.first)) s.first[z] = g;
+    s.grades[g] = (s.grades[g] || 0) + 1;
+    if (g === 1) s.order.splice(Math.min(3, s.order.length), 0, z);
+    else s.done++;
+    this.queueSummary();
+    const btn = $("[data-g='" + g + "']", this.root);
+    if (btn) btn.classList.add("is-hit");
+    setTimeout(() => { this.busy = false; this.next(); }, 140);
+  },
+  saveCard(z, nc) {
+    const uid = user.uid;
+    setDoc(doc(db(), "srs", uid), { c: { [z]: nc }, upd: new Date().toISOString() }, { merge: true }).catch((e) => {
+      console.warn("review save failed", e);
+      // kept locally and marked: auth.js merges it into the account on the next page load
+      const l = LS.get("rcd-srs", {}); l.dirty = 1; LS.set("rcd-srs", l);
+      if (!this.warned) { this.warned = true; toast("Couldn't reach your account — reviews are kept on this device for now", true); }
+    });
+  },
+  queueSummary() {
+    if (!user) return;
+    clearTimeout(this.sumT);
+    this.sumT = setTimeout(() => this.flush(), 4000);
+  },
+  async flush() {
+    clearTimeout(this.sumT);
+    if (!user) return;
+    try {
+      if (!this.enr) this.enr = await qAll("enrollments", "studentId", user.uid);
+      await pushReviewSummary(this.enr);
+    } catch (e) { console.warn("review summary failed", e); }
+  },
+  end() {
+    const s = this.sess;
+    if (!s) return;
+    if (s.done || Object.keys(s.first).length) return this.summary();
+    this.clearSession();
+    this.overview();
+  },
+  saveSession() {
+    const s = this.sess;
+    if (!s) return;
+    try {
+      sessionStorage.setItem(SESS_KEY, JSON.stringify({ day: s.day, uid: s.uid, done: s.done, first: s.first, grades: s.grades, t0: s.t0 }));
+    } catch (e) {}
+  },
+  loadSession() {
+    try {
+      const v = JSON.parse(sessionStorage.getItem(SESS_KEY));
+      if (v && v.day === today() && v.uid === (user ? user.uid : "")) return v;
+    } catch (e) {}
+    this.clearSession();
+    return null;
+  },
+  clearSession() { try { sessionStorage.removeItem(SESS_KEY); } catch (e) {} },
+
+  /* ---------- summary ---------- */
+  summary() {
+    const s = this.sess, S = SRS();
+    this.saveSession();
+    this.flush();
+    document.body.classList.add("rv-on");
+    const zs = Object.keys(s.first), n = zs.length;
+    const right = zs.filter((z) => s.first[z] !== 1).length;
+    const acc = n ? Math.round(right * 100 / n) : 0;
+    const ws = wbWords(), cs = srsCardsLocal(), td = today();
+    const left = S.queue(ws, cs, td).total, nx = S.nextDue(ws, cs, td);
+    const st = S.streak(S.studyDays(progLocal()), td);
+    const mins = Math.max(1, Math.round((Date.now() - (s.t0 || Date.now())) / 60000));
+    const tot = GRADES.reduce((a, [g]) => a + (s.grades[g] || 0), 0) || 1;
+    const missed = zs.filter((z) => s.first[z] === 1).map((z) => ws.find((w) => w.z === z) || { z });
+    let h = '<div class="rv-done"><div class="rv-done-h"><span class="rv-done-i">' + ic("circle-check") + "</span>" +
+      "<div><h2>" + (left ? "Good stopping point" : "Session complete") + ' <span class="zh">' + (left ? "休息一下" : "完成") + "</span></h2>" +
+      "<p>" + n + " " + (n === 1 ? "word" : "words") + " reviewed · " + mins + " min" + (left ? " · " + left + " still due today" : "") + "</p></div></div>" +
+      '<div class="cl-tiles cl-tiles3">' +
+      tTile("check-check", "Reviewed", n + "<small>" + (n === 1 ? "word" : "words") + "</small>", tot > n ? tot + " answers, repeats included" : "One answer each", "ok") +
+      tTile("target", "Accuracy", acc + "<small>%</small>", right + " of " + n + " right first time", acc >= 85 ? "ok" : acc >= 60 ? "warn" : "bad") +
+      tTile("calendar-clock", "Next review", left ? "Today" : nx ? nice(nx.day) : "—",
+        left ? left + " more " + (left === 1 ? "word" : "words") + " waiting" : nx ? nx.n + " " + (nx.n === 1 ? "word" : "words") : "Nothing scheduled", "") + "</div>" +
+      '<section class="cl-panel cl-pad rv-mix"><h3 class="cl-h3">How it went</h3><div class="rv-mixbar" aria-hidden="true">' +
+      GRADES.map(([g, , cls]) => s.grades[g] ? '<i class="' + cls + '" style="flex:' + s.grades[g] + '"></i>' : "").join("") + "</div>" +
+      '<ul class="rv-legend">' + GRADES.map(([g, l, cls]) => '<li class="' + cls + '"><i></i>' + l + " <b>" + (s.grades[g] || 0) + "</b></li>").join("") + "</ul></section>";
+    if (missed.length) {
+      h += '<section class="cl-panel cl-pad"><h3 class="cl-h3">Worth another look</h3><div class="rv-missed">' + missed.map((w) =>
+        '<button class="rv-mw" data-say="' + esc(w.z) + '"><b lang="zh-CN">' + esc(w.z) + "</b><span>" + esc(w.p || "") + "</span><i>" + esc(w.e || "") + "</i></button>").join("") + "</div></section>";
+    }
+    h += '<p class="rv-streak' + (st ? " on" : "") + '">' + ic("flame") + "<span>" + (st ? "<b>" + st + "-day streak.</b> Reviewing counts, just like reading." : "Review or read tomorrow to start a streak.") + "</span></p>" +
+      '<div class="rv-done-a">' + (left ? '<button class="cl-btn cl-btn--primary cl-btn--lg" id="rv-more">' + ic("repeat") + "Keep going (" + left + ")</button>" : "") +
+      '<button class="cl-btn ' + (left ? "" : "cl-btn--primary ") + 'cl-btn--lg" id="rv-fin">' + ic("check") + "Done</button>" +
+      '<a class="cl-btn cl-btn--ghost cl-btn--lg" href="./wordbook">' + ic("star") + "Wordbook</a></div></div>";
+    this.root.innerHTML = h;
+    $$("[data-say]", this.root).forEach((b) => b.addEventListener("click", () => playUrl(ROOT + "audio/w/" + encodeURIComponent(b.getAttribute("data-say")) + ".mp3", b.getAttribute("data-say"))));
+    $("#rv-fin").addEventListener("click", () => { this.clearSession(); this.overview(); window.scrollTo({ top: 0 }); });
+    const more = $("#rv-more");
+    if (more) more.addEventListener("click", () => { this.clearSession(); this.start(); });
+    this.sess = Object.assign(s, { finished: true });
+    (more || $("#rv-fin")).focus({ preventScroll: true });
+  },
+
+  onKey(e) {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+    const t = e.target;
+    if (t && (t.closest("input, textarea, select, [contenteditable], sl-dialog, .cl-modal") )) return;
+    if (document.querySelector("sl-dialog[open], .cl-modal, #auth-modal.show")) return;
+    const s = this.sess, k = e.key;
+    if (!s) {
+      if ((k === " " || k === "Enter") && $("#rv-go")) { if (t && t.closest && t.closest("a, button") && t.id !== "rv-go") return; e.preventDefault(); this.start(); }
+      return;
+    }
+    if (s.finished) return;
+    if (k === "Escape") { e.preventDefault(); return this.end(); }
+    if (k === "r" || k === "R") { e.preventDefault(); return this.say(); }
+    if (!s.open) {
+      if (k === " " || k === "Enter") { e.preventDefault(); this.reveal(); }
+      return;
+    }
+    if (k >= "1" && k <= "4") { e.preventDefault(); return this.rate(+k); }
+    if (k === " ") { e.preventDefault(); this.rate(3); }
+  },
+};
+
 /* ================= TEACHER (/teacher) ================= */
 const ST_ORDER = [["done", "Done"], ["part", "In progress"], ["todo", "Not started"], ["late", "Overdue"], ["future", "Upcoming"]];
 /* Form controls: Shoelace when it loaded, plain inputs otherwise (CDN blocked) — same ids, same values. */
@@ -1204,12 +1589,45 @@ const Teacher = {
       });
     }
     h += "</section>";
+    if (studs.length) h += this.reviewPanel(studs);
     pane.innerHTML = h;
     this.bindClassSelect(pane, () => this.tab_progress(pane));
     const fut = $("#cl-fut", pane);
     onChange(fut, () => { this.showFuture = fut.checked; this.tab_progress(pane); });
     $$("[data-a]", pane).forEach((b) => b.addEventListener("click", () => this.detail(b.getAttribute("data-a"))));
     this.bindTabLinks(pane);
+  },
+  /* ---------- word review: one row per student, from the summary the student keeps on their enrollment ---------- */
+  reviewPanel(studs) {
+    const S = SRS(), td = today();
+    const days = Array.from({ length: 7 }, (_, i) => addDays(td, i - 6));
+    let h = '<section class="cl-panel rv-tp"><header class="cl-panel-h"><div class="cl-panel-t"><h2 class="cl-h">Word review <span class="zh">复习</span></h2>' +
+      '<span class="cl-sub">Daily review of each student’s wordbook — counts only, never the words</span></div></header>' +
+      '<div class="rv-trow rv-thdr" aria-hidden="true"><span>Student</span><span>Due today</span><span>Reviewed · 7 days</span><span>Remembered</span><span>Streak</span><span>Last review</span></div>';
+    studs.forEach((st) => {
+      const v = S && st.rv ? S.fromSummary(st.rv, td) : null;
+      const log = (st.rv && st.rv.log) || {};
+      const who = '<div class="cl-sid">' + avatar(st.name) + '<div class="cl-sname"><b>' + esc(st.name) + "</b><span>" +
+        (v ? v.words + (v.words === 1 ? " word" : " words") + " in wordbook" : esc(st.email || "")) + "</span></div></div>";
+      if (!v) {
+        h += '<div class="rv-trow is-empty">' + who + '<span class="rv-tnone">' + ic("history") + "Hasn’t reviewed words yet</span></div>";
+        return;
+      }
+      const mx = Math.max(1, ...days.map((d) => (log[d] || [0])[0]));
+      const spark = '<span class="rv-spark" aria-hidden="true">' + days.map((d) => {
+        const n = (log[d] || [0])[0];
+        return '<i style="height:' + (n ? Math.max(18, Math.round(n * 100 / mx)) : 6) + '%"' + (n ? "" : ' class="z"') + "></i>";
+      }).join("") + "</span>";
+      const ret = v.ret == null ? '<span class="cl-dash">—</span>'
+        : tip(v.retN + " review" + (v.retN === 1 ? "" : "s") + " in the last 30 days", '<span class="cl-score sc-' + scoreCls(v.ret) + '">' + v.ret + "%</span>");
+      h += '<div class="rv-trow">' + who +
+        '<span class="rv-tc" data-l="Due today"><b class="' + (v.due ? "" : "is-zero") + '">' + v.due + "</b></span>" +
+        '<span class="rv-tc" data-l="Reviewed · 7 days">' + spark + "<b>" + v.r7 + "</b></span>" +
+        '<span class="rv-tc" data-l="Remembered">' + ret + "</span>" +
+        '<span class="rv-tc" data-l="Streak"><span class="cl-m cl-m-streak' + (v.streak ? " on" : "") + '">' + ic("flame") + "<b>" + v.streak + "</b></span></span>" +
+        '<span class="rv-tc rv-tlast" data-l="Last review">' + (v.last ? nice(v.last) : "—") + "</span></div>";
+    });
+    return h + "</section>";
   },
   classSelect(cur) {
     if (this.classes.length < 2) return "";
@@ -1343,8 +1761,11 @@ const Teacher = {
         (studs.length ? '<div class="cl-roster">' + studs.map((s) => {
           const all = this.asg.filter((a) => a.studentId === s.studentId);
           const last = Object.values(this.subs).filter((x) => x.studentId === s.studentId).map((x) => x.updated).sort().pop();
+          const rv = SRS() && s.rv ? SRS().fromSummary(s.rv, today()) : null;
           return '<div class="cl-rrow"><div class="cl-sid">' + avatar(s.name) + '<div class="cl-sname"><b>' + esc(s.name) + "</b><span>" + esc(s.email) + "</span></div></div>" +
-            '<div class="cl-rmeta"><span>' + ic("book-open") + all.length + " homework</span><span>" + ic("clock") +
+            '<div class="cl-rmeta"><span>' + ic("book-open") + all.length + " homework</span>" +
+            (rv ? '<span title="Word review: due today · remembered (30 days)">' + ic("repeat") + rv.due + " due" + (rv.ret != null ? " · " + rv.ret + "%" : "") + "</span>" : "") +
+            "<span>" + ic("clock") +
             (last ? "Active " + nice(last.slice(0, 10)) : "Joined " + nice(s.joined.slice(0, 10))) + "</span></div>" +
             '<div class="cl-rbtn">' + iconLink("message-square", "Message " + s.name, "./inbox?with=" + encodeURIComponent(s.studentId)) +
             iconBtn("pencil", "Rename " + s.name, 'data-sname="' + s.id + '"') +

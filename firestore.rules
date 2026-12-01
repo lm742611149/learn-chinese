@@ -19,6 +19,12 @@ rules_version = '2';
 //   threads/{t}_{s}           老师 t 和学生 s 的私信会话 {t, s, c(班级), tn, sn, last, lf, lm, at, tu, su}
 //                             tu / su = 老师 / 学生的未读数。只有同班师生(enrollments/{c}_{s}.teacherId == t)能发。
 //   threads/{tid}/msgs/{mid}  私信 {from, text, at}。只能新建,不能改不能删。
+//
+// 生词复习(/review,排期算法见 assets/srs.js):
+//   srs/{uid}                 本人的复习卡片 {c: {词: {d,i,e,r,l,t,f}}, upd}。一次读出全部 = 今天的队列。只有本人能读写。
+//   enrollments/{cid}_{sid}.rv 复习摘要(给老师看,只有计数没有词):{d,n,o,h,nw,nt,log,st,sd}。
+//                             放在进班记录上:能读它的正好是这个学生和他的老师,老师加载学生列表时顺带拿到,不多一次读。
+//                             只有学生本人能写 rv,老师和别人都不能。
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -74,10 +80,27 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/classes/$(request.resource.data.classId)).data.teacherId
            == request.resource.data.teacherId
         && request.resource.data.teacherId != me();
-      // 老师可以改学生显示名(name)
-      allow update: if signedIn() && resource.data.teacherId == me()
-                    && changed().hasOnly(['name']);
+      // 老师可以改学生显示名(name);学生本人只能写自己的复习摘要(rv)
+      allow update: if signedIn() && (
+        (resource.data.teacherId == me() && changed().hasOnly(['name']))
+        || (resource.data.studentId == me() && changed().hasOnly(['rv']) && validRv(request.resource.data.rv)));
       allow delete: if signedIn() && (resource.data.studentId == me() || resource.data.teacherId == me());
+    }
+
+    function validRv(v) {
+      return v is map && v.keys().hasOnly(['d', 'n', 'o', 'h', 'nw', 'nt', 'log', 'st', 'sd'])
+        && str(v.get('d', ''), 10) && str(v.get('sd', ''), 10)
+        && v.get('n', 0) is int && v.get('o', 0) is int && v.get('nw', 0) is int && v.get('nt', 0) is int && v.get('st', 0) is int
+        && v.get('h', {}) is map && v.get('h', {}).size() <= 31
+        && v.get('log', {}) is map && v.get('log', {}).size() <= 31;
+    }
+
+    // 复习卡片:只有本人
+    match /srs/{uid} {
+      allow read: if signedIn() && me() == uid;
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['c', 'upd']) && request.resource.data.get('c', {}) is map;
+      allow delete: if signedIn() && me() == uid;
     }
 
     match /templates/{tid} {

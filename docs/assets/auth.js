@@ -1,6 +1,9 @@
 /* Multi-provider sign-in (Google / Facebook / email) + cloud sync of
  * wordbook & progress via Firebase. Loaded only when site.json has "firebase".
- * users/{uid} = { words:[{z,p,e}], done:{slug:"YYYY-MM-DD"}, plan, updated } */
+ * users/{uid} = { words:[{z,p,e,x?,xe?,s?,k?}], done:{slug:"YYYY-MM-DD"}, rv:{day:[n,r,p]}, plan, updated }
+ *   x/xe/s/k = the sentence a word was starred from (zh, en, reading slug, sentence index); rv = word-review log.
+ * srs/{uid}   = { c: {word: card}, upd } — word-review cards (assets/srs.js). Local copy: localStorage rcd-srs
+ *   = {uid, c, dirty}; dirty = graded while signed out (or a cloud write failed) → merged into the account on sign-in. */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth, GoogleAuthProvider, FacebookAuthProvider,
@@ -33,6 +36,8 @@ if (cfg && cfg.apiKey) {
   /* ---------- local stores ---------- */
   const localWords = () => { try { return JSON.parse(localStorage.getItem("rcd-words")) || []; } catch (e) { return []; } };
   const localProg = () => { try { return JSON.parse(localStorage.getItem("rcd-progress")) || { done: {} }; } catch (e) { return { done: {} }; } };
+  const localSrs = () => { try { return JSON.parse(localStorage.getItem("rcd-srs")) || {}; } catch (e) { return {}; } };
+  const SRS = window.RCD_SRS;
 
   /* ---------- sync ---------- */
   function mergedState(cloud) {
@@ -40,13 +45,14 @@ if (cfg && cfg.apiKey) {
     const seen = new Set(words.map((w) => w.z));
     (cloud.words || []).forEach((w) => { if (!seen.has(w.z)) { words.push(w); seen.add(w.z); } });
     const done = Object.assign({}, cloud.done || {}, localProg().done || {});
-    return { words, done };
+    const rv = SRS ? SRS.mergeLog(cloud.rv, localProg().rv) : Object.assign({}, cloud.rv || {}, localProg().rv || {});
+    return { words, done, rv };
   }
   async function pushState() {
     if (!user) return;
     try {
       await setDoc(doc(db, "users", user.uid),
-        { words: localWords(), done: localProg().done || {},
+        { words: localWords(), done: localProg().done || {}, rv: localProg().rv || {},
           updated: new Date().toISOString() }, { merge: true });
     } catch (e) { console.warn("sync push failed", e); }
   }
@@ -61,12 +67,32 @@ if (cfg && cfg.apiKey) {
       const cloud = snap.exists() ? snap.data() : {};
       const m = mergedState(cloud);
       localStorage.setItem("rcd-words", JSON.stringify(m.words));
-      localStorage.setItem("rcd-progress", JSON.stringify({ done: m.done }));
+      localStorage.setItem("rcd-progress", JSON.stringify({ done: m.done, rv: m.rv }));
       await setDoc(doc(db, "users", user.uid),
-        { words: m.words, done: m.done, plan: cloud.plan || "free",
+        { words: m.words, done: m.done, rv: m.rv, plan: cloud.plan || "free",
           updated: new Date().toISOString() }, { merge: true });
     } catch (e) { console.warn("sync pull failed", e); }
   }
+
+  /* ---------- word-review cards: one read of srs/{uid}, merged card by card with the local copy ----------
+   * force = the page shows review counts (/review, /progress, /wordbook, /homework); otherwise only when the local
+   * copy has work the cloud hasn't seen (dirty), so ordinary pages cost no extra read. */
+  async function syncSrs(force) {
+    if (!user || !SRS) return;
+    const loc = localSrs();
+    if (!force && !loc.dirty) return;
+    const ref = doc(db, "srs", user.uid);
+    const snap = await getDoc(ref);
+    const cloud = (snap.exists() && snap.data().c) || {};
+    // a cached copy of another account's cards isn't merged in; work done signed out (dirty) goes to whoever signs in
+    const mine = loc.dirty || !loc.uid || loc.uid === user.uid ? (loc.c || {}) : {};
+    const c = SRS.merge(cloud, mine);
+    if (Object.keys(c).some((k) => c[k] !== cloud[k])) await setDoc(ref, { c, upd: new Date().toISOString() });
+    localStorage.setItem("rcd-srs", JSON.stringify({ uid: user.uid, c }));
+    document.dispatchEvent(new CustomEvent("rcd-srs-synced"));
+  }
+  // resolves once the signed-in user's wordbook / progress / cards are merged into localStorage
+  let syncP = Promise.resolve();
 
   /* ---------- sign-in modal ---------- */
   const FB_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M13.4 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.7-1.6h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V21h3.3z"/></svg>';
@@ -308,7 +334,7 @@ if (cfg && cfg.apiKey) {
   let classroom = null;
   if (window.RCD_CLASSROOM || /[?&]hw=/.test(location.search)) {
     classroom = import((window.RCD_CL_SRC || "./classroom.js"))
-      .then((m) => m.start({ app, auth, db, openSignin }))
+      .then((m) => m.start({ app, auth, db, openSignin, synced: () => syncP, syncSrs }))
       .catch((e) => console.warn("classroom failed", e));
   }
 
@@ -334,7 +360,10 @@ if (cfg && cfg.apiKey) {
     checkTeacher(u);
     watchInbox(u);
     if (u) {
-      await pullAndMerge();
+      // pages that show review counts pull the cards; others only push work done signed out
+      const force = !!document.querySelector("[data-srs-sync]");
+      syncP = pullAndMerge().then(() => syncSrs(force)).catch((e) => console.warn("review sync failed", e));
+      await syncP;
       if (firstAuth && sessionStorage.getItem("rcd-just-signed") !== u.uid) {
         sessionStorage.setItem("rcd-just-signed", u.uid);
         location.reload();

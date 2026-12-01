@@ -179,6 +179,34 @@ expect("student cannot clear the teacher's unread", await patch(A, `threads/${ti
 expect("student cannot rename the teacher", await patch(A, `threads/${tid}`, { tn: "Bob" }, ["tn"]), false);
 expect("message badge +1 without a new message is refused", await commit(T, [w(`inbox/${A.uid}`, { mt: tid, mm: "m1" }, { mask: ["mt", "mm"], inc: { m: 1 } })]), false);
 
+console.log("word review: cards (srs/{uid}) + teacher summary (enrollments.rv)");
+const anon = (path) => fetch(`${FS}/${path}`).then((r) => r.status);
+const card = { d: "2026-12-04", i: 2, e: 250, r: 1, l: 0, t: "2026-12-02", f: "2026-12-02" };
+expect("student writes own review cards", await patch(A, `srs/${A.uid}`, { c: { "苹果": card }, upd: now }), true);
+expect("student reads own review cards", await get(A, `srs/${A.uid}`), true);
+expect("teacher cannot read the student's cards", await get(T, `srs/${A.uid}`), false);
+expect("other student cannot read them", await get(B, `srs/${A.uid}`), false);
+expect("other student cannot write them", await patch(B, `srs/${A.uid}`, { c: {} }), false);
+expect("signed-out visitor cannot read them", await anon(`srs/${A.uid}`), false);
+expect("review cards: unknown fields refused", await patch(A, `srs/${A.uid}`, { c: {}, admin: true }), false);
+const rv = { d: "2026-12-02", n: 6, o: 3, h: { "2026-12-09": 1 }, nw: 2, nt: 0, log: { "2026-12-02": [8, 6, 5] }, st: 2, sd: "2026-12-02" };
+expect("student writes own review summary on the enrollment", await patch(A, `enrollments/c1_${A.uid}`, { rv }, ["rv"]), true);
+expect("student reads own summary", await get(A, `enrollments/c1_${A.uid}`), true);
+expect("teacher of the enrolled student reads the summary", await get(T, `enrollments/c1_${A.uid}`), true);
+expect("teacher lists own students (summaries included)", await list(T, "enrollments", "teacherId", T.uid), true);
+expect("other teacher cannot read the summary", await get(T2, `enrollments/c1_${A.uid}`), false);
+expect("other teacher cannot list another teacher's students", await list(T2, "enrollments", "teacherId", T.uid), false);
+expect("other student cannot read the summary", await get(B, `enrollments/c1_${A.uid}`), false);
+expect("signed-out visitor cannot read the summary", await anon(`enrollments/c1_${A.uid}`), false);
+expect("teacher cannot write the student's summary", await patch(T, `enrollments/c1_${A.uid}`, { rv: Object.assign({}, rv, { st: 99 }) }, ["rv"]), false);
+expect("other student cannot write the summary", await patch(B, `enrollments/c1_${A.uid}`, { rv }, ["rv"]), false);
+expect("other teacher cannot write the summary", await patch(T2, `enrollments/c1_${A.uid}`, { rv }, ["rv"]), false);
+expect("student cannot change teacherId along with rv", await patch(A, `enrollments/c1_${A.uid}`, { rv, teacherId: T2.uid }, ["rv", "teacherId"]), false);
+expect("summary with unknown fields refused", await patch(A, `enrollments/c1_${A.uid}`, { rv: Object.assign({ words: ["苹果"] }, rv) }, ["rv"]), false);
+expect("summary with a non-number count refused", await patch(A, `enrollments/c1_${A.uid}`, { rv: Object.assign({}, rv, { o: "3" }) }, ["rv"]), false);
+expect("summary with more than 31 log days refused", await patch(A, `enrollments/c1_${A.uid}`,
+  { rv: Object.assign({}, rv, { log: Object.fromEntries(Array.from({ length: 32 }, (_, i) => ["2026-10-" + String(i).padStart(2, "0"), [1, 1, 1]])) }) }, ["rv"]), false);
+
 console.log("users (wordbook)");
 expect("student reads own users doc", await patch(A, `users/${A.uid}`, { plan: "free" }), true);
 expect("teacher cannot read student's wordbook", await get(T, `users/${A.uid}`), false);
