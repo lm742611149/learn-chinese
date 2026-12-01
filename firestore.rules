@@ -57,8 +57,9 @@ service cloud.firestore {
     match /invites/{code} {
       allow get: if signedIn();
       allow list: if signedIn() && resource.data.teacherId == me();
+      // getAfter:老师第一次进来时,班级和邀请码是同一批写的(这时班级还"不存在")
       allow create: if isTeacher() && request.resource.data.teacherId == me()
-                    && get(/databases/$(database)/documents/classes/$(request.resource.data.classId)).data.teacherId == me();
+                    && getAfter(/databases/$(database)/documents/classes/$(request.resource.data.classId)).data.teacherId == me();
       allow update: if false;
       allow delete: if isTeacher() && resource.data.teacherId == me();
     }

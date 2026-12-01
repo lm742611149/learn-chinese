@@ -72,6 +72,11 @@ expect("teacher cannot create class for another teacher", await create(T, "class
 expect("teacher creates invite", await create(T, "invites/AAAAAA", { classId: "c1", teacherId: T.uid, className: "C1", teacherName: "T" }), true);
 expect("other teacher cannot hijack invite to own class", await create(T2, "invites/BBBBBB", { classId: "c1", teacherId: T2.uid, className: "x", teacherName: "x" }), false);
 expect("invite cannot be overwritten", await patch(T, "invites/AAAAAA", { classId: "c1", teacherId: T.uid, className: "Z", teacherName: "T" }), false);
+expect("teacher creates class + invite in one batch (first visit)", await commit(T, [w("classes/c5", { teacherId: T.uid, name: "C5", code: "EEEEEE", created: now }, { create: true }),
+  w("invites/EEEEEE", { classId: "c5", teacherId: T.uid, className: "C5", teacherName: "T" }, { create: true })]), true);
+expect("other teacher cannot batch an invite onto someone else's class", await commit(T2, [w("invites/FFFFFF", { classId: "c5", teacherId: T2.uid, className: "x", teacherName: "x" }, { create: true })]), false);
+expect("teacher repairs a class's invite code (new code + class update in one batch)", await commit(T, [w("classes/c5", { code: "GGGGGG" }, { mask: ["code"] }),
+  w("invites/GGGGGG", { classId: "c5", teacherId: T.uid, className: "C5", teacherName: "T" }, { create: true })]), true);
 expect("student reads invite by code", await get(A, "invites/AAAAAA"), true);
 expect("student cannot list all invites", await list(A, "invites"), false);
 

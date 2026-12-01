@@ -1085,14 +1085,19 @@ const Teacher = {
       qAll("classes", "teacherId", uid), qAll("invites", "teacherId", uid), qAll("enrollments", "teacherId", uid),
       qAll("templates", "teacherId", uid), qAll("assignments", "teacherId", uid), qAll("submissions", "teacherId", uid)]);
     if (!cls.length) {
-      // 第一次进来:自动建一个班 + 邀请码
+      // 第一次进来:自动建一个班 + 邀请码。同一批写入:登录后页面会自动刷新一次,
+      // 分两次写的话刷新可能正好打断在中间,留下一个没有邀请码的班
       const ref = doc(col("classes"));
       const c = { teacherId: uid, name: "My students", code: rid(6), created: new Date().toISOString() };
-      await setDoc(ref, c);
-      await setDoc(doc(db(), "invites", c.code), { classId: ref.id, teacherId: uid, className: c.name, teacherName: this.me.name || nameOf(user) });
+      const b = writeBatch(db());
+      b.set(ref, c);
+      b.set(doc(db(), "invites", c.code), this.inviteData(ref.id, c.name));
+      await b.commit();
       cls.push(Object.assign({ id: ref.id }, c));
-      inv.push({ id: c.code, classId: ref.id });
+      inv.push({ id: c.code, classId: ref.id, teacherId: uid });
     }
+    // 自愈:以前被打断过(或邀请码文档丢了)的班,补一个能用的邀请码
+    await this.repairInvites(cls, inv);
     this.classes = cls.sort((a, b) => a.created.localeCompare(b.created));
     this.invites = inv;
     this.students = enr.sort((a, b) => a.name.localeCompare(b.name));
@@ -1100,6 +1105,26 @@ const Teacher = {
     this.asg = asg;
     this.subs = {};
     subs.forEach((s) => { this.subs[s.id] = s; });
+  },
+  inviteData(classId, className) {
+    return { classId, teacherId: user.uid, className, teacherName: this.me.name || nameOf(user) };
+  },
+  /** A class whose invites/{code} doc is missing gets one: the same code if it's still free, else a new code
+   *  (written together with the class's new code). Errors are logged, never block the dashboard. */
+  async repairInvites(cls, inv) {
+    for (const c of cls) {
+      if (c.code && inv.some((i) => i.id === c.code && i.classId === c.id)) continue;
+      try {
+        let code = c.code;
+        const taken = code ? (await getDoc(doc(db(), "invites", code))).exists() : true;
+        const b = writeBatch(db());
+        if (taken) { code = rid(6); b.update(doc(db(), "classes", c.id), { code }); }
+        b.set(doc(db(), "invites", code), this.inviteData(c.id, c.name));
+        await b.commit();
+        c.code = code;
+        inv.push({ id: code, classId: c.id, teacherId: user.uid });
+      } catch (e) { console.warn("invite repair failed", c.id, e); }
+    }
   },
   show(tab) {
     this.tab = tab;
@@ -1354,9 +1379,11 @@ const Teacher = {
       return busy(b, "Making…", async () => {
         try {
           const code = rid(6);
-          await setDoc(doc(db(), "invites", code), { classId: c.id, teacherId: user.uid, className: c.name, teacherName: this.me.name || nameOf(user) });
-          await deleteDoc(doc(db(), "invites", c.code));
-          await updateDoc(doc(db(), "classes", c.id), { code });
+          const b = writeBatch(db());
+          b.set(doc(db(), "invites", code), this.inviteData(c.id, c.name));
+          b.update(doc(db(), "classes", c.id), { code });
+          if (c.code) b.delete(doc(db(), "invites", c.code));
+          await b.commit();
           c.code = code; this.tab_students(pane); toast("New code: " + code);
         } catch (e) { fail(e); }
       });
@@ -1394,8 +1421,10 @@ const Teacher = {
         try {
           const ref = doc(col("classes"));
           const c = { teacherId: user.uid, name: n.trim(), code: rid(6), created: new Date().toISOString() };
-          await setDoc(ref, c);
-          await setDoc(doc(db(), "invites", c.code), { classId: ref.id, teacherId: user.uid, className: c.name, teacherName: this.me.name || nameOf(user) });
+          const b = writeBatch(db());
+          b.set(ref, c);
+          b.set(doc(db(), "invites", c.code), this.inviteData(ref.id, c.name));
+          await b.commit();
           this.classes.push(Object.assign({ id: ref.id }, c)); this.tab_students(pane);
         } catch (e) { fail(e); }
       });
