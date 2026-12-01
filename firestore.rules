@@ -25,6 +25,14 @@ rules_version = '2';
 //   enrollments/{cid}_{sid}.rv 复习摘要(给老师看,只有计数没有词):{d,n,o,h,nw,nt,log,st,sd}。
 //                             放在进班记录上:能读它的正好是这个学生和他的老师,老师加载学生列表时顺带拿到,不多一次读。
 //                             只有学生本人能写 rv,老师和别人都不能。
+//
+// 课后笔记(老师上完课写给学生,/teacher 写,/homework 看):
+//   notes/{nid}               {teacherId, studentId, classId, tn(老师名), date, title, summary, homework,
+//                              words: [{z,p,e}] ≤ 60, sents: [{z,e}] ≤ 20, created, updated}
+//                             只有这个老师和这个学生能读;只有老师能写,而且学生必须还在他班上。学生不能改。
+//                             生词进学生的复习:老师写不了学生的 srs/users,所以由学生自己的客户端在打开
+//                             /homework /review /inbox 时导入生词本(users/{uid}.ln = {nid: [已导入的词]},不会重复导入)。
+//                             规则查不了列表里每一项,单个词/句子的长度由客户端限制,学生导入时再清洗一遍。
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -103,6 +111,30 @@ service cloud.firestore {
       allow delete: if signedIn() && me() == uid;
     }
 
+    match /notes/{nid} {
+      allow get: if signedIn() && (resource == null
+                   || resource.data.teacherId == me() || resource.data.studentId == me());
+      allow list: if signedIn() && (resource.data.teacherId == me() || resource.data.studentId == me());
+      allow create: if isTeacher() && validNote(request.resource.data)
+        && request.resource.data.teacherId == me() && request.resource.data.studentId != me()
+        && inClass(request.resource.data.classId, me(), request.resource.data.studentId);
+      allow update: if isTeacher() && resource.data.teacherId == me() && validNote(request.resource.data)
+        && !changed().hasAny(['teacherId', 'studentId', 'classId', 'created'])
+        && inClass(resource.data.classId, me(), resource.data.studentId);
+      allow delete: if isTeacher() && resource.data.teacherId == me();
+    }
+    function validNote(d) {
+      return d.keys().hasAll(['teacherId', 'studentId', 'classId', 'date', 'words', 'sents', 'created', 'updated'])
+        && d.keys().hasOnly(['teacherId', 'studentId', 'classId', 'tn', 'date', 'title', 'summary', 'homework', 'words', 'sents', 'created', 'updated'])
+        && d.teacherId is string && d.studentId is string && d.classId is string
+        && d.date is string && d.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && str(d.get('tn', ''), 80) && str(d.get('title', ''), 120)
+        && str(d.get('summary', ''), 4000) && str(d.get('homework', ''), 2000)
+        && d.words is list && d.words.size() <= 60 && d.sents is list && d.sents.size() <= 20
+        && (d.words.size() + d.sents.size() > 0 || d.get('summary', '').size() > 0)
+        && str(d.created, 40) && str(d.updated, 40);
+    }
+
     match /templates/{tid} {
       allow read: if isTeacher() && (resource == null || resource.data.teacherId == me());
       allow create: if isTeacher() && request.resource.data.teacherId == me();
@@ -174,7 +206,7 @@ service cloud.firestore {
             // 学生给自己生成的提醒:快到期 / 已逾期
             (me() == uid && request.resource.data.type in ['due', 'late'])
             // 老师 -> 自己班里的学生
-            || (request.resource.data.type in ['assigned', 'feedback', 'moved', 'deleted', 'removed']
+            || (request.resource.data.type in ['assigned', 'feedback', 'moved', 'deleted', 'removed', 'note', 'noteup']
                 && isTeacher() && inClass(request.resource.data.cid, me(), uid))
             // 学生 -> 自己的老师
             || (request.resource.data.type in ['done', 'joined'] && inClass(request.resource.data.cid, uid, me()))
@@ -185,10 +217,10 @@ service cloud.firestore {
       }
       function validItem(d) {
         return d.keys().hasAll(['type', 'from', 'at', 'read'])
-          && d.keys().hasOnly(['type', 'from', 'fromName', 'title', 'text', 'aid', 'cid', 'n', 'score', 'date', 'due', 'at', 'read'])
+          && d.keys().hasOnly(['type', 'from', 'fromName', 'title', 'text', 'aid', 'nid', 'cid', 'n', 'score', 'date', 'due', 'at', 'read'])
           && d.type is string && d.read == false && d.at == request.time
           && str(d.get('fromName', ''), 80) && str(d.get('title', ''), 200) && str(d.get('text', ''), 500)
-          && str(d.get('aid', ''), 60) && (d.get('cid', '') is string)
+          && str(d.get('aid', ''), 60) && str(d.get('nid', ''), 60) && (d.get('cid', '') is string)
           && (d.get('n', 1) is int) && (d.get('score', null) == null || d.score is int)
           && str(d.get('date', ''), 10) && (d.get('due', null) == null || str(d.due, 10));
       }

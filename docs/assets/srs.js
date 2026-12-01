@@ -76,21 +76,23 @@
 
   /** Today's queue over the wordbook. words = [{z,…}] (wordbook order = oldest first), cards = {z: card}.
    *  Reviews (due today or overdue, most overdue first) come before new words; new words are capped per day.
+   *  New words from a teacher's lesson notes (w.n = note id) go first among the new ones, so a lesson's words
+   *  show up the day after the lesson even with a long backlog of starred words.
    *  → { order: [z…], review, relearn, fresh, total, newToday } */
   function queue(words, cards, today, newLimit) {
     cards = cards || {};
     var lim = newLimit == null ? NEW_PER_DAY : newLimit;
-    var due = [], fresh = [], newToday = 0, inBook = {};
+    var due = [], fresh = [], lesson = [], newToday = 0, inBook = {};
     (words || []).forEach(function (w, k) {
       if (!w || !w.z || inBook[w.z]) return;
       inBook[w.z] = 1;
       var c = cards[w.z];
-      if (!seen(c)) fresh.push(w.z);
+      if (!seen(c)) (w.n ? lesson : fresh).push(w.z);
       else if (c.d <= today) due.push({ z: w.z, c: c, k: k });
     });
     Object.keys(cards).forEach(function (z) { if (inBook[z] && cards[z] && cards[z].f === today) newToday++; });
     due.sort(function (a, b) { return a.c.d < b.c.d ? -1 : a.c.d > b.c.d ? 1 : (a.c.i - b.c.i) || (a.k - b.k); });
-    fresh = fresh.slice(0, Math.max(0, lim - newToday));
+    fresh = lesson.concat(fresh).slice(0, Math.max(0, lim - newToday));
     var relearn = due.filter(function (x) { return x.c.r === 0; }).length;
     return { order: due.map(function (x) { return x.z; }).concat(fresh), review: due.length - relearn, relearn: relearn,
       fresh: fresh.length, total: due.length + fresh.length, newToday: newToday };

@@ -2502,6 +2502,26 @@ def collect_words(texts):
     return words
 
 
+def note_dict(words):
+    """老师写课后笔记时自动填拼音和意思:{"w": 词 -> [拼音, 意思], "c": 字 -> 最常见的带调拼音}。
+    w 和 audio/w/ 是同一批词(有 w 就有发音);c 用来给词典里没有的词拼出拼音(老师会再核对)。"""
+    counts = {}
+    for zh, (_lvl, py, _en) in words.items():
+        hans = _HAN.findall(zh)
+        if not hans or len(hans) != len(zh):
+            continue
+        parts = split_pinyin(py, len(hans))
+        if not parts:
+            continue
+        for ch, (marked, _toneless) in zip(hans, parts):
+            c = counts.setdefault(ch, {})
+            c[marked] = c.get(marked, 0) + 1
+    # 一、不 在词里多半是变调写法,单字给本调
+    chars = {ch: max(c.items(), key=lambda kv: (kv[1], kv[0]))[0] for ch, c in counts.items()}
+    chars.update({"一": "yī", "不": "bù"})
+    return {"w": {zh: [py, en] for zh, (_lvl, py, en) in words.items()}, "c": dict(sorted(chars.items()))}
+
+
 def word_row(zh, lvl, py, en, wex, badge=True):
     blob = f"{zh} {py} {en}".lower()
     # detail content itself stays in word-examples.json and is built lazily on
@@ -2927,7 +2947,7 @@ def classroom_skeleton(kind):
                           + _sk_ln(f"{48 + (i * 17) % 34}%", 13) + _sk_ln(f"{26 + (i * 13) % 22}%", 10) + '</div></div>' for i in range(6))
                 + '</div>')
     elif kind == "teacher":
-        body = ('<div class="sk-tabs">' + "".join(_sk_ln(f"{w}px", 16) for w in (92, 74, 76, 90))
+        body = ('<div class="sk-tabs">' + "".join(_sk_ln(f"{w}px", 16) for w in (92, 66, 74, 76, 90))
                 + '</div>' + _sk_tiles() + _sk_students(5))
     else:
         body = ('<div class="cl-hello sk-hello">' + _sk_ln("150px", 26) + _sk_ln("230px", 12) + '</div>' + _sk_tiles(3)
@@ -3178,6 +3198,8 @@ def main():
     json.dump(wex, open(os.path.join(OUT, "assets", "word-examples.json"),
                         "w", encoding="utf-8"), ensure_ascii=False,
               separators=(",", ":"))
+    json.dump(note_dict(words), open(os.path.join(OUT, "assets", "note-dict.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, separators=(",", ":"))
     json.dump({c: sorted(v) for c, v in sorted(CHAR_PY.items())},
               open(os.path.join(OUT, "assets", "char-py.json"), "w", encoding="utf-8"),
               ensure_ascii=False, separators=(",", ":"))

@@ -3,6 +3,7 @@
  *   window.RCD_CLASSROOM = "teacher"  /teacher   老师:班级与邀请码、作业库、排期布置、完成情况
  *   window.RCD_CLASSROOM = "inbox"    /inbox     站内信:通知(作业布置/完成/评语/到期…)+ 师生私信
  *   window.RCD_CLASSROOM = "review"   /review    生词复习:生词本上的间隔重复(排期见 assets/srs.js),老师能看到计数摘要
+ *   课后笔记:老师在 /teacher 的 Notes 写,学生在 /homework?note=<id> 看;生词由学生端导入复习(见 LESSON NOTES 一节)
  *   课文页带 ?hw=<assignmentId>                   做作业:顶部作业条 + 收测验/跟读成绩 + 存录音
  * 数据结构和权限见 firestore.rules;录音存 Workers KV 见 functions/api/rec.js。 */
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -91,6 +92,7 @@ const ICONS = {
   "circle-dashed": '<path d="M10.1 2.182a10 10 0 0 1 3.8 0"/><path d="M13.9 21.818a10 10 0 0 1-3.8 0"/><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"/><path d="M2.182 13.9a10 10 0 0 1 0-3.8"/><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"/><path d="M21.818 10.1a10 10 0 0 1 0 3.8"/><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"/>',
   "circle-x": '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
   "clipboard-list": '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+  "clipboard-pen": '<path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M21.34 15.664a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/><path d="M8 22H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
   "clock": '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   "copy": '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   "external-link": '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
@@ -110,9 +112,12 @@ const ICONS = {
   "log-out": '<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
   "message-square": '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/>',
   "mic": '<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
+  "notebook-pen": '<path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/>',
+  "notebook-text": '<path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9.5 8h5"/><path d="M9.5 12H16"/><path d="M9.5 16H14"/>',
   "pencil": '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
   "play": '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
   "plus": '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  "quote": '<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/>',
   "refresh-cw": '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
   "repeat": '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
   "rotate-ccw": '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
@@ -127,6 +132,7 @@ const ICONS = {
   "user-plus": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
   "users": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
   "volume-2": '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
+  "wand-sparkles": '<path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/>',
   "x": '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
 };
 function ic(name, cls) {
@@ -240,7 +246,11 @@ const SK = {
   inbox: () => '<div class="sk-tabs">' + [132, 112].map((w) => skLn(w + "px", 16)).join("") + "</div>" +
     '<div class="cl-panel sk-panel"><div class="cl-panel-h">' + skLn("150px", 20) + '</div><div class="ib-day">' + skLn("60px", 9) + "</div>" +
     Array.from({ length: 6 }, (_, i) => skNote(i)).join("") + "</div>",
-  teacher: () => '<div class="sk-tabs">' + [92, 74, 76, 90].map((w) => skLn(w + "px", 16)).join("") + "</div>" + skTiles() + skStudents(5),
+  teacher: () => '<div class="sk-tabs">' + [92, 66, 74, 76, 90].map((w) => skLn(w + "px", 16)).join("") + "</div>" + skTiles() + skStudents(5),
+  /* one lesson note: date leaf + title + meta, summary lines, then word rows */
+  note: () => skLn("110px", 14) + '<div class="cl-panel nt-head sk-dh"><span class="sk nt-date nt-date--lg"></span><div class="nt-head-b">' + skLn("90px", 10) +
+    skLn("55%", 24) + skLn("220px", 12) + "</div></div>" + '<div class="cl-panel nt-words"><div class="cl-panel-h">' + skLn("90px", 20) + "</div>" +
+    Array.from({ length: 4 }, (_, i) => '<div class="nt-wi">' + '<span class="sk sk-ic"></span>' + skLn(40 + (i * 9) % 20 + "px", 22) + skLn("70px", 12) + skLn(30 + (i * 13) % 30 + "%", 12) + "</div>").join("") + "</div>",
   /* student: greeting, three tiles, then homework cards (badge · title · dates · tasks · progress + button) */
   student: () => '<div class="cl-hello sk-hello">' + skLn("150px", 26) + skLn("230px", 12) + "</div>" + skTiles(3) +
     '<div class="cl-sec">' + skLn("110px", 20) + '</div><div class="cl-hwgrid">' + Array.from({ length: 3 }, (_, i) => skHw(i)).join("") + "</div>",
@@ -562,19 +572,24 @@ const Student = {
     const P = new URLSearchParams(location.search);
     if (!user) return signedOut(root, P.get("join") ? "join your teacher's class" : "see your homework");
     // the HTML ships the list skeleton; a homework page (?a=) swaps in its own shape
-    if (!root.querySelector(".sk") || (P.get("a") && !root.querySelector(".sk-dh"))) skeleton(root, P.get("a") ? "detail" : "student");
+    const one = P.get("a") ? "detail" : P.get("note") ? "note" : "";
+    if (!root.querySelector(".sk") || (one && !root.querySelector(".sk-dh"))) skeleton(root, one || "student");
     try {
       // a teacher who lands here (old link, menu) is sent on to their dashboard instead of a student's empty page
-      const isTeacher = !P.get("join") && !P.get("a")
+      const isTeacher = !P.get("join") && !P.get("a") && !P.get("note")
         ? getDoc(doc(db(), "teachers", user.uid)).then((d) => d.exists()).catch(() => false) : false;
       const [teacher] = await Promise.all([isTeacher, slReady(), C.synced ? C.synced().catch(() => {}) : null]);
       if (teacher) { root.innerHTML = this.teacherCard(); return; }
       if (P.get("join")) return await this.join(root, P.get("join"));
       await this.load();
       remind(this.asg, this.subs);
+      // words from lesson notes -> wordbook (= review), before drawing so the review strip counts them
+      try { importedToast(await importNoteWords(this.notes)); } catch (e) { console.warn("lesson words not imported", e); }
       // keep the word-review summary the teacher sees up to date (no write if nothing changed)
       pushReviewSummary(this.enr).catch((e) => console.warn("review summary failed", e));
       if (P.get("a")) return this.detail(root, P.get("a"));
+      if (P.get("note")) return this.noteDetail(root, P.get("note"));
+      if (P.get("notes")) return this.notesAll(root);
       this.list(root);
     } catch (e) {
       fail(e);
@@ -583,12 +598,14 @@ const Student = {
     } finally { root.removeAttribute("aria-busy"); }
   },
   async load() {
-    const [enr, asg, subs] = await Promise.all([
+    const [enr, asg, subs, notes] = await Promise.all([
       qAll("enrollments", "studentId", user.uid),
       qAll("assignments", "studentId", user.uid),
-      qAll("submissions", "studentId", user.uid)]);
+      qAll("submissions", "studentId", user.uid),
+      qAll("notes", "studentId", user.uid)]);
     this.enr = enr;
     this.asg = asg;
+    this.notes = notes.sort(noteSort);
     this.subs = {};
     subs.forEach((s) => { this.subs[s.id] = s; });
   },
@@ -699,6 +716,7 @@ const Student = {
         '<span class="cl-uprow-t">' + a.tasks.map((x) => ic(TASK_IC[x.type])).join("") + a.tasks.length + " task" + (a.tasks.length > 1 ? "s" : "") + "</span></div>" +
         '<span class="cl-badge st-future">Opens ' + nice(a.date, true) + "</span></div>").join("") + "</div>";
     }
+    h += this.notesSec();
     if (done.length) h += this.sec("Done", "已完成", done.length) + '<div class="cl-hwgrid">' + done.slice(0, 30).map((a) => this.card(a)).join("") + "</div>";
     h += '<details class="cl-more"><summary>' + ic("user-plus") + "<span>Join another class</span>" + ic("chevron-down", "cl-more-chev") + "</summary>" +
       '<div class="cl-more-b"><p>Got an invite code from another teacher? Type it here.</p>' + this.joinForm() + "</div></details>";
@@ -1121,6 +1139,8 @@ const Review = {
     this.enr = null;
     const saved = this.loadSession();
     if (saved) this.start(saved); else this.overview();
+    // words from lesson notes join the wordbook in the background; the overview repaints if any came in
+    importNotesQuietly().then((r) => { if (r && r.added && !this.sess) this.overview(); });
   },
 
   /* ---------- overview: today's numbers + start ---------- */
@@ -1221,6 +1241,7 @@ const Review = {
       '<div class="rv-z" lang="zh-CN">' + esc(z) + "</div>" +
       '<div class="rv-ans" id="rv-ans" aria-hidden="true"><div class="rv-ans-in">' +
       '<div class="rv-py">' + esc(w.p || "") + '</div><div class="rv-en">' + esc(w.e || "") + "</div>" +
+      (w.n && !w.x ? this.lessonSrc(w, "rv-lesson") : "") +
       '<div class="rv-exslot" id="rv-exslot">' + this.exHtml(w) + "</div></div></div>";
     void card.offsetWidth; card.classList.add("is-in");
     $("#rv-say").addEventListener("click", () => this.say());
@@ -1232,8 +1253,16 @@ const Review = {
     $("#rv-show").focus({ preventScroll: true });
     if (!w.x) this.lazyEx(w);
   },
+  /** "From your lesson on Dec 2" — a word that came from a teacher's lesson notes links back to the note. */
+  lessonSrc(w, cls) {
+    return '<a class="' + cls + '" href="./homework?note=' + encodeURIComponent(w.n) + '">' + ic("notebook-text") + "From your lesson " + esc(w.nd ? onDay(w.nd) : "notes") + "</a>";
+  },
   exHtml(w, borrowed) {
     if (!w.x) return "";
+    if (w.n && !borrowed) {
+      return '<figure class="rv-ex"><p class="rv-ex-zh" lang="zh-CN">' + markWord(w.x, w.z) + "</p>" + (w.xe ? '<p class="rv-ex-en">' + esc(w.xe) + "</p>" : "") +
+        '<figcaption><span class="rv-ex-src">' + this.lessonSrc(w, "rv-ex-lesson") + "</span></figcaption></figure>";
+    }
     const from = slugTitle(w.s);
     return '<figure class="rv-ex"><p class="rv-ex-zh" lang="zh-CN">' + markWord(w.x, w.z) + "</p>" +
       (w.xe ? '<p class="rv-ex-en">' + esc(w.xe) + "</p>" : "") +
@@ -1445,10 +1474,10 @@ const Teacher = {
       await Promise.all([slReady(), this.load()]);
     } catch (e) { fail(e); root.innerHTML = '<p class="cl-empty">Couldn\'t load. Please refresh.</p>'; return; }
     finally { root.removeAttribute("aria-busy"); }
-    const tabs = [["progress", "chart-column", "Progress"], ["assign", "calendar-plus", "Assign"], ["library", "library", "Library"], ["students", "users", "Students"]];
+    const tabs = [["progress", "chart-column", "Progress"], ["notes", "notebook-text", "Notes"], ["assign", "calendar-plus", "Assign"], ["library", "library", "Library"], ["students", "users", "Students"]];
     root.innerHTML = '<nav class="cl-tabs" id="cl-tabs" aria-label="Teacher dashboard">' +
       tabs.map(([k, i, l]) => '<button data-tab="' + k + '">' + ic(i) + "<span>" + l + "</span>" +
-        (k === "library" || k === "students" ? '<span class="cl-count" data-count="' + k + '"></span>' : "") + "</button>").join("") + "</nav>" +
+        (k === "library" || k === "students" || k === "notes" ? '<span class="cl-count" data-count="' + k + '"></span>' : "") + "</button>").join("") + "</nav>" +
       '<div id="cl-pane"></div>';
     $$("#cl-tabs button").forEach((b) => b.addEventListener("click", () => this.show(b.getAttribute("data-tab"))));
     const h = location.hash.replace("#", "");
@@ -1466,9 +1495,10 @@ const Teacher = {
   notify(list) { return notify(list, this.tName()); },
   async load() {
     const uid = user.uid;
-    const [cls, inv, enr, tpl, asg, subs] = await Promise.all([
+    const [cls, inv, enr, tpl, asg, subs, notes] = await Promise.all([
       qAll("classes", "teacherId", uid), qAll("invites", "teacherId", uid), qAll("enrollments", "teacherId", uid),
-      qAll("templates", "teacherId", uid), qAll("assignments", "teacherId", uid), qAll("submissions", "teacherId", uid)]);
+      qAll("templates", "teacherId", uid), qAll("assignments", "teacherId", uid), qAll("submissions", "teacherId", uid),
+      qAll("notes", "teacherId", uid)]);
     if (!cls.length) {
       // 第一次进来:自动建一个班 + 邀请码。同一批写入:登录后页面会自动刷新一次,
       // 分两次写的话刷新可能正好打断在中间,留下一个没有邀请码的班
@@ -1488,6 +1518,7 @@ const Teacher = {
     this.students = enr.sort((a, b) => a.name.localeCompare(b.name));
     this.templates = tpl.sort((a, b) => (a.order || 0) - (b.order || 0) || a.created.localeCompare(b.created));
     this.asg = asg;
+    this.notes = notes;
     this.subs = {};
     subs.forEach((s) => { this.subs[s.id] = s; });
   },
@@ -1519,7 +1550,7 @@ const Teacher = {
       b.classList.toggle("on", on);
       if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
-    const cnt = { library: this.templates.length, students: this.students.length };
+    const cnt = { library: this.templates.length, students: this.students.length, notes: (this.notes || []).length };
     $$("[data-count]").forEach((el) => { const n = cnt[el.getAttribute("data-count")]; el.textContent = n || ""; el.hidden = !n; });
     const pane = $("#cl-pane");
     this["tab_" + tab](pane);
@@ -1767,7 +1798,8 @@ const Teacher = {
             (rv ? '<span title="Word review: due today · remembered (30 days)">' + ic("repeat") + rv.due + " due" + (rv.ret != null ? " · " + rv.ret + "%" : "") + "</span>" : "") +
             "<span>" + ic("clock") +
             (last ? "Active " + nice(last.slice(0, 10)) : "Joined " + nice(s.joined.slice(0, 10))) + "</span></div>" +
-            '<div class="cl-rbtn">' + iconLink("message-square", "Message " + s.name, "./inbox?with=" + encodeURIComponent(s.studentId)) +
+            '<div class="cl-rbtn">' + iconBtn("notebook-pen", "Write a lesson note for " + s.name, 'data-snote="' + s.id + '"') +
+            iconLink("message-square", "Message " + s.name, "./inbox?with=" + encodeURIComponent(s.studentId)) +
             iconBtn("pencil", "Rename " + s.name, 'data-sname="' + s.id + '"') +
             iconBtn("user-minus", "Remove from class", 'data-remove="' + s.id + '"', "cl-btn--danger") + "</div></div>";
         }).join("") + "</div>" : blank("user-plus", "No students in this class yet", "Copy the invite link above and send it to them.")) + "</section>";
@@ -1809,6 +1841,7 @@ const Teacher = {
         } catch (e) { fail(e); }
       });
     }));
+    $$("[data-snote]", pane).forEach((b) => b.addEventListener("click", () => this.noteEditor(null, b.getAttribute("data-snote"))));
     $$("[data-sname]", pane).forEach((b) => b.addEventListener("click", async () => {
       const s = this.students.find((x) => x.id === b.getAttribute("data-sname"));
       const n = await this.promptDlg({ title: "Rename student", label: "Name shown for this student", value: s.name, ok: "Save",
@@ -2160,6 +2193,638 @@ const Teacher = {
 };
 
 
+/* ================= LESSON NOTES (课后笔记) =================
+ * notes/{nid} = { teacherId, studentId, classId, tn, date, title, summary, homework, words: [{z,p,e}], sents: [{z,e}], created, updated }
+ * The teacher writes them on /teacher (Notes tab, or the pen on a student's row); the student reads them on /homework (?note=<id>).
+ * Words reach the student's review without the teacher touching the student's documents (the rules keep srs/ and users/
+ * owner-only): the student's own client imports them into the wordbook — new wordbook words are new review cards — on
+ * /homework, /review and /inbox, and remembers per note which words it already took (users/{uid}.ln = {nid: [z…]}, cached
+ * in rcd-ln). So a reload never adds twice, a word added to the note later still arrives, and a word the student took out
+ * of the wordbook stays out. Each imported word keeps its lesson: {z, p, e, n: noteId, nd: lesson date, x?/xe?: a note
+ * sentence with the word} — the review card shows "From your lesson on Dec 2". */
+const NOTE_MAX = { words: 60, sents: 20, z: 12, p: 60, e: 120, sz: 200, se: 300, title: 120, summary: 4000, homework: 2000 };
+const HAN_RE = /[㐀-䶿一-鿿豈-﫿]/;
+/** Only Chinese characters (and the name dot) — a word is hanzi, nothing else gets into a wordbook. */
+function cleanZ(s) { return Array.from(String(s == null ? "" : s)).filter((c) => HAN_RE.test(c) || c === "·").join("").slice(0, NOTE_MAX.z); }
+/** One line of plain text: no markup characters (the wordbook page renders words as HTML), whitespace collapsed, clipped. */
+function cleanTxt(s, n) { return clip(String(s == null ? "" : s).replace(/[<>\u0000-\u001f\u007f]/g, " "), n); }
+/** A note's words / sentences as the student's client trusts them (the rules can't check inside a list). */
+function noteWords(n) {
+  const out = [], seen = new Set();
+  (Array.isArray(n && n.words) ? n.words : []).slice(0, NOTE_MAX.words).forEach((w) => {
+    const z = cleanZ(w && w.z);
+    if (!z || seen.has(z)) return;
+    seen.add(z);
+    out.push({ z, p: cleanTxt(w.p, NOTE_MAX.p), e: cleanTxt(w.e, NOTE_MAX.e) });
+  });
+  return out;
+}
+function noteSents(n) {
+  return (Array.isArray(n && n.sents) ? n.sents : []).slice(0, NOTE_MAX.sents)
+    .map((x) => ({ z: cleanTxt(x && x.z, NOTE_MAX.sz), e: cleanTxt(x && x.e, NOTE_MAX.se) })).filter((x) => x.z);
+}
+const yearOf = (d) => d && d.slice(0, 4) !== today().slice(0, 4) ? ", " + d.slice(0, 4) : "";
+/** "today" · "yesterday" · "on Dec 2" (· ", 2025" in another year) — for the middle of a sentence. */
+function onDay(d) {
+  if (!d) return "";
+  const n = nice(d);
+  return /^(Today|Yesterday|Tomorrow)$/.test(n) ? n.toLowerCase() : "on " + n + yearOf(d);
+}
+const noteTitle = (n) => n.title || "Lesson " + onDay(n.date);
+const noteSort = (a, b) => (b.date || "").localeCompare(a.date || "") || (b.created || "").localeCompare(a.created || "");
+/** Calendar-leaf date: big day number over the month. */
+function dateTile(d, cls) {
+  const x = parseDay(d || today());
+  return '<span class="nt-date' + (cls ? " " + cls : "") + '" aria-hidden="true"><b>' + x.getDate() + "</b><span>" + MO[x.getMonth()] + "</span></span>";
+}
+/** Word chips for a note row: the first few words, then "+N". */
+function wordChips(ws, max) {
+  if (!ws.length) return "";
+  return '<span class="nt-chips" lang="zh-CN">' + ws.slice(0, max).map((w) => '<span class="nt-chip">' + esc(w.z) + "</span>").join("") +
+    (ws.length > max ? '<span class="nt-chip nt-chip--more" lang="en">+' + (ws.length - max) + "</span>" : "") + "</span>";
+}
+/** Highlight the note's words inside a sentence (longest first, so 服务员 wins over 服务). */
+function markWords(sent, zs) {
+  const ws = zs.filter(Boolean).sort((a, b) => b.length - a.length);
+  if (!ws.length) return esc(sent);
+  const re = new RegExp("(" + ws.map((z) => z.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "g");
+  return String(sent).split(re).map((part, i) => i % 2 ? "<mark>" + esc(part) + "</mark>" : esc(part)).join("");
+}
+/** Device text-to-speech for note sentences (they have no recorded audio). */
+function ttsSay(text) {
+  if (!window.speechSynthesis || !text) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "zh-CN"; u.rate = 0.9;
+  speechSynthesis.speak(u);
+}
+const sayWord = (z) => playUrl(ROOT + "audio/w/" + encodeURIComponent(z) + ".mp3", z);
+
+/** Lesson words → the student's wordbook (= new review cards). Idempotent; see the comment at the top of this section.
+ *  Costs nothing when the cached list of imported words already covers every note. Returns { added, notes }. */
+async function importNoteWords(notes) {
+  const res = { added: 0, notes: [] };
+  if (!user || !notes || !notes.length) return res;
+  const uid = user.uid;
+  const pending = (ln) => notes.some((n) => { const d = new Set(ln[n.id] || []); return noteWords(n).some((w) => !d.has(w.z)); });
+  const cached = LS.get("rcd-ln", {});
+  if (cached.uid === uid && !pending(cached.ln || {})) return res;
+  const uref = doc(db(), "users", uid);
+  const snap = await getDoc(uref);
+  const ln = (snap.exists() && snap.data().ln) || {};
+  if (!pending(ln)) { LS.set("rcd-ln", { uid, ln }); return res; }
+  const list = LS.get("rcd-words", []);
+  const have = new Set(list.map((w) => w && w.z));
+  const upd = {};
+  // oldest lesson first, so the wordbook (and the order new cards come in) follows the lessons
+  notes.slice().sort((a, b) => -noteSort(a, b)).forEach((n) => {
+    const done = new Set(Array.isArray(ln[n.id]) ? ln[n.id] : []);
+    const fresh = noteWords(n).filter((w) => !done.has(w.z));
+    if (!fresh.length) return;
+    const sents = noteSents(n);
+    fresh.forEach((w) => {
+      done.add(w.z);
+      if (have.has(w.z)) return;           // already in the wordbook (starred before): keep the student's own entry
+      have.add(w.z);
+      const it = { z: w.z, p: w.p, e: w.e, n: n.id, nd: /^\d{4}-\d{2}-\d{2}$/.test(n.date || "") ? n.date : "" };
+      const s = sents.find((x) => x.z.indexOf(w.z) >= 0);
+      if (s) { it.x = s.z; if (s.e) it.xe = s.e; }
+      list.push(it);
+      res.added++;
+    });
+    upd[n.id] = Array.from(done).slice(-2 * NOTE_MAX.words);
+    res.notes.push(n);
+  });
+  LS.set("rcd-words", list);
+  await setDoc(uref, { words: list, ln: upd, updated: new Date().toISOString() }, { merge: true });
+  LS.set("rcd-ln", { uid, ln: Object.assign({}, ln, upd) });
+  document.dispatchEvent(new CustomEvent("rcd-changed"));   // the account menu's review count repaints
+  return res;
+}
+function importedToast(r) {
+  if (r && r.added) toast(r.added + (r.added === 1 ? " word" : " words") + " from your lesson notes added to your review");
+}
+/** /review and /inbox: import in the background (after auth.js merged the wordbook); never blocks the page. */
+async function importNotesQuietly() {
+  if (!user) return null;
+  try {
+    if (C.synced) await C.synced();
+    const notes = await qAll("notes", "studentId", user.uid);
+    const r = await importNoteWords(notes);
+    importedToast(r);
+    return r;
+  } catch (e) { console.info("lesson words not imported", e && e.code); return null; }
+}
+
+/* ---------- student: the notes section on /homework, the list (?notes=all) and one note (?note=<id>) ---------- */
+Object.assign(Student, {
+  seenKey() { return "rcd-nseen-" + user.uid; },
+  isNew(n) { return !LS.get(this.seenKey(), {})[n.id]; },
+  markSeen(n) { const s = LS.get(this.seenKey(), {}); s[n.id] = 1; LS.set(this.seenKey(), s); },
+  noteRow(n) {
+    const ws = noteWords(n), fresh = this.isNew(n);
+    return '<a class="nt-row' + (fresh ? " is-new" : "") + '" href="?note=' + encodeURIComponent(n.id) + '">' + dateTile(n.date) +
+      '<span class="nt-row-b"><span class="nt-row-t"><b>' + esc(noteTitle(n)) + "</b>" + (fresh ? '<span class="cl-badge nt-new">New</span>' : "") + "</span>" +
+      '<span class="nt-row-m">' + esc(n.tn || "Your teacher") + '<span class="cl-dot"></span>' + nice(n.date, true) + yearOf(n.date) +
+      (ws.length ? '<span class="cl-dot"></span>' + ws.length + (ws.length === 1 ? " word" : " words") : "") + "</span>" +
+      (n.summary ? '<span class="nt-row-s">' + esc(clip(n.summary, 220)) + "</span>" : "") + wordChips(ws, 6) + "</span>" +
+      ic("chevron-right", "nt-row-go") + "</a>";
+  },
+  notesSec() {
+    const ns = this.notes || [];
+    if (!ns.length) return "";
+    return this.sec("Lesson notes", "课后笔记", ns.length) + '<div class="cl-panel nt-list">' + ns.slice(0, 3).map((n) => this.noteRow(n)).join("") +
+      (ns.length > 3 ? '<a class="nt-more" href="?notes=all">See all ' + ns.length + " lesson notes" + ic("arrow-right") + "</a>" : "") + "</div>";
+  },
+  notesAll(root) {
+    const ns = this.notes || [];
+    let h = '<a class="cl-back" href="./homework">' + ic("arrow-left") + "My homework</a>" +
+      '<div class="cl-sec nt-sec-top"><h2 class="cl-h">Lesson notes <span class="zh">课后笔记</span></h2>' + (ns.length ? '<span class="cl-count">' + ns.length + "</span>" : "") + "</div>";
+    h += ns.length ? '<div class="cl-panel nt-list">' + ns.map((n) => this.noteRow(n)).join("") + "</div>"
+      : '<div class="cl-panel">' + blank("notebook-text", "No lesson notes yet", "After a lesson, your teacher’s recap and the new words show up here.") + "</div>";
+    root.innerHTML = h;
+  },
+  noteDetail(root, nid) {
+    const n = (this.notes || []).find((x) => x.id === nid);
+    if (!n) {
+      root.innerHTML = '<a class="cl-back" href="./homework">' + ic("arrow-left") + "My homework</a>" + '<div class="cl-panel">' +
+        blank("notebook-text", "This lesson note isn’t available", "Your teacher may have deleted it. Words from it that are already in your review stay there.",
+          '<a class="cl-btn" href="./homework">' + ic("arrow-left") + "My homework</a>") + "</div>";
+      return;
+    }
+    this.markSeen(n);
+    const ws = noteWords(n), ss = noteSents(n), tn = n.tn || "your teacher";
+    const inBook = () => new Set(wbWords().map((w) => w.z));
+    const book = inBook();
+    const nIn = ws.filter((w) => book.has(w.z)).length;
+    let h = '<a class="cl-back" href="./homework">' + ic("arrow-left") + "My homework</a>" +
+      '<section class="cl-panel nt-head">' + dateTile(n.date, "nt-date--lg") + '<div class="nt-head-b"><span class="nt-k">' + ic("notebook-text") + "Lesson notes</span>" +
+      '<h2 class="nt-h">' + esc(noteTitle(n)) + "</h2>" +
+      '<div class="cl-hw-meta"><span>' + ic("calendar") + nice(n.date, true) + yearOf(n.date) + "</span><span>" + ic("graduation-cap") + esc(n.tn || "Your teacher") + "</span>" +
+      (ws.length ? "<span>" + ic("book-a") + ws.length + (ws.length === 1 ? " word" : " words") + "</span>" : "") + "</div></div>" +
+      (n.summary ? '<div class="nt-sum"><h3 class="nt-lbl">What we covered</h3><p>' + esc(n.summary) + "</p></div>" : "") + "</section>";
+    if (n.homework) {
+      h += '<section class="cl-panel cl-tfb nt-hw"><span class="cl-ti">' + ic("clipboard-pen") + '</span><div class="cl-tfb-b"><b>For next time</b><p>' + esc(n.homework) + "</p></div></section>";
+    }
+    if (ws.length) {
+      h += '<section class="cl-panel nt-words"><header class="cl-panel-h"><div class="cl-panel-t"><h2 class="cl-h">Words <span class="zh">生词</span></h2>' +
+        '<span class="cl-sub nt-words-sub">' + (nIn ? ic("check") + (nIn === ws.length ? "All in your word review" : nIn + " of " + ws.length + " in your word review") : "Tap ☆ to add a word to your review") + "</span></div>" +
+        '<div class="cl-panel-tools"><a class="cl-btn cl-btn--sm" href="./review">' + ic("repeat") + "Review</a></div></header>" +
+        '<ul class="nt-wl">' + ws.map((w) => '<li class="nt-wi">' +
+          tip("Listen", '<button class="nt-say" data-say="' + esc(w.z) + '" aria-label="Listen: ' + esc(w.z) + '">' + ic("volume-2") + "</button>") +
+          '<span class="nt-wzp"><span class="nt-wz" lang="zh-CN">' + esc(w.z) + '</span><span class="nt-wp">' + esc(w.p) + '</span></span><span class="nt-we">' + esc(w.e) + "</span>" +
+          this.starBtn(w, book.has(w.z)) + "</li>").join("") + "</ul></section>";
+    }
+    if (ss.length) {
+      const zs = ws.map((w) => w.z);
+      h += '<section class="cl-panel nt-sents"><header class="cl-panel-h"><h2 class="cl-h">Sentences <span class="zh">例句</span></h2></header><ol class="nt-sl">' +
+        ss.map((x, i) => '<li class="nt-si"><span class="nt-sn">' + (i + 1) + '</span><div class="nt-sb"><p class="nt-sz" lang="zh-CN">' + markWords(x.z, zs) + "</p>" +
+          (x.e ? '<p class="nt-se">' + esc(x.e) + "</p>" : "") + "</div>" +
+          (window.speechSynthesis ? tip("Listen", '<button class="nt-say nt-say--sm" data-tts="' + i + '" aria-label="Listen to sentence ' + (i + 1) + '">' + ic("volume-2") + "</button>") : "") +
+          "</li>").join("") + "</ol></section>";
+    }
+    h += '<div class="nt-foot"><a class="cl-btn" href="./inbox?with=' + encodeURIComponent(n.teacherId) + '">' + ic("message-square") + "Reply to " + esc(clip(tn, 40)) + "</a>" +
+      (ws.length ? '<a class="cl-btn cl-btn--primary" href="./review">' + ic("repeat") + "Review words</a>" : "") + "</div>";
+    root.innerHTML = h;
+    $$("[data-say]", root).forEach((b) => b.addEventListener("click", () => sayWord(b.getAttribute("data-say"))));
+    $$("[data-tts]", root).forEach((b) => b.addEventListener("click", () => ttsSay(ss[+b.getAttribute("data-tts")].z)));
+    // stars are re-rendered on toggle: one delegated listener on the list
+    const wl = $(".nt-wl", root);
+    if (wl) wl.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-star]");
+      if (!b) return;
+      const w = ws.find((x) => x.z === b.getAttribute("data-star"));
+      const list = LS.get("rcd-words", []);
+      const i = list.findIndex((x) => x && x.z === w.z);
+      if (i >= 0) list.splice(i, 1);
+      else {
+        const it = { z: w.z, p: w.p, e: w.e, n: n.id, nd: n.date };
+        const s = ss.find((x) => x.z.indexOf(w.z) >= 0);
+        if (s) { it.x = s.z; if (s.e) it.xe = s.e; }
+        list.push(it);
+      }
+      LS.set("rcd-words", list);
+      document.dispatchEvent(new CustomEvent("rcd-changed"));   // auth.js saves the wordbook to the account
+      b.outerHTML = this.starBtn(w, i < 0);
+      toast(i < 0 ? w.z + " is back in your word review" : w.z + " taken out of your word review");
+      const now = inBook(), k = ws.filter((x) => now.has(x.z)).length, sub = $(".nt-words-sub", root);
+      if (sub) sub.innerHTML = k ? ic("check") + (k === ws.length ? "All in your word review" : k + " of " + ws.length + " in your word review") : "Tap ☆ to add a word to your review";
+      const nb = $('[data-star="' + CSS.escape(w.z) + '"]', root);
+      if (nb) nb.focus({ preventScroll: true });
+    });
+  },
+  starBtn(w, on) {
+    return '<button class="nt-star' + (on ? " on" : "") + '" data-star="' + esc(w.z) + '" aria-pressed="' + on + '" aria-label="' +
+      esc((on ? "Take " : "Add ") + w.z + (on ? " out of" : " to") + " your word review") + '" title="' + (on ? "In your word review — tap to take it out" : "Add to your word review") + '">' + ic("star") + "</button>";
+  },
+});
+
+/* ---------- teacher: dictionary for auto-fill, paste parsing ---------- */
+let ndictP = null;
+/** note-dict.json (build.py): w = word -> [pinyin, meaning] (the words that have audio/w/), c = char -> usual pinyin. */
+function noteDict() {
+  if (!ndictP) ndictP = fetch(ROOT + "assets/note-dict.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .catch((e) => { ndictP = null; console.warn("dictionary", e); return null; });
+  return ndictP;
+}
+const TONE_V = { a: "āáǎà", e: "ēéěè", i: "īíǐì", o: "ōóǒò", u: "ūúǔù", "ü": "ǖǘǚǜ" };
+/** "cai4dan1" -> "càidān" (tone numbers, as many people type pinyin, to tone marks). */
+function numPinyin(s) {
+  return String(s || "").replace(/([a-zA-ZüÜvV]+)([1-5])/g, (m, syl, t) => {
+    syl = syl.replace(/v/g, "ü").replace(/V/g, "Ü");
+    t = +t;
+    if (t === 5) return syl;
+    const low = syl.toLowerCase();
+    let i = low.indexOf("a");
+    if (i < 0) i = low.indexOf("e");
+    if (i < 0 && low.indexOf("ou") >= 0) i = low.indexOf("o");
+    if (i < 0) for (let k = low.length - 1; k >= 0; k--) if ("iouü".indexOf(low[k]) >= 0) { i = k; break; }
+    if (i < 0) return syl;
+    return syl.slice(0, i) + TONE_V[low[i]][t - 1] + syl.slice(i + 1);
+  });
+}
+const PY_TOK = /^(?=.*[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ1-5])[a-zA-ZüÜvāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ'’1-5]+$/;
+/** Pasted text -> [{z, p, e}]. One word per line, or comma / 、 separated on one line; a line may carry its pinyin and
+ *  meaning ("菜单 càidān menu", "菜单 - menu", "菜单<tab>càidān<tab>menu" from a spreadsheet). bad = lines with no Chinese. */
+function parseWords(text) {
+  const raw = String(text || "").replace(/\r/g, "");
+  const parts = raw.indexOf("\n") >= 0 ? raw.split("\n") : raw.split(/[,，、;；]+/);
+  const items = [], bad = [];
+  parts.forEach((line) => {
+    line = line.trim();
+    if (!line) return;
+    if (line.indexOf("\t") >= 0) {
+      const f = line.split("\t").map((x) => x.trim());
+      const z = cleanZ(f[0]);
+      if (z) items.push({ z, p: numPinyin(f[1] || ""), e: f.slice(2).filter(Boolean).join("; ") }); else bad.push(line);
+      return;
+    }
+    const m = line.match(/^[^㐀-鿿豈-﫿]*([㐀-鿿豈-﫿·]+)(.*)$/);
+    if (!m) { bad.push(line); return; }
+    const rest = m[2].trim();
+    if (rest && !/[A-Za-z]/.test(rest) && HAN_RE.test(rest)) {
+      // several words on one line: 菜单 饺子 服务员
+      line.split(/[\s　]+/).forEach((x) => { const z = cleanZ(x); if (z) items.push({ z, p: "", e: "" }); });
+      return;
+    }
+    const toks = rest.replace(/^[\s\-–—:=：|]+/, "").split(/\s+/).filter(Boolean), py = [];
+    while (toks.length && PY_TOK.test(toks[0])) py.push(toks.shift());
+    items.push({ z: cleanZ(m[1]), p: numPinyin(py.join(" ")), e: toks.join(" ").replace(/^[\-–—:=：|]+\s*/, "").trim() });
+  });
+  return { items, bad };
+}
+
+/* ---------- teacher: Notes tab (timeline per student), editor ---------- */
+Object.assign(Teacher, {
+  /** One entry per student (a student can be in two of the teacher's classes). */
+  noteStudents() {
+    const by = {};
+    this.students.forEach((s) => { if (!by[s.studentId]) by[s.studentId] = s; });
+    return Object.values(by).sort((a, b) => a.name.localeCompare(b.name));
+  },
+  markTab(tab) {
+    this.tab = tab;
+    history.replaceState(null, "", "#" + tab);
+    $$("#cl-tabs button").forEach((b) => {
+      const on = b.getAttribute("data-tab") === tab;
+      b.classList.toggle("on", on);
+      if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+  },
+  tab_notes(pane) {
+    const studs = this.noteStudents();
+    const sid = studs.some((s) => s.studentId === this.noteFor) ? this.noteFor : "";
+    this.noteFor = sid;
+    const cur = studs.find((s) => s.studentId === sid);
+    const all = (this.notes || []).slice().sort(noteSort);
+    const list = sid ? all.filter((n) => n.studentId === sid) : all;
+    let h = '<div class="cl-pagebar"><div><h2 class="cl-h">Lesson notes <span class="zh">课后笔记</span></h2>' +
+      '<p class="cl-muted">A short recap after each lesson. Its words go straight into the student’s word review.</p></div>' +
+      (studs.length ? '<button class="cl-btn cl-btn--primary" data-nnew="' + esc(cur ? cur.id : "") + '">' + ic("notebook-pen") + "New lesson note</button>" : "") + "</div>";
+    if (!studs.length) {
+      pane.innerHTML = h + '<div class="cl-panel">' + blank("user-plus", "No students yet", "Lesson notes are written for a student in your class — send your invite link first.",
+        '<a class="cl-btn" href="#students" data-tab-go="students">' + ic("link") + "Get the invite link</a>") + "</div>";
+      return this.bindTabLinks(pane);
+    }
+    const cnt = (id) => all.filter((n) => n.studentId === id).length;
+    h += '<div class="nt-filter" role="group" aria-label="Show notes for">' +
+      '<button class="cl-pill' + (sid ? "" : " on") + '" data-nfor="" aria-pressed="' + !sid + '">All students<span class="nt-fc">' + all.length + "</span></button>" +
+      studs.map((s) => '<button class="cl-pill' + (s.studentId === sid ? " on" : "") + '" data-nfor="' + esc(s.studentId) + '" aria-pressed="' + (s.studentId === sid) + '">' +
+        avatar(s.name, "sm") + esc(s.name) + '<span class="nt-fc">' + cnt(s.studentId) + "</span></button>").join("") + "</div>";
+    if (!list.length) {
+      h += '<div class="cl-panel">' + blank("notebook-pen", cur ? "No notes for " + esc(cur.name) + " yet" : "No lesson notes yet",
+        "After a lesson, jot down what you covered and the new words — they go straight into " + (cur ? esc(cur.name) + "’s" : "the student’s") + " word review.",
+        '<button class="cl-btn cl-btn--primary" data-nnew="' + esc(cur ? cur.id : "") + '">' + ic("notebook-pen") + "Write a lesson note</button>") + "</div>";
+    } else {
+      let month = "";
+      h += '<div class="nt-tl">';
+      list.forEach((n) => {
+        const m = n.date.slice(0, 7);
+        if (m !== month) { month = m; const d = parseDay(n.date); h += '<div class="nt-month">' + ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][d.getMonth()] + " " + d.getFullYear() + "</div>"; }
+        h += this.noteCard(n, !sid);
+      });
+      h += "</div>";
+    }
+    pane.innerHTML = h;
+    $$("[data-nfor]", pane).forEach((b) => b.addEventListener("click", () => { this.noteFor = b.getAttribute("data-nfor"); this.tab_notes(pane); }));
+    $$("[data-nnew]", pane).forEach((b) => b.addEventListener("click", () => this.noteEditor(null, b.getAttribute("data-nnew"))));
+    $$("[data-nedit]", pane).forEach((b) => b.addEventListener("click", () => this.noteEditor((this.notes || []).find((n) => n.id === b.getAttribute("data-nedit")))));
+    $$("[data-ndel]", pane).forEach((b) => b.addEventListener("click", () => this.deleteNote(b.getAttribute("data-ndel"), b, pane)));
+  },
+  noteCard(n, showWho) {
+    const ws = noteWords(n), ss = noteSents(n), who = this.studentName(n.studentId);
+    const facts = [ws.length ? ws.length + (ws.length === 1 ? " word" : " words") : "", ss.length ? ss.length + (ss.length === 1 ? " sentence" : " sentences") : "",
+      n.homework ? "Homework set" : ""].filter(Boolean);
+    return '<article class="cl-panel nt-tc">' + dateTile(n.date) + '<div class="nt-tc-b"><div class="nt-tc-h"><h3 class="nt-tc-t">' + esc(noteTitle(n)) + "</h3>" +
+      (showWho ? '<span class="nt-who">' + avatar(who, "xs") + esc(who) + "</span>" : "") + "</div>" +
+      '<div class="nt-tc-m">' + nice(n.date, true) + yearOf(n.date) + facts.map((f) => '<span class="cl-dot"></span>' + f).join("") + "</div>" +
+      (n.summary ? '<p class="nt-tc-s">' + esc(clip(n.summary, 320)) + "</p>" : "") + wordChips(ws, 10) + "</div>" +
+      '<div class="nt-tc-a"><button class="cl-btn cl-btn--sm" data-nedit="' + esc(n.id) + '">' + ic("pencil") + "Edit</button>" +
+      iconBtn("trash-2", "Delete note", 'data-ndel="' + esc(n.id) + '"', "cl-btn--danger") + "</div></article>";
+  },
+  async deleteNote(nid, btn, pane) {
+    const n = (this.notes || []).find((x) => x.id === nid);
+    if (!n) return;
+    const who = this.studentName(n.studentId);
+    if (!(await this.confirmDlg({ title: "Delete this lesson note?", danger: true, ok: "Delete note",
+      body: esc(who) + " won’t see “" + esc(noteTitle(n)) + "” any more. Words already added to " + esc(who) + "’s word review stay there." }))) return;
+    return busy(btn, "", async () => {
+      try {
+        await deleteDoc(doc(db(), "notes", nid));
+        this.notes = this.notes.filter((x) => x !== n);
+        toast("Note deleted");
+        this.show("notes");
+      } catch (e) { fail(e); }
+    });
+  },
+  /** Editor for a new note (eid = the enrollment it's for, may be empty) or an existing one. */
+  async noteEditor(note, eid) {
+    const pane = $("#cl-pane");
+    this.markTab("notes");
+    skeleton(pane, "editor");
+    const D = (await noteDict()) || { w: {}, c: {} };
+    pane.removeAttribute("aria-busy");
+    const self = this, studs = this.students;
+    const enr = note ? studs.find((s) => s.studentId === note.studentId && s.classId === note.classId) || studs.find((s) => s.studentId === note.studentId) : studs.find((s) => s.id === eid);
+    const who = () => { const s = studs.find((x) => x.id === draft.eid); return s ? s.name : note ? this.studentName(note.studentId) : "the student"; };
+    const lookup = (z) => {
+      const hit = D.w[z];
+      if (hit) return { p: hit[0], e: hit[1], sp: "dict", se: "dict" };
+      const syl = Array.from(z).filter((c) => c !== "·").map((c) => D.c[c]);
+      const p = syl.length && syl.every(Boolean) ? syl.map((x, i) => (i && /^[aeoāáǎàēéěèōóǒò]/.test(x) ? "'" : "") + x).join("") : "";
+      return { p, e: "", sp: p ? "guess" : "", se: "" };
+    };
+    const draft = note ? {
+      eid: enr ? enr.id : "", date: note.date, title: note.title || "", summary: note.summary || "", homework: note.homework || "",
+      words: noteWords(note).map((w) => Object.assign({}, w, { sp: "hand", se: "hand" })), sents: noteSents(note),
+    } : { eid: enr ? enr.id : (this.noteFor && (studs.find((s) => s.studentId === this.noteFor) || {}).id) || (studs.length === 1 ? studs[0].id : ""),
+      date: today(), title: "", summary: "", homework: "", words: [], sents: [] };
+    const collect = () => JSON.stringify([draft.eid, draft.date, draft.title, draft.summary, draft.homework,
+      draft.words.map((w) => [w.z, w.p, w.e]), draft.sents.map((x) => [x.z, x.e])]);
+    let saved = null;
+    const names = {};
+    studs.forEach((s) => { names[s.studentId] = (names[s.studentId] || 0) + 1; });
+    const opts = studs.slice().sort((a, b) => a.name.localeCompare(b.name)).map((s) => [s.id, s.name + (names[s.studentId] > 1 || this.classes.length > 1 ? " · " + this.className(s.classId) : "")]);
+    function draw() {
+      const stSel = note
+        ? '<label class="cl-field"><span>Student</span><span class="nt-ed-who">' + avatar(who(), "sm") + esc(who()) + "</span></label>"
+        : hasSL("sl-select") ? '<sl-select size="small" id="nt-stud" label="Student" placeholder="Choose a student…" value="' + esc(draft.eid || "") + '">' +
+          opts.map(([v, l]) => '<sl-option value="' + esc(v) + '">' + esc(l) + "</sl-option>").join("") + "</sl-select>"
+          : selectIn("nt-stud", draft.eid || "", [["", "Choose a student…"]].concat(opts), "Student");
+      pane.innerHTML = '<a class="cl-back" href="#notes" id="nt-back">' + ic("arrow-left") + "Lesson notes</a>" +
+        '<div class="nt-ed"><section class="cl-panel cl-pad nt-ed-main"><h2 class="cl-h">' + (note ? "Edit lesson note" : "New lesson note") + "</h2>" +
+        '<div class="nt-ed-row">' + stSel + dateIn("nt-date", draft.date, "Lesson date") + "</div>" +
+        '<label class="cl-lbl" for="nt-title">Title <span class="cl-opt-l">optional</span></label>' +
+        '<input class="cl-in" id="nt-title" maxlength="' + NOTE_MAX.title + '" placeholder="e.g. Ordering food at a restaurant" value="' + esc(draft.title) + '">' +
+        '<label class="cl-lbl" for="nt-sum">What we covered</label>' +
+        '<textarea class="cl-in" id="nt-sum" rows="5" maxlength="' + NOTE_MAX.summary + '" placeholder="We practised ordering in a restaurant: asking for the menu, 我要…, and paying. Your tones on 菜单 got much better!">' + esc(draft.summary) + "</textarea>" +
+        '<label class="cl-lbl" for="nt-hw">For next time <span class="cl-opt-l">optional</span></label>' +
+        '<textarea class="cl-in" id="nt-hw" rows="2" maxlength="' + NOTE_MAX.homework + '" placeholder="Read the menu dialogue aloud twice.">' + esc(draft.homework) + "</textarea></section>" +
+        '<section class="cl-panel cl-pad nt-ed-words"><div class="nt-ed-h"><h3 class="cl-h3">Words <span class="cl-count" id="nt-wn"></span></h3>' +
+        '<span class="cl-muted">Pinyin and meaning fill in from the site’s dictionary</span></div>' +
+        '<div class="nt-add"><label class="sr-only" for="nt-add-in">Add words</label><span class="nt-add-in">' + ic("plus") +
+        '<input class="cl-in" id="nt-add-in" lang="zh-CN" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Type a word, or paste a list"></span>' +
+        '<button class="cl-btn" id="nt-add-go">Add</button></div>' +
+        '<p class="nt-add-hint">One per line or separated by commas — “菜单, 饺子, 服务员”. Lines like “菜单 càidān menu” keep your pinyin and meaning.</p>' +
+        '<div class="nt-wl-ed" id="nt-wl"></div><p class="nt-wsum" id="nt-wsum" aria-live="polite"></p></section>' +
+        '<section class="cl-panel cl-pad nt-ed-sents"><div class="nt-ed-h"><h3 class="cl-h3">Sentences <span class="cl-opt-l">optional</span></h3>' +
+        '<span class="cl-muted">Useful lines from the lesson</span></div><div id="nt-sl"></div>' +
+        '<button class="cl-btn cl-btn--sm" id="nt-s-add">' + ic("plus") + "Add sentence</button></section>" +
+        '<div class="nt-ed-bar"><p class="nt-ed-info">' + ic("info") + '<span id="nt-info"></span></p>' +
+        '<button class="cl-btn cl-btn--ghost" id="nt-cancel">Cancel</button><button class="cl-btn cl-btn--primary" id="nt-save">' + ic("check") + (note ? "Save changes" : "Save note") + "</button></div></div>";
+      drawWords(); drawSents(); info(); bind();
+    }
+    function info() {
+      const el = $("#nt-info");
+      if (!el) return;
+      const n = draft.words.length, w = esc(draft.eid || note ? who() : "the student");
+      el.innerHTML = note ? "Words you add go into " + w + "’s review. Words already there stay, even if you remove them here."
+        : n ? "Saving adds " + n + (n === 1 ? " word" : " words") + " to " + w + "’s review and lets " + w + " know."
+          : "Saving lets " + w + " know there are notes for this lesson.";
+    }
+    function rowHtml(w, i) {
+      const known = !!D.w[w.z];
+      return '<div class="nt-w" data-i="' + i + '"><input class="cl-in nt-w-z" lang="zh-CN" maxlength="' + NOTE_MAX.z + '" value="' + esc(w.z) + '" aria-label="Word ' + (i + 1) + ', Chinese">' +
+        '<input class="cl-in nt-w-p' + (w.sp === "guess" ? " is-guess" : "") + (w.p ? "" : " is-missing") + '" maxlength="' + NOTE_MAX.p + '" value="' + esc(w.p) + '" placeholder="pinyin"' +
+        ' aria-label="Pinyin of ' + esc(w.z) + '" autocapitalize="off" autocomplete="off" spellcheck="false"' + (w.sp === "guess" ? ' title="Pieced together from the single characters — check it"' : "") + ">" +
+        '<input class="cl-in nt-w-e' + (w.e ? "" : " is-missing") + '" maxlength="' + NOTE_MAX.e + '" value="' + esc(w.e) + '" placeholder="' + (known ? "meaning" : "meaning — not in the dictionary") + '" aria-label="Meaning of ' + esc(w.z) + '">' +
+        '<span class="nt-w-a">' + (known ? iconBtn("volume-2", "Listen", 'data-wplay="' + i + '"') : '<span class="nt-w-gap"></span>') +
+        iconBtn("x", "Remove " + w.z, 'data-wrm="' + i + '"') + "</span></div>";
+    }
+    function wsum() {
+      const el = $("#nt-wsum");
+      if (!el) return;
+      const ws = draft.words, d = ws.filter((w) => w.sp === "dict" && w.se === "dict" && w.p && w.e).length;
+      const chk = ws.filter((w) => w.sp === "guess" || !w.p || !w.e).length;
+      $("#nt-wn").textContent = ws.length || "";
+      el.innerHTML = !ws.length ? "" : (d ? '<span class="nt-ok">' + ic("wand-sparkles") + d + " filled in from the dictionary</span>" : "") +
+        (chk ? '<span class="nt-chk">' + ic("circle-alert") + chk + " to check" + "</span>" : "") +
+        (ws.length >= NOTE_MAX.words ? '<span class="nt-chk">' + NOTE_MAX.words + " words is the limit</span>" : "");
+    }
+    function drawWords() {
+      const el = $("#nt-wl");
+      el.innerHTML = draft.words.length ? '<div class="nt-wh" aria-hidden="true"><span>Word</span><span>Pinyin</span><span>Meaning</span></div>' + draft.words.map(rowHtml).join("")
+        : '<div class="cl-ed-none nt-wnone">' + ic("book-a") + "No words yet — they become new cards in the student’s word review.</div>";
+      wsum(); info();
+    }
+    function sentHtml(x, i) {
+      return '<div class="nt-s" data-i="' + i + '"><span class="nt-sn">' + (i + 1) + '</span><div class="nt-s-f">' +
+        '<input class="cl-in nt-s-z" lang="zh-CN" maxlength="' + NOTE_MAX.sz + '" value="' + esc(x.z) + '" placeholder="我想要一碗牛肉面。" aria-label="Sentence ' + (i + 1) + ', Chinese">' +
+        '<input class="cl-in nt-s-e" maxlength="' + NOTE_MAX.se + '" value="' + esc(x.e) + '" placeholder="I’d like a bowl of beef noodles. (optional)" aria-label="Sentence ' + (i + 1) + ', English"></div>' +
+        iconBtn("x", "Remove sentence " + (i + 1), 'data-srm="' + i + '"') + "</div>";
+    }
+    function drawSents() {
+      $("#nt-sl").innerHTML = draft.sents.map(sentHtml).join("");
+      const add = $("#nt-s-add");
+      if (add) add.disabled = draft.sents.length >= NOTE_MAX.sents;
+    }
+    function keep() {
+      const g = (id) => { const el = $("#" + id); return el ? el.value : ""; };
+      if (!note && $("#nt-stud")) draft.eid = g("nt-stud");
+      draft.date = g("nt-date") || draft.date;
+      draft.title = g("nt-title"); draft.summary = g("nt-sum"); draft.homework = g("nt-hw");
+    }
+    function addItems(items, bad) {
+      const dup = [];
+      let added = 0, full = false, last = -1;
+      items.forEach((it) => {
+        if (!it.z) return;
+        const k = draft.words.findIndex((w) => w.z === it.z);
+        if (k >= 0) { dup.push(it.z); last = k; return; }
+        if (draft.words.length >= NOTE_MAX.words) { full = true; return; }
+        const L = lookup(it.z);
+        draft.words.push({ z: it.z, p: it.p || L.p, e: it.e || L.e, sp: it.p ? "hand" : L.sp, se: it.e ? "hand" : L.se });
+        added++; last = draft.words.length - 1;
+      });
+      drawWords();
+      const row = last >= 0 && $('.nt-w[data-i="' + last + '"]');
+      if (row) { row.classList.remove("is-flash"); void row.offsetWidth; row.classList.add("is-flash"); if (added > 1 || dup.length) row.scrollIntoView({ block: "nearest" }); }
+      const msg = [];
+      if (dup.length) msg.push("Already in the list: " + dup.join("、"));
+      if (full) msg.push("A note holds up to " + NOTE_MAX.words + " words");
+      if (bad && bad.length) msg.push("Skipped (no Chinese): " + clip(bad.join(" · "), 60));
+      if (msg.length) toast(msg.join(" — "), !added);
+      return added;
+    }
+    function bind() {
+      const back = async (e) => {
+        if (e) e.preventDefault();
+        keep();
+        if (collect() !== start && saved === null && !(await self.confirmDlg({ title: "Discard this note?", icon: "circle-alert", ok: "Discard",
+          body: "Your changes to the note for " + esc(who()) + " aren’t saved." }))) return;
+        self.show("notes");
+      };
+      $("#nt-back").addEventListener("click", back);
+      $("#nt-cancel").addEventListener("click", () => back());
+      const st = $("#nt-stud");
+      if (st) onChange(st, () => { draft.eid = st.value; info(); });
+      const addIn = $("#nt-add-in");
+      const addNow = () => {
+        const v = addIn.value;
+        if (!v.trim()) { addIn.focus(); return; }
+        const r = parseWords(v);
+        if (!r.items.length) { toast("Type a word in Chinese characters", true); return; }
+        addItems(r.items, r.bad);
+        addIn.value = "";
+        addIn.focus();
+      };
+      addIn.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); addNow(); } });
+      addIn.addEventListener("paste", (e) => {
+        const t = (e.clipboardData || window.clipboardData).getData("text");
+        // a pasted list goes straight in; a single word is pasted into the box as usual
+        if (!/[\n,，、;；\t]/.test(t.trim())) return;
+        e.preventDefault();
+        const r = parseWords(t);
+        if (r.items.length) { const n = addItems(r.items, r.bad); if (n) toast("Added " + n + (n === 1 ? " word" : " words")); }
+        else toast("Nothing to add — paste words in Chinese characters", true);
+      });
+      $("#nt-add-go").addEventListener("click", addNow);
+      const wl = $("#nt-wl");
+      wl.addEventListener("input", (e) => {
+        const row = e.target.closest(".nt-w");
+        if (!row) return;
+        const w = draft.words[+row.getAttribute("data-i")];
+        if (e.target.classList.contains("nt-w-p")) { w.p = e.target.value; w.sp = "hand"; e.target.classList.remove("is-guess"); e.target.removeAttribute("title"); }
+        else if (e.target.classList.contains("nt-w-e")) { w.e = e.target.value; w.se = "hand"; }
+        else return;
+        e.target.classList.toggle("is-missing", !e.target.value.trim());
+        wsum();
+      });
+      wl.addEventListener("change", (e) => {
+        if (!e.target.classList.contains("nt-w-z")) return;
+        const i = +e.target.closest(".nt-w").getAttribute("data-i"), w = draft.words[i];
+        const z = cleanZ(e.target.value);
+        if (!z || z === w.z) { e.target.value = w.z; if (!z) toast("A word needs Chinese characters", true); return; }
+        if (draft.words.some((x, k) => k !== i && x.z === z)) { e.target.value = w.z; toast("Already in the list: " + z, true); return; }
+        const L = lookup(z);
+        w.z = z;
+        if (w.sp !== "hand" || !w.p) { w.p = L.p; w.sp = L.sp; }
+        if (w.se !== "hand" || !w.e) { w.e = L.e; w.se = L.se; }
+        drawWords();
+        const nz = $('.nt-w[data-i="' + i + '"] .nt-w-p');
+        if (nz) nz.focus();
+      });
+      wl.addEventListener("click", (e) => {
+        const rm = e.target.closest("[data-wrm]"), pl = e.target.closest("[data-wplay]");
+        if (rm) { draft.words.splice(+rm.getAttribute("data-wrm"), 1); drawWords(); addIn.focus({ preventScroll: true }); }
+        if (pl) sayWord(draft.words[+pl.getAttribute("data-wplay")].z);
+      });
+      const sl = $("#nt-sl");
+      sl.addEventListener("input", (e) => {
+        const row = e.target.closest(".nt-s");
+        if (!row) return;
+        const x = draft.sents[+row.getAttribute("data-i")];
+        if (e.target.classList.contains("nt-s-z")) x.z = e.target.value; else x.e = e.target.value;
+      });
+      sl.addEventListener("click", (e) => {
+        const rm = e.target.closest("[data-srm]");
+        if (rm) { draft.sents.splice(+rm.getAttribute("data-srm"), 1); drawSents(); }
+      });
+      $("#nt-s-add").addEventListener("click", () => {
+        if (draft.sents.length >= NOTE_MAX.sents) return;
+        draft.sents.push({ z: "", e: "" }); drawSents();
+        const ins = $$(".nt-s-z"); if (ins.length) ins[ins.length - 1].focus();
+      });
+      const save = $("#nt-save");
+      save.addEventListener("click", () => self.saveNote(note, draft, keep, save, (v) => { saved = v; }));
+    }
+    draw();
+    const start = collect();
+    if (!note && !draft.eid && $("#nt-stud")) { /* the teacher picks the student first */ }
+    else { const t = $("#nt-sum"); if (t && !note) t.focus({ preventScroll: true }); }
+    window.scrollTo({ top: Math.max(0, $("#cl-root").getBoundingClientRect().top + window.scrollY - 90) });
+  },
+  async saveNote(note, draft, keep, btn, done) {
+    keep();
+    const s = this.students.find((x) => x.id === draft.eid) || (note && this.students.find((x) => x.studentId === note.studentId));
+    if (!note && !s) { toast("Choose the student this note is for", true); const el = $("#nt-stud"); if (el) el.focus(); return; }
+    if (note && !s) { toast(this.studentName(note.studentId) + " isn’t in your class any more — the note can’t be changed", true); return; }
+    const words = draft.words.map((w) => ({ z: cleanZ(w.z), p: cleanTxt(w.p, NOTE_MAX.p), e: cleanTxt(w.e, NOTE_MAX.e) })).filter((w) => w.z);
+    const miss = words.filter((w) => !w.p || !w.e);
+    if (miss.length) {
+      $$(".nt-w").forEach((row) => {
+        const w = draft.words[+row.getAttribute("data-i")];
+        $(".nt-w-p", row).classList.toggle("is-missing", !String(w.p).trim());
+        $(".nt-w-e", row).classList.toggle("is-missing", !String(w.e).trim());
+      });
+      const first = $(".nt-w .is-missing");
+      if (first) first.focus();
+      return toast("Add the pinyin and meaning for " + miss.map((w) => w.z).join("、"), true);
+    }
+    const sents = draft.sents.map((x) => ({ z: cleanTxt(x.z, NOTE_MAX.sz), e: cleanTxt(x.e, NOTE_MAX.se) })).filter((x) => x.z || x.e);
+    if (sents.some((x) => !x.z)) return toast("A sentence has English but no Chinese", true);
+    const summary = draft.summary.trim().slice(0, NOTE_MAX.summary), homework = draft.homework.trim().slice(0, NOTE_MAX.homework);
+    if (!summary && !words.length && !sents.length) { const el = $("#nt-sum"); if (el) el.focus(); return toast("Write what you covered, or add some words", true); }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(draft.date)) return toast("Pick the lesson date", true);
+    const now = new Date().toISOString();
+    const data = { teacherId: user.uid, studentId: s.studentId, classId: note ? note.classId : s.classId, tn: this.tName(), date: draft.date,
+      title: cleanTxt(draft.title, NOTE_MAX.title), summary, homework, words, sents, created: note ? note.created : now, updated: now };
+    return busy(btn, "Saving…", async () => {
+      try {
+        const ref = note ? doc(db(), "notes", note.id) : doc(col("notes"));
+        await setDoc(ref, data);
+        const full = Object.assign({ id: ref.id }, data);
+        const base = { cid: data.classId, nid: ref.id, date: data.date, title: clip(noteTitle(data), 200) };
+        if (!note) {
+          this.notes.push(full);
+          await this.notify([{ to: s.studentId, id: "note_" + ref.id, data: Object.assign({ type: "note", n: words.length, text: clip(summary, 300) }, base) }]);
+          toast("Note saved — " + s.name + " can read it now");
+        } else {
+          const old = new Set(noteWords(note).map((w) => w.z)), added = words.filter((w) => !old.has(w.z));
+          Object.assign(note, data);
+          if (added.length) await this.notify([{ to: s.studentId, id: "noteup_" + ref.id + "_" + hash36(added.map((w) => w.z).join(",")),
+            data: Object.assign({ type: "noteup", n: added.length, text: clip(added.map((w) => w.z).join("、"), 300) }, base) }]);
+          toast(added.length ? "Saved — " + added.length + (added.length === 1 ? " new word goes" : " new words go") + " to " + s.name + "’s review" : "Changes saved");
+        }
+        done(true);
+        this.noteFor = s.studentId;
+        this.show("notes");
+      } catch (e) { fail(e); }
+    });
+  },
+});
+
+
 /* ================= INBOX (/inbox) =================
  * Notifications (written by whoever caused them, see notify()) and teacher <-> student messages.
  * Realtime: one listener on the notifications, one per role on the threads, one on the open conversation.
@@ -2168,7 +2833,7 @@ const NOTE = {
   // type: [icon, tone]
   assigned: ["clipboard-list", "accent"], feedback: ["message-square", "accent"], done: ["circle-check", "ok"],
   joined: ["user-plus", "ok"], due: ["clock", "warn"], late: ["alarm-clock", "bad"], moved: ["calendar-clock", "mute"],
-  deleted: ["calendar-x", "mute"], removed: ["user-minus", "mute"]
+  deleted: ["calendar-x", "mute"], removed: ["user-minus", "mute"], note: ["notebook-text", "accent"], noteup: ["notebook-pen", "accent"]
 };
 const tsDate = (v) => v && v.toDate ? v.toDate() : v ? new Date(v) : new Date();
 const hm = (d) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -2211,6 +2876,8 @@ const Inbox = {
       '<a href="#messages" data-v="msgs">' + ic("message-square") + '<span>Messages</span><span class="cl-count" data-cnt="msgs" hidden></span></a></nav>' +
       '<div id="ib-pane"></div>';
     this.listen();
+    // students: words from lesson notes -> their word review (also on /homework and /review)
+    importNotesQuietly();
     // students: due-soon / overdue reminders (also made on /homework)
     if (this.contacts.some((c) => c.role === "teacher")) {
       Promise.all([qAll("assignments", "studentId", user.uid), qAll("submissions", "studentId", user.uid)]).then(([asg, subs]) => {
@@ -2356,6 +3023,7 @@ const Inbox = {
       case "done": return "./teacher" + a + "#progress";
       case "joined": return "./teacher#students";
       case "deleted": case "removed": return "./homework";
+      case "note": case "noteup": return "./homework" + (x.nid ? "?note=" + encodeURIComponent(x.nid) : "");
       default: return "./homework" + a;
     }
   },
@@ -2377,6 +3045,10 @@ const Inbox = {
       case "moved": return [who + " moved " + t + " to " + mid(x.date), ""];
       case "deleted": return [who + " removed the homework " + t, ""];
       case "removed": return [who + " removed you from " + (x.title ? t : "their class"), "You won’t get new homework from this class"];
+      case "note": return [who + " wrote notes for your lesson " + esc(onDay(x.date)) + (x.n ? " — " + x.n + " new " + (x.n === 1 ? "word" : "words") : ""),
+        esc(x.title || "") + (x.n ? (x.title ? " · " : "") + (x.n === 1 ? "The word is" : "They’re") + " in your word review" : "")];
+      case "noteup": return [who + " added " + (x.n || "") + " " + (x.n === 1 ? "word" : "words") + " to your notes for the lesson " + esc(onDay(x.date)),
+        x.text ? '<span lang="zh-CN">' + esc(x.text) + "</span> · in your word review" : ""];
       default: return [t, ""];
     }
   },

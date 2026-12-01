@@ -207,6 +207,57 @@ expect("summary with a non-number count refused", await patch(A, `enrollments/c1
 expect("summary with more than 31 log days refused", await patch(A, `enrollments/c1_${A.uid}`,
   { rv: Object.assign({}, rv, { log: Object.fromEntries(Array.from({ length: 32 }, (_, i) => ["2026-10-" + String(i).padStart(2, "0"), [1, 1, 1]])) }) }, ["rv"]), false);
 
+console.log("lesson notes (notes/{nid})");
+const nt = { teacherId: T.uid, studentId: A.uid, classId: "c1", tn: "T", date: "2026-12-02", title: "Ordering food", summary: "We practised ordering.",
+  homework: "Read the menu aloud.", words: [{ z: "菜单", p: "càidān", e: "menu" }], sents: [{ z: "我要一碗米饭。", e: "I'd like a bowl of rice." }], created: now, updated: now };
+const N = (o) => Object.assign({}, nt, o);
+expect("teacher writes a note for an enrolled student", await create(T, "notes/n1", nt), true);
+expect("student reads the note", await get(A, "notes/n1"), true);
+expect("student lists own notes", await list(A, "notes", "studentId", A.uid), true);
+expect("teacher reads own note", await get(T, "notes/n1"), true);
+expect("teacher lists own notes", await list(T, "notes", "teacherId", T.uid), true);
+expect("other teacher cannot read the note", await get(T2, "notes/n1"), false);
+expect("other student cannot read the note", await get(B, "notes/n1"), false);
+expect("signed-out visitor cannot read the note", await anon("notes/n1"), false);
+expect("other student cannot list someone's notes", await list(B, "notes", "studentId", A.uid), false);
+expect("other teacher cannot list a teacher's notes", await list(T2, "notes", "teacherId", T.uid), false);
+expect("nobody can list all notes", await list(B, "notes"), false);
+expect("teacher cannot write a note for a student outside their classes", await create(T, "notes/n2", N({ studentId: B.uid })), false);
+expect("other teacher cannot write via someone else's class", await create(T2, "notes/n3", N({ teacherId: T2.uid })), false);
+expect("cannot forge teacherId (note in another teacher's name)", await create(T2, "notes/n4", nt), false);
+expect("student cannot write a note", await create(A, "notes/n5", N({ teacherId: A.uid })), false);
+expect("stranger cannot write a note", await create(B, "notes/n6", N({ teacherId: B.uid, studentId: B.uid })), false);
+expect("student cannot edit the note", await patch(A, "notes/n1", { summary: "I did great" }, ["summary"]), false);
+expect("student cannot delete the note", await del(A, "notes/n1"), false);
+expect("teacher edits the note (adds a word)", await patch(T, "notes/n1", N({ words: nt.words.concat([{ z: "饺子", p: "jiǎozi", e: "dumplings" }]), updated: "2026-12-02T10:00:00Z" })), true);
+expect("teacher cannot move the note to another student", await patch(T, "notes/n1", { studentId: B.uid }, ["studentId"]), false);
+expect("teacher cannot change created", await patch(T, "notes/n1", { created: "2020-01-01" }, ["created"]), false);
+expect("other teacher cannot edit the note", await patch(T2, "notes/n1", { title: "x" }, ["title"]), false);
+expect("other teacher cannot delete the note", await del(T2, "notes/n1"), false);
+expect("note: unknown field refused", await create(T, "notes/n7", N({ admin: true })), false);
+expect("note: title over 120 characters refused", await create(T, "notes/n8", N({ title: "x".repeat(121) })), false);
+expect("note: summary over 4000 characters refused", await create(T, "notes/n9", N({ summary: "x".repeat(4001) })), false);
+expect("note: homework over 2000 characters refused", await create(T, "notes/n10", N({ homework: "x".repeat(2001) })), false);
+expect("note: more than 60 words refused", await create(T, "notes/n11", N({ words: Array.from({ length: 61 }, (_, i) => ({ z: "字" + i, p: "zì", e: "x" })) })), false);
+expect("note: more than 20 sentences refused", await create(T, "notes/n12", N({ sents: Array.from({ length: 21 }, () => ({ z: "好。", e: "Good." })) })), false);
+expect("note: words must be a list", await create(T, "notes/n13", N({ words: "菜单" })), false);
+expect("note: bad date refused", await create(T, "notes/n14", N({ date: "tomorrow" })), false);
+expect("note: empty note (no summary, words or sentences) refused", await create(T, "notes/n15", N({ summary: "", words: [], sents: [] })), false);
+expect("note: missing required field refused", await create(T, "notes/n16", Object.fromEntries(Object.entries(nt).filter(([k]) => k !== "words"))), false);
+expect("note: 60 words at the limit accepted", await create(T, "notes/n17", N({ words: Array.from({ length: 60 }, (_, i) => ({ z: "字" + i, p: "zì", e: "x" })) })), true);
+expect("teacher notifies the student about the note + badge +1", await note(T, A.uid, "note_n1", { type: "note", fromName: "T", nid: "n1", cid: "c1", date: "2026-12-02", n: 2, title: "Ordering food" }), true);
+expect("note notification for a student outside the class refused", await note(T, B.uid, "note_n2", { type: "note", nid: "n2", cid: "c1", n: 1 }), false);
+expect("student cannot send a note notification", await note(A, T.uid, "note_x", { type: "note", nid: "n1", cid: "c1" }), false);
+expect("note notification with an oversized note id refused", await note(T, A.uid, "note_long", { type: "noteup", nid: "x".repeat(61), cid: "c1" }), false);
+expect("teacher deletes the note", await del(T, "notes/n1"), true);
+expect("teacher of a student who left cannot edit an old note", await (async () => {
+  await patch(null, "enrollments/c1_gone", { classId: "c1", teacherId: T.uid, studentId: "gone", name: "G", email: "", joined: now });
+  await create(T, "notes/n20", N({ studentId: "gone" }));
+  await del(null, "enrollments/c1_gone");
+  return patch(T, "notes/n20", N({ studentId: "gone", title: "edited" }));
+})(), false);
+expect("…but can still delete it", await del(T, "notes/n20"), true);
+
 console.log("users (wordbook)");
 expect("student reads own users doc", await patch(A, `users/${A.uid}`, { plan: "free" }), true);
 expect("teacher cannot read student's wordbook", await get(T, `users/${A.uid}`), false);
