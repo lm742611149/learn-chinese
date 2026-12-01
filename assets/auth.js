@@ -338,6 +338,13 @@ if (cfg && cfg.apiKey) {
       .catch((e) => console.warn("classroom failed", e));
   }
 
+  // speak.js 调 /api/ise(讯飞评分)要带登录凭证;没登录给 null
+  window.RCD_TOKEN = async () => {
+    try { await auth.authStateReady(); } catch (e) {}
+    return auth.currentUser ? auth.currentUser.getIdToken() : null;
+  };
+  window.RCD_SIGNIN = () => openSignin();
+
   let firstAuth = true;
   onAuthStateChanged(auth, async (u) => {
     user = u;

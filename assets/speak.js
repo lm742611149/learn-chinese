@@ -741,6 +741,12 @@
 
     function run() {
       busy = true;
+      token().then(function (tok) {
+        if (!tok) { showGate(ensurePanel(), "signin"); busy = false; return; }
+        run2();
+      });
+    }
+    function run2() {
       var url = line.getAttribute("data-audio");
       var exp = expected(line);
       if (!exp.syl.length) { busy = false; return; }
@@ -781,6 +787,7 @@
         render(p, scoreIse(ise, exp), exp, ref, ux);
       }).catch(function (err) {
         mic.classList.remove("rec"); mic.innerHTML = ICON.mic;
+        if (err && err.gate) { showGate(p, err.gate); return; }
         var msg = err && err.name === "NotAllowedError"
           ? "Microphone access was blocked. Allow the microphone for this site and try again."
           : err && err.quiet ? "We couldn’t hear you clearly. Check your microphone and read a little louder."
@@ -803,15 +810,36 @@
     for (i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
     return btoa(s);
   }
+  // Scoring is for signed-in students of the site's teacher only (it's paid per use).
+  function token() { return window.RCD_TOKEN ? window.RCD_TOKEN().catch(function () { return null; }) : Promise.resolve(null); }
+  function gateErr(kind) { var e = new Error(kind); e.gate = kind; return e; }
+  function gateHtml(kind) {
+    var msg = kind === "signin"
+      ? "Pronunciation scoring is for students in a teacher’s class. Sign in to use it."
+      : "Pronunciation scoring is only for students in Teacher Fei’s classes. Ask your teacher for a class invite to unlock it.";
+    return '<div class="sp-alert">' + msg + '</div>' + (kind === "signin" && window.RCD_SIGNIN
+      ? '<div class="sp-actions"><button class="sp-btn sp-primary sp-signin">Sign in</button></div>' : "");
+  }
+  function showGate(p, kind) {
+    p.innerHTML = gateHtml(kind);
+    var b = p.querySelector(".sp-signin");
+    if (b) b.onclick = function (ev) { ev.stopPropagation(); window.RCD_SIGNIN(); };
+  }
+
   function assess(text, ux) {
     var peak = 0;
     for (var i = 0; i < ux.length; i++) { var a = Math.abs(ux[i]); if (a > peak) peak = a; }
     if (peak < 0.02) { var e = new Error("quiet"); e.quiet = true; return Promise.reject(e); }
     var base = (document.body.getAttribute("data-audio-base") || "../audio/").replace(/audio\/$/, "");
-    return fetch(base + "api/ise", {
-      method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text: text, audio: pcmB64(ux) })
+    return token().then(function (tok) {
+      if (!tok) throw gateErr("signin");
+      return fetch(base + "api/ise", {
+        method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + tok },
+        body: JSON.stringify({ text: text, audio: pcmB64(ux) })
+      });
     }).then(function (r) {
+      if (r.status === 401) throw gateErr("signin");
+      if (r.status === 403) throw gateErr("students");
       if (!r.ok) throw new Error("ise " + r.status);
       return r.json();
     });
