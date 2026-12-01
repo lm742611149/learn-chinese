@@ -27,6 +27,26 @@ const list = (u, coll, field, val) => fetch(`${FS}:runQuery`, { method: "POST", 
   from: [{ collectionId: coll }], where: field ? { fieldFilter: { field: { fieldPath: field }, op: "EQUAL", value: { stringValue: val } } } : undefined } }) })
   .then((r) => r.status);
 
+
+// batched write (:commit) — at = server time (REQUEST_TIME), inc = {field: n} increments, so the rules see what the app sends
+const DOCS = `projects/${P}/databases/(default)/documents`;
+function w(path, o, { create = false, mask = null, at = false, inc = null } = {}) {
+  const x = { update: { name: `${DOCS}/${path}`, fields: JSON.parse(body(o)).fields } };
+  if (create) x.currentDocument = { exists: false };
+  if (mask) x.updateMask = { fieldPaths: mask };
+  const tr = [];
+  if (at) tr.push({ fieldPath: "at", setToServerValue: "REQUEST_TIME" });
+  for (const [k, v] of Object.entries(inc || {})) tr.push({ fieldPath: k, increment: { integerValue: String(v) } });
+  if (tr.length) x.updateTransforms = tr;
+  return x;
+}
+const commit = (u, writes) => fetch(`${FS}:commit`, { method: "POST", headers: H(u), body: JSON.stringify({ writes }) }).then((r) => r.status);
+const listSub = (u, parent, coll) => fetch(`${FS}/${parent}:runQuery`, { method: "POST", headers: H(u),
+  body: JSON.stringify({ structuredQuery: { from: [{ collectionId: coll }] } }) }).then((r) => r.status);
+// one notification + the recipient's badge bump, as the app writes them
+const note = (u, to, nid, o) => commit(u, [w(`inbox/${to}/items/${nid}`, Object.assign({ from: u.uid, read: false }, o), { create: true, at: true }),
+  w(`inbox/${to}`, { nk: nid }, { mask: ["nk"], inc: { n: 1 } })]);
+
 let fails = 0;
 function expect(name, got, ok) {
   const pass = ok ? got === 200 : got === 403;
@@ -96,6 +116,63 @@ expect("teacher cannot edit results", await patch(T, "submissions/a1", { complet
 expect("other teacher cannot read submission", await get(T2, "submissions/a1"), false);
 expect("teacher lists own submissions", await list(T, "submissions", "teacherId", T.uid), true);
 expect("teacher deletes submission", await del(T, "submissions/a1"), true);
+
+
+console.log("inbox: notifications");
+expect("teacher notifies enrolled student (assigned) + badge +1", await note(T, A.uid, "asg_a1", { type: "assigned", fromName: "T", title: "H1", aid: "a1", cid: "c1", date: "2026-11-30" }), true);
+expect("same notification id again is refused (no duplicates)", await note(T, A.uid, "asg_a1", { type: "assigned", title: "H1", cid: "c1" }), false);
+expect("teacher cannot notify a student outside their classes", await note(T, B.uid, "asg_x", { type: "assigned", title: "H", cid: "c1" }), false);
+expect("other teacher cannot notify via someone else's class", await note(T2, A.uid, "asg_y", { type: "assigned", title: "H", cid: "c1" }), false);
+expect("stranger cannot forge from = teacher", await commit(B, [w(`inbox/${A.uid}/items/fake1`, { type: "assigned", from: T.uid, read: false, cid: "c1" }, { create: true, at: true })]), false);
+expect("student notifies own teacher (done, score)", await note(A, T.uid, "done_a1", { type: "done", fromName: "A", title: "H1", aid: "a1", cid: "c1", score: 92 }), true);
+expect("student cannot notify another student", await note(A, B.uid, "done_x", { type: "done", title: "H1", cid: "c1" }), false);
+expect("student cannot send a teacher-only type", await note(A, T.uid, "asg_z", { type: "assigned", title: "H1", cid: "c1" }), false);
+expect("unknown notification type is refused", await note(T, A.uid, "spam_1", { type: "spam", title: "x", cid: "c1" }), false);
+expect("oversized notification text is refused", await note(T, A.uid, "fb_long", { type: "feedback", title: "H1", text: "x".repeat(501), cid: "c1" }), false);
+expect("forged timestamp is refused", await commit(T, [w(`inbox/${A.uid}/items/asg_t`, { type: "assigned", from: T.uid, read: false, cid: "c1", at: now }, { create: true })]), false);
+expect("student makes own due-soon reminder", await commit(A, [w(`inbox/${A.uid}/items/due_a1`, { type: "due", from: A.uid, read: false, title: "H1", aid: "a1", due: "2026-12-01" }, { create: true, at: true })]), true);
+expect("student cannot put a reminder in someone else's inbox", await commit(A, [w(`inbox/${B.uid}/items/due_a1`, { type: "due", from: A.uid, read: false, title: "H1" }, { create: true, at: true })]), false);
+expect("badge +1 without a new notification is refused", await commit(T, [w(`inbox/${A.uid}`, { nk: "asg_a1" }, { mask: ["nk"], inc: { n: 1 } })]), false);
+expect("badge +5 is refused", await commit(T, [w(`inbox/${A.uid}/items/asg_b`, { type: "assigned", from: T.uid, read: false, cid: "c1" }, { create: true, at: true }),
+  w(`inbox/${A.uid}`, { nk: "asg_b" }, { mask: ["nk"], inc: { n: 5 } })]), false);
+expect("student reads own notifications", await listSub(A, `inbox/${A.uid}`, "items"), true);
+expect("student reads own badge doc", await get(A, `inbox/${A.uid}`), true);
+expect("others cannot list someone's notifications", await listSub(B, `inbox/${A.uid}`, "items"), false);
+expect("teacher cannot read the student's inbox", await get(T, `inbox/${A.uid}/items/asg_a1`), false);
+expect("teacher cannot read the student's badge doc", await get(T, `inbox/${A.uid}`), false);
+expect("student marks own notification read", await patch(A, `inbox/${A.uid}/items/asg_a1`, { read: true }, ["read"]), true);
+expect("student cannot edit a notification's text", await patch(A, `inbox/${A.uid}/items/asg_a1`, { title: "x" }, ["title"]), false);
+expect("sender cannot mark the recipient's notification read", await patch(T, `inbox/${A.uid}/items/asg_a1`, { read: true }, ["read"]), false);
+expect("student resets own badge", await patch(A, `inbox/${A.uid}`, { n: 0, m: 0 }, ["n", "m"]), true);
+
+console.log("inbox: messages");
+const tid = `${T.uid}_${A.uid}`;
+const msg = (u, t, mid, text, thread, to, opts) => commit(u, [w(`threads/${t}/msgs/${mid}`, { from: u.uid, text }, { create: true, at: true }),
+  w(`threads/${t}`, Object.assign({ last: text.slice(0, 200), lf: u.uid, lm: mid }, thread), Object.assign({ at: true }, opts || {})),
+  w(`inbox/${to}`, { mt: t, mm: mid }, { mask: ["mt", "mm"], inc: { m: 1 } })]);
+expect("teacher starts a conversation with own student", await msg(T, tid, "m1", "Hi Anna!", { t: T.uid, s: A.uid, c: "c1", tn: "T", sn: "Anna", tu: 0, su: 1 }, A.uid, { create: true }), true);
+expect("student replies (teacher unread +1)", await commit(A, [w(`threads/${tid}/msgs/m2`, { from: A.uid, text: "Hello!" }, { create: true, at: true }),
+  w(`threads/${tid}`, { last: "Hello!", lf: A.uid, lm: "m2", su: 0 }, { mask: ["last", "lf", "lm", "su", "at"], at: true, inc: { tu: 1 } }),
+  w(`inbox/${T.uid}`, { mt: tid, mm: "m2" }, { mask: ["mt", "mm"], inc: { m: 1 } })]), true);
+expect("student reads the conversation", await listSub(A, `threads/${tid}`, "msgs"), true);
+expect("student lists own threads", await list(A, "threads", "s", A.uid), true);
+expect("another student cannot read the conversation", await listSub(B, `threads/${tid}`, "msgs"), false);
+expect("another student cannot read the thread", await get(B, `threads/${tid}`), false);
+expect("another teacher cannot read the conversation", await listSub(T2, `threads/${tid}`, "msgs"), false);
+expect("stranger cannot start a thread with a teacher", await msg(B, `${T.uid}_${B.uid}`, "m1", "hey", { t: T.uid, s: B.uid, c: "c1", tn: "T", sn: "B", tu: 1, su: 0 }, T.uid, { create: true }), false);
+expect("teacher cannot message a student outside their classes", await msg(T, `${T.uid}_${B.uid}`, "m1", "hey", { t: T.uid, s: B.uid, c: "c1", tn: "T", sn: "B", tu: 0, su: 1 }, B.uid, { create: true }), false);
+expect("student cannot message another student", await msg(A, `${B.uid}_${A.uid}`, "m1", "hey", { t: B.uid, s: A.uid, c: "c1", tn: "B", sn: "A", tu: 1, su: 0 }, B.uid, { create: true }), false);
+expect("cannot forge the sender of a message", await commit(A, [w(`threads/${tid}/msgs/m3`, { from: T.uid, text: "I am the teacher" }, { create: true, at: true }),
+  w(`threads/${tid}`, { last: "x", lf: A.uid, lm: "m3", su: 0 }, { mask: ["last", "lf", "lm", "su", "at"], at: true, inc: { tu: 1 } })]), false);
+expect("a message without the thread update is refused", await commit(A, [w(`threads/${tid}/msgs/m4`, { from: A.uid, text: "sneaky" }, { create: true, at: true })]), false);
+expect("a 2001-character message is refused", await commit(A, [w(`threads/${tid}/msgs/m5`, { from: A.uid, text: "x".repeat(2001) }, { create: true, at: true }),
+  w(`threads/${tid}`, { last: "x", lf: A.uid, lm: "m5", su: 0 }, { mask: ["last", "lf", "lm", "su", "at"], at: true, inc: { tu: 1 } })]), false);
+expect("student cannot edit a message", await patch(A, `threads/${tid}/msgs/m2`, { text: "edited" }, ["text"]), false);
+expect("student cannot delete a message", await del(A, `threads/${tid}/msgs/m2`), false);
+expect("student marks the thread read (own unread = 0)", await patch(A, `threads/${tid}`, { su: 0 }, ["su"]), true);
+expect("student cannot clear the teacher's unread", await patch(A, `threads/${tid}`, { tu: 0 }, ["tu"]), false);
+expect("student cannot rename the teacher", await patch(A, `threads/${tid}`, { tn: "Bob" }, ["tn"]), false);
+expect("message badge +1 without a new message is refused", await commit(T, [w(`inbox/${A.uid}`, { mt: tid, mm: "m1" }, { mask: ["mt", "mm"], inc: { m: 1 } })]), false);
 
 console.log("users (wordbook)");
 expect("student reads own users doc", await patch(A, `users/${A.uid}`, { plan: "free" }), true);

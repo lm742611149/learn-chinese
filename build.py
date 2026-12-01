@@ -360,7 +360,7 @@ def page(title, desc, body, rel="", path=None, noindex=False, ld=None, classroom
 <link rel="manifest" href="{rel}manifest.webmanifest">
 <link rel="apple-touch-icon" href="{rel}assets/icon-180.png">
 <meta name="theme-color" content="#c73e2a">
-<script>try{{if(localStorage.getItem("rcd-theme")==="dark")document.documentElement.setAttribute("data-theme","dark");if(localStorage.getItem("rcd-auth"))document.documentElement.setAttribute("data-auth","1")}}catch(e){{}}</script>
+<script>try{{if(localStorage.getItem("rcd-theme")==="dark")document.documentElement.setAttribute("data-theme","dark");if(localStorage.getItem("rcd-auth")){{document.documentElement.setAttribute("data-auth","1");var n=+localStorage.getItem("rcd-inbox");if(n>0){{document.documentElement.setAttribute("data-inbox","1");document.documentElement.style.setProperty("--inbox-n",'"'+(n>99?"99+":n)+'"')}}}}}}catch(e){{}}</script>
 {sl_head}</head>
 <body data-audio-base="{rel}audio/">
 <div class="wrap">
@@ -1585,12 +1585,15 @@ def acct_nav(rel, has_auth):
               if has_auth else "")
     return (f'<div class="nav-drop nav-acct" id="nav-acct">'
             f'<button class="nav-link nav-drop-btn acct-btn" id="acct-btn" type="button" aria-expanded="false" aria-haspopup="true">'
-            f'<span class="acct-ava" aria-hidden="true">👤</span><span class="acct-lbl" id="acct-lbl">{"Sign in" if has_auth else "Me"}</span>'
+            f'<span class="acct-ava" aria-hidden="true">👤</span><span class="acct-badge" aria-hidden="true"></span><span class="acct-lbl" id="acct-lbl">{"Sign in" if has_auth else "Me"}</span>'
             f'<span class="nd-caret" aria-hidden="true">▾</span></button>'
             f'<div class="nav-drop-panel acct-panel" role="menu">{signin}'
             + item("wordbook.html", "⭐", "My Wordbook", "Words you starred")
             + item("progress.html", "🏆", "My Progress", "Streak and finished readings")
             + item("homework.html", "📝", "Homework", "From your teacher", ' id="nav-hw"')
+            + (f'<a class="nd-item" href="{rel}inbox.html" id="nav-inbox"><span class="nd-i">📬</span>'
+               '<span class="nd-t"><b>Inbox</b><i>Messages and updates</i></span>'
+               '<span class="nd-badge" aria-hidden="true"></span></a>' if has_auth else "")
             + '<button class="nd-item" id="t-theme" type="button"><span class="nd-i" id="t-theme-i">🌙</span>'
               '<span class="nd-t"><b>Dark mode</b><i>Easier on the eyes at night</i></span></button>'
             + item("about.html", "👋", "About", "Who writes the readings")
@@ -2908,7 +2911,13 @@ def _sk_hw(i):
 def classroom_skeleton(kind):
     """Loading skeleton for /teacher and /homework, painted with the HTML so the page never sits
     empty while Firebase and classroom.js load. Same markup as SK in assets/classroom.js."""
-    if kind == "teacher":
+    if kind == "inbox":
+        body = ('<div class="sk-tabs">' + "".join(_sk_ln(f"{w}px", 16) for w in (132, 112)) + '</div>'
+                + '<div class="cl-panel sk-panel"><div class="cl-panel-h">' + _sk_ln("150px", 20) + '</div><div class="ib-day">' + _sk_ln("60px", 9) + '</div>'
+                + "".join('<div class="ib-note sk-note"><span class="sk ib-note-i"></span><div class="ib-note-b">'
+                          + _sk_ln(f"{48 + (i * 17) % 34}%", 13) + _sk_ln(f"{26 + (i * 13) % 22}%", 10) + '</div></div>' for i in range(6))
+                + '</div>')
+    elif kind == "teacher":
         body = ('<div class="sk-tabs">' + "".join(_sk_ln(f"{w}px", 16) for w in (92, 74, 76, 90))
                 + '</div>' + _sk_tiles() + _sk_students(5))
     else:
@@ -2938,6 +2947,17 @@ def build_teacher():
   <div id="cl-root" class="cl-root cl-teacher" aria-busy="true">""" + classroom_skeleton("teacher") + """</div>"""
     return page(f"Teacher | {SITE['site_name']}", "Teacher dashboard.", body,
                 path="teacher", noindex=True, classroom="teacher", shoelace=True)
+
+
+def build_inbox():
+    body = """
+  <section class="about cl-hero ib-hero">
+    <h1>Inbox <span style="font-family:var(--serif);color:var(--red)">消息</span></h1>
+    <p>Homework updates, and messages between teachers and students.</p>
+  </section>
+  <div id="cl-root" class="cl-root cl-inbox" aria-busy="true">""" + classroom_skeleton("inbox") + """</div>"""
+    return page(f"Inbox | {SITE['site_name']}", "Your homework notifications and messages.", body,
+                path="inbox", noindex=True, classroom="inbox", shoelace=True)
 
 
 def classroom_catalog(texts):
@@ -3186,6 +3206,7 @@ def main():
     open(os.path.join(OUT, "progress.html"), "w", encoding="utf-8").write(build_progress(texts))
     open(os.path.join(OUT, "homework.html"), "w", encoding="utf-8").write(build_homework())
     open(os.path.join(OUT, "teacher.html"), "w", encoding="utf-8").write(build_teacher())
+    open(os.path.join(OUT, "inbox.html"), "w", encoding="utf-8").write(build_inbox())
     json.dump(classroom_catalog(texts), open(os.path.join(OUT, "assets", "classroom-texts.json"),
               "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     for f in ("manifest.webmanifest", "sw.js"):

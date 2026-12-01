@@ -1,12 +1,13 @@
 /* Read Mandarin —— 师生作业系统(classroom)。由 auth.js 按需加载,三种模式:
  *   window.RCD_CLASSROOM = "student"  /homework  学生:进班、作业列表、做作业、生词测验
  *   window.RCD_CLASSROOM = "teacher"  /teacher   老师:班级与邀请码、作业库、排期布置、完成情况
+ *   window.RCD_CLASSROOM = "inbox"    /inbox     站内信:通知(作业布置/完成/评语/到期…)+ 师生私信
  *   课文页带 ?hw=<assignmentId>                   做作业:顶部作业条 + 收测验/跟读成绩 + 存录音
  * 数据结构和权限见 firestore.rules;录音存 Workers KV 见 functions/api/rec.js。 */
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
-  query, where, writeBatch
+  query, where, writeBatch, onSnapshot, orderBy, limit, limitToLast, serverTimestamp, increment
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 let C = null;            // { app, auth, db, openSignin }
@@ -26,6 +27,7 @@ export function start(ctx) {
     first = false;
     if (mode === "student") Student.boot();
     else if (mode === "teacher") Teacher.boot();
+    else if (mode === "inbox") Inbox.boot();
     else Reading.boot();
   });
 }
@@ -72,9 +74,12 @@ const ICONS = {
   "calendar": '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>',
   "calendar-check": '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m9 15 2 2 4-4"/>',
   "calendar-clock": '<path d="M16 14v2.2l1.6 1"/><path d="M16 2v3"/><path d="M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338"/><path d="M3 9h5.859"/><path d="M8 2v3"/><circle cx="16" cy="16" r="6"/>',
+  "calendar-x": '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m14 13-4 4"/><path d="m10 13 4 4"/>',
   "calendar-plus": '<path d="M16 18h6"/><path d="M16 2v3"/><path d="M19 15v6"/><path d="M21 11.5V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h8.3"/><path d="M3 9h18"/><path d="M8 2v3"/>',
+  "bell": '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
   "chart-column": '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
   "check": '<path d="M20 6 9 17l-5-5"/>',
+  "check-check": '<path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/>',
   "chevron-down": '<path d="m6 9 6 6 6-6"/>',
   "chevron-right": '<path d="m9 18 6-6-6-6"/>',
   "circle-alert": '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
@@ -88,6 +93,7 @@ const ICONS = {
   "flame": '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>',
   "graduation-cap": '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
   "hourglass": '<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>',
+  "inbox": '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
   "info": '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
   "key-round": '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
   "library": '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
@@ -101,6 +107,7 @@ const ICONS = {
   "plus": '<path d="M5 12h14"/><path d="M12 5v14"/>',
   "refresh-cw": '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
   "rotate-ccw": '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  "send": '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
   "search": '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
   "sparkles": '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
   "target": '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
@@ -131,6 +138,10 @@ function slReady() {
 function tip(text, html) {
   return hasSL("sl-tooltip") ? '<sl-tooltip content="' + esc(text) + '" hoist>' + html + "</sl-tooltip>"
     : html.replace(/^<(\w+) /, '<$1 title="' + esc(text) + '" ');
+}
+/** Icon-only link (same look as iconBtn). */
+function iconLink(icon, label, href, extra) {
+  return tip(label, '<a class="cl-btn cl-btn--ghost cl-ibtn' + (extra ? " " + extra : "") + '" aria-label="' + esc(label) + '" href="' + esc(href) + '">' + ic(icon) + "</a>");
 }
 function iconBtn(icon, label, attrs, extra) {
   return tip(label, '<button class="cl-btn cl-btn--ghost cl-ibtn' + (extra ? " " + extra : "") + '" aria-label="' + esc(label) + '" ' + attrs + ">" + ic(icon) + "</button>");
@@ -210,7 +221,15 @@ function skHw(i) {
     '<div class="cl-hw-tasks">' + skLn(70 - (i * 9) % 20 + "%", 11) + skLn(52 + (i * 7) % 20 + "%", 11) + "</div>" +
     '<div class="cl-hw-f"><span class="cl-hw-prog">' + skLn("100%", 6) + '</span><span class="sk sk-btn"></span></div></div>';
 }
+function skNote(i) {
+  return '<div class="ib-note sk-note"><span class="sk ib-note-i"></span><div class="ib-note-b">' + skLn(48 + (i * 17) % 34 + "%", 13) +
+    skLn(26 + (i * 13) % 22 + "%", 10) + "</div></div>";
+}
 const SK = {
+  /* inbox: two tabs, then the notifications panel (icon · two lines) */
+  inbox: () => '<div class="sk-tabs">' + [132, 112].map((w) => skLn(w + "px", 16)).join("") + "</div>" +
+    '<div class="cl-panel sk-panel"><div class="cl-panel-h">' + skLn("150px", 20) + '</div><div class="ib-day">' + skLn("60px", 9) + "</div>" +
+    Array.from({ length: 6 }, (_, i) => skNote(i)).join("") + "</div>",
   teacher: () => '<div class="sk-tabs">' + [92, 74, 76, 90].map((w) => skLn(w + "px", 16)).join("") + "</div>" + skTiles() + skStudents(5),
   /* student: greeting, three tiles, then homework cards (badge · title · dates · tasks · progress + button) */
   student: () => '<div class="cl-hello sk-hello">' + skLn("150px", 26) + skLn("230px", 12) + "</div>" + skTiles(3) +
@@ -349,9 +368,77 @@ async function saveResult(a, idx, result, subCache) {
     completed: st.st === "done", pct: st.pct, score: st.score
   };
   if (!sub.started) { data.started = data.updated; sub.started = data.updated; }
-  if (st.st === "done" && !sub.completedAt) { data.completedAt = data.updated; sub.completedAt = data.updated; }
+  const justDone = st.st === "done" && !sub.completedAt;
+  if (justDone) { data.completedAt = data.updated; sub.completedAt = data.updated; }
   await setDoc(doc(db(), "submissions", a.id), data, { merge: true });
+  // 刚做完 -> 通知老师(谁、哪份、多少分);同 id 只发一次
+  if (justDone) notify([{ to: a.teacherId, id: "done_" + a.id, data: { type: "done", cid: a.classId || "", aid: a.id, title: clip(a.title, 200), score: st.score == null ? null : st.score } }]);
   return sub;
+}
+
+/* ---------- inbox: automatic notifications ----------
+ * No Cloud Functions: whoever does the thing writes the notification, with a deterministic id so a retry
+ * can't send it twice (the rules only allow creating, never overwriting). Each one goes in a batch with the
+ * recipient's badge counter (+1), which the rules tie to that new notification. Data model: firestore.rules. */
+function clip(s, n) { s = String(s == null ? "" : s).replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+function hash36(s) { let h = 5381; for (const c of String(s)) h = (h * 33 + c.charCodeAt(0)) >>> 0; return h.toString(36); }
+/** list = [{ to, id, data }]. Never throws: a notification already sent (retry) or a lost connection only logs. */
+async function notify(list, fromName) {
+  if (!user || !list.length) return;
+  // a batch holds one notification per recipient (both bump the same counter doc) and at most 4 —
+  // the rules read 2–3 documents per notification and a batch may read 20
+  const batches = [];
+  list.forEach((x) => {
+    let b = batches.find((g) => g.length < 4 && !g.some((y) => y.to === x.to));
+    if (!b) batches.push(b = []);
+    b.push(x);
+  });
+  const name = clip(fromName || nameOf(user), 80);
+  const write = async (group) => {
+    const b = writeBatch(db());
+    group.forEach(({ to, id, data }) => {
+      b.set(doc(db(), "inbox", to, "items", id), Object.assign({ from: user.uid, fromName: name, read: false, at: serverTimestamp() }, data));
+      b.set(doc(db(), "inbox", to), { n: increment(1), nk: id }, { merge: true });
+    });
+    await b.commit();
+  };
+  for (const g of batches) {
+    try { await write(g); }
+    catch (e) {
+      // one already-sent id fails the whole batch: send the others one by one
+      if (g.length > 1) for (const x of g) { try { await write([x]); } catch (e2) { console.info("notification not sent", x.id, e2 && e2.code); } }
+      else console.info("notification not sent", g[0].id, e && e.code);
+    }
+  }
+}
+/** Due-soon / overdue reminders a student writes into their own inbox when their homework loads:
+ *  one per homework and kind (due_<aid>, late_<aid>), so reloading never repeats them. */
+async function remind(asgs, subs) {
+  const t = today(), soon = addDays(t, 1), week = addDays(t, -7);
+  const want = [];
+  asgs.forEach((a) => {
+    if (!a.due || a.date > t || status(a, subs[a.id]).st === "done") return;
+    if (a.due === t || a.due === soon) want.push(["due", a]);
+    else if (a.due < t && a.due >= week) want.push(["late", a]);
+  });
+  let seen = {};
+  const KEY = "cl-remind-" + user.uid;
+  try { seen = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  for (const [type, a] of want.slice(0, 12)) {
+    const id = type + "_" + a.id;
+    if (seen[id]) continue;
+    try {
+      const ref = doc(db(), "inbox", user.uid, "items", id);
+      if (!(await getDoc(ref)).exists()) {
+        const b = writeBatch(db());
+        b.set(ref, { type, from: user.uid, read: false, at: serverTimestamp(), aid: a.id, cid: a.classId || "", title: clip(a.title, 200), due: a.due });
+        b.set(doc(db(), "inbox", user.uid), { n: increment(1), nk: id }, { merge: true });
+        await b.commit();
+      }
+      seen[id] = 1;
+    } catch (e) { console.info("reminder not saved", id, e && e.code); }
+  }
+  try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch (e) {}
 }
 
 /* ---------- catalog of readings (teacher) ---------- */
@@ -440,10 +527,10 @@ const Dlg = {
 };
 
 /* ---------- gate (not signed in) ---------- */
-function signedOut(root, what) {
+function signedOut(root, what, line) {
   root.innerHTML = '<div class="gate"><div class="gate-seal">读</div>' +
     "<h2>Sign in to " + what + "</h2>" +
-    "<p>Your teacher sees your homework as soon as you finish it.</p>" +
+    "<p>" + (line || "Your teacher sees your homework as soon as you finish it.") + "</p>" +
     '<button class="gate-btn" id="cl-signin">Sign in — it\'s free</button></div>';
   $("#cl-signin").addEventListener("click", () => C.openSignin());
 }
@@ -474,6 +561,7 @@ const Student = {
       if (teacher) { root.innerHTML = this.teacherCard(); return; }
       if (P.get("join")) return await this.join(root, P.get("join"));
       await this.load();
+      remind(this.asg, this.subs);
       if (P.get("a")) return this.detail(root, P.get("a"));
       this.list(root);
     } catch (e) {
@@ -524,9 +612,11 @@ const Student = {
     const go = $("#cl-join-go");
     go.addEventListener("click", () => busy(go, "Joining…", async () => {
       try {
+        const joined = new Date().toISOString();
         await setDoc(doc(db(), "enrollments", eid), {
-          classId: v.classId, teacherId: v.teacherId, studentId: user.uid,
-          name: nameOf(user), email: user.email || "", joined: new Date().toISOString() });
+          classId: v.classId, teacherId: v.teacherId, studentId: user.uid, teacherName: clip(v.teacherName || "", 80),
+          name: nameOf(user), email: user.email || "", joined });
+        await notify([{ to: v.teacherId, id: "join_" + eid + "_" + hash36(joined), data: { type: "joined", cid: v.classId, title: clip(v.className || "", 200) } }]);
         history.replaceState(null, "", location.pathname);
         toast("You joined " + (v.teacherName || "the") + "’s class");
         skeleton(root, "student");
@@ -576,9 +666,12 @@ const Student = {
         "<p>Ask your teacher for an invite link or code. Then your homework shows up right here.</p>" + this.joinForm() + "</div>";
       return this.bindJoin(root);
     }
-    let h = '<div class="cl-hello"><h2>Hi ' + esc(nameOf(user).split(" ")[0]) + "</h2><p>" +
+    const tids = Array.from(new Set(this.enr.map((e) => e.teacherId)));
+    const msgHref = tids.length === 1 ? "./inbox?with=" + encodeURIComponent(tids[0]) : "./inbox#messages";
+    let h = '<div class="cl-hello"><div><h2>Hi ' + esc(nameOf(user).split(" ")[0]) + "</h2><p>" +
       (todo.length ? "You have <b>" + todo.length + "</b> homework to do" + (nLate ? ' · <span class="is-late">' + nLate + " overdue</span>" : "") + "."
-        : "You’re all caught up.") + "</p></div>";
+        : "You’re all caught up.") + "</p></div>" +
+      '<a class="cl-btn cl-hello-msg" href="' + esc(msgHref) + '">' + ic("message-square") + "Message " + (tids.length === 1 ? "teacher" : "teachers") + "</a></div>";
     h += '<div class="cl-tiles cl-tiles3">' +
       tTile("clipboard-list", "To do", todo.length, nLate ? nLate + " overdue" : todo.length ? "Nothing overdue" : "All caught up", nLate ? "bad" : "") +
       tTile("circle-check", "Finished", done.length, avg != null ? "Average " + avg + "%" : "None yet", done.length ? "ok" : "") +
@@ -639,8 +732,9 @@ const Student = {
       '<div class="cl-dh-prog"><i class="cl-mbar"><i style="width:' + s.pct + '%"></i></i><span><b>' + s.nDone + "</b> of " + s.n + " tasks done</span>" +
       (s.score != null ? '<span class="cl-score sc-' + scoreCls(s.score) + '">Score ' + s.score + "%</span>" : "") + "</div></section>";
     if (a.feedback) {
-      h += '<section class="cl-panel cl-tfb"><span class="cl-ti">' + ic("message-square") + "</span><div><b>Your teacher says</b>" +
-        "<p>" + esc(a.feedback) + "</p></div></section>";
+      h += '<section class="cl-panel cl-tfb"><span class="cl-ti">' + ic("message-square") + '</span><div class="cl-tfb-b"><b>Your teacher says</b>' +
+        "<p>" + esc(a.feedback) + "</p></div>" +
+        '<a class="cl-btn cl-btn--sm cl-tfb-reply" href="./inbox?with=' + encodeURIComponent(a.teacherId) + '">' + ic("send") + "Reply</a></section>";
     }
     h += '<section class="cl-panel cl-tlist"><header class="cl-panel-h"><h2 class="cl-h">Tasks <span class="zh">任务</span></h2>' +
       '<span class="cl-muted">' + (s.st === "done" ? "All done — you can redo any task" : "Do them in any order") + "</span></header>";
@@ -974,7 +1068,17 @@ const Teacher = {
     $$("#cl-tabs button").forEach((b) => b.addEventListener("click", () => this.show(b.getAttribute("data-tab"))));
     const h = location.hash.replace("#", "");
     this.show(tabs.some((t) => t[0] === h) ? h : (this.students.length ? "progress" : "students"));
+    // from an inbox notification: /teacher?a=<assignmentId> opens that homework
+    const qa = new URLSearchParams(location.search).get("a");
+    if (qa) {
+      history.replaceState(null, "", location.pathname + location.hash);
+      if (this.asg.some((x) => x.id === qa)) this.detail(qa);
+      else toast("That homework was deleted", true);
+    }
   },
+  tName() { return clip(this.me.name || nameOf(user), 80); },
+  /** notifications to students, from this teacher */
+  notify(list) { return notify(list, this.tName()); },
   async load() {
     const uid = user.uid;
     const [cls, inv, enr, tpl, asg, subs] = await Promise.all([
@@ -1058,7 +1162,8 @@ const Teacher = {
         const nDue = all.filter((a) => a.date <= t).length;
         const streak = hwStreak(all, this.subs);
         h += '<div class="cl-srow"><div class="cl-sid">' + avatar(s.name) +
-          '<div class="cl-sname"><b>' + esc(s.name) + "</b><span>" + (s.email ? esc(s.email) : "") + "</span></div></div>" +
+          '<div class="cl-sname"><a class="cl-sname-a" href="./inbox?with=' + encodeURIComponent(s.studentId) + '" title="Message ' + esc(s.name) + '">' +
+          "<b>" + esc(s.name) + "</b>" + ic("message-square", "cl-sname-ic") + "</a><span>" + (s.email ? esc(s.email) : "") + "</span></div></div>" +
           '<div class="cl-chips">' + (mine.length ? mine.slice(0, 40).map((a) => {
             const st = status(a, this.subs[a.id]);
             const v = st.st === "done" ? (st.score != null ? st.score + "%" : ic("check")) : st.st === "future" ? "—" : st.pct + "%";
@@ -1151,8 +1256,12 @@ const Teacher = {
     fbBtn.addEventListener("click", () => busy(fbBtn, "Saving…", async () => {
       try {
         const fb = $("#cl-fb", m).value.trim();
+        const changedFb = fb !== (a.feedback || "");
         await updateDoc(doc(db(), "assignments", aid), { feedback: fb, feedbackAt: new Date().toISOString() });
         a.feedback = fb; toast("Comment saved");
+        // a new comment (not a re-save of the same text) -> the student hears about it
+        if (fb && changedFb) await this.notify([{ to: a.studentId, id: "fb_" + aid + "_" + hash36(fb),
+          data: { type: "feedback", cid: a.classId, aid, title: clip(a.title, 200), text: clip(fb, 300) } }]);
       } catch (e) { fail(e); }
     }));
     const dateEl = $("#cl-date", m);
@@ -1163,6 +1272,7 @@ const Teacher = {
       try {
         await updateDoc(doc(db(), "assignments", aid), { date: el.value });
         a.date = el.value; toast("Moved to " + nice(a.date, true)); this.show(this.tab);
+        this.notify([{ to: a.studentId, id: "mv_" + aid + "_" + a.date, data: { type: "moved", cid: a.classId, aid, title: clip(a.title, 200), date: a.date } }]);
       } catch (err) { fail(err); }
       finally { el.disabled = false; el.classList.remove("is-busy"); }
     });
@@ -1172,6 +1282,8 @@ const Teacher = {
         body: "“" + esc(a.title) + "” for " + esc(this.studentName(a.studentId)) + " is removed, and so are their results for it." }))) return;
       return busy(delBtn, "Deleting…", async () => {
         try {
+          // tell the student first (only if they could already see it)
+          if (a.date <= today()) await this.notify([{ to: a.studentId, id: "del_" + aid, data: { type: "deleted", cid: a.classId, title: clip(a.title, 200) } }]);
           const b = writeBatch(db());
           b.delete(doc(db(), "assignments", aid));
           if (this.subs[aid]) b.delete(doc(db(), "submissions", aid));
@@ -1209,7 +1321,8 @@ const Teacher = {
           return '<div class="cl-rrow"><div class="cl-sid">' + avatar(s.name) + '<div class="cl-sname"><b>' + esc(s.name) + "</b><span>" + esc(s.email) + "</span></div></div>" +
             '<div class="cl-rmeta"><span>' + ic("book-open") + all.length + " homework</span><span>" + ic("clock") +
             (last ? "Active " + nice(last.slice(0, 10)) : "Joined " + nice(s.joined.slice(0, 10))) + "</span></div>" +
-            '<div class="cl-rbtn">' + iconBtn("pencil", "Rename " + s.name, 'data-sname="' + s.id + '"') +
+            '<div class="cl-rbtn">' + iconLink("message-square", "Message " + s.name, "./inbox?with=" + encodeURIComponent(s.studentId)) +
+            iconBtn("pencil", "Rename " + s.name, 'data-sname="' + s.id + '"') +
             iconBtn("user-minus", "Remove from class", 'data-remove="' + s.id + '"', "cl-btn--danger") + "</div></div>";
         }).join("") + "</div>" : blank("user-plus", "No students in this class yet", "Copy the invite link above and send it to them.")) + "</section>";
     });
@@ -1263,7 +1376,12 @@ const Teacher = {
       if (!(await this.confirmDlg({ title: "Remove " + s.name + "?", danger: true, icon: "user-minus", ok: "Remove",
         body: esc(s.name) + " leaves the class and gets no new homework. Their past homework stays in your records." }))) return;
       return busy(b, "Removing…", async () => {
-        try { await deleteDoc(doc(db(), "enrollments", s.id)); this.students = this.students.filter((x) => x !== s); this.show("students"); }
+        try {
+          // the notification needs the enrollment (rules check the class), so it goes first
+          const cn = this.className(s.classId);
+          await this.notify([{ to: s.studentId, id: "rm_" + s.id + "_" + hash36(s.joined || ""), data: { type: "removed", cid: s.classId, title: clip(cn, 200) } }]);
+          await deleteDoc(doc(db(), "enrollments", s.id)); this.students = this.students.filter((x) => x !== s); this.show("students");
+        }
         catch (e) { fail(e); }
       });
     }));
@@ -1543,6 +1661,7 @@ const Teacher = {
     if (go) go.addEventListener("click", () => busy(go, "Assigning " + plan.length + "…", async () => {
       try {
         const now = new Date().toISOString();
+        const made = [];
         for (let i = 0; i < plan.length; i += 400) {
           const b = writeBatch(db());
           plan.slice(i, i + 400).forEach((p) => {
@@ -1551,10 +1670,20 @@ const Teacher = {
               title: p.tpl.title, note: p.tpl.note || "", tasks: p.tpl.tasks, date: p.date,
               due: S.due === "" ? null : addDays(p.date, +S.due), created: now, feedback: "" };
             b.set(ref, a);
-            this.asg.push(Object.assign({ id: ref.id }, a));
+            const full = Object.assign({ id: ref.id }, a);
+            this.asg.push(full); made.push(full);
           });
           await b.commit();
         }
+        // one notification per student for this whole assignment run (asg_<their first assignment id>)
+        const per = {};
+        made.forEach((a) => { (per[a.studentId] = per[a.studentId] || []).push(a); });
+        await this.notify(Object.values(per).map((arr) => {
+          arr.sort((x, y) => x.date.localeCompare(y.date));
+          const f = arr[0];
+          return { to: f.studentId, id: "asg_" + f.id, data: { type: "assigned", cid: f.classId, aid: arr.length === 1 ? f.id : "", n: arr.length,
+            title: clip(f.title, 200), text: arr.length > 1 ? clip(arr.map((x) => x.title).join(" · "), 500) : "", date: f.date, due: f.due || null } };
+        }));
         toast("Assigned " + plan.length + " homework");
         S.tpls = []; S.studs = [];
         this.show("progress");
@@ -1577,5 +1706,512 @@ const Teacher = {
     tpls.forEach((tpl, i) => studs.forEach((stud) => out.push({ tpl, stud, date: dates[i],
       dup: this.asg.some((a) => a.templateId === tpl.id && a.studentId === stud.studentId) })));
     return out.sort((x, y) => x.date.localeCompare(y.date));
+  }
+};
+
+
+/* ================= INBOX (/inbox) =================
+ * Notifications (written by whoever caused them, see notify()) and teacher <-> student messages.
+ * Realtime: one listener on the notifications, one per role on the threads, one on the open conversation.
+ * The header badge (auth.js) listens to inbox/{uid} only; this page keeps that counter honest. */
+const NOTE = {
+  // type: [icon, tone]
+  assigned: ["clipboard-list", "accent"], feedback: ["message-square", "accent"], done: ["circle-check", "ok"],
+  joined: ["user-plus", "ok"], due: ["clock", "warn"], late: ["alarm-clock", "bad"], moved: ["calendar-clock", "mute"],
+  deleted: ["calendar-x", "mute"], removed: ["user-minus", "mute"]
+};
+const tsDate = (v) => v && v.toDate ? v.toDate() : v ? new Date(v) : new Date();
+const hm = (d) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+function shortWhen(d) {
+  const s = day(d), t = today();
+  if (s === t) return hm(d);
+  if (s === addDays(t, -1)) return "Yesterday";
+  if (Date.now() - d.getTime() < 6 * 864e5) return WD[d.getDay()];
+  return MO[d.getMonth()] + " " + d.getDate() + (d.getFullYear() !== new Date().getFullYear() ? ", " + d.getFullYear() : "");
+}
+function dayLabel(d) { const s = day(d); return nice(s, true) + (d.getFullYear() !== new Date().getFullYear() ? ", " + d.getFullYear() : ""); }
+const MSG_MAX = 2000;
+const MSG_PAGE = 60;
+
+const Inbox = {
+  view: "notes",
+  offs: [],
+  stop() { this.offs.forEach((f) => { try { f(); } catch (e) {} }); this.offs = []; this.stopConv(); },
+  stopConv() { if (this.convOff) { try { this.convOff(); } catch (e) {} } this.convOff = null; this.convTid = null; },
+  async boot() {
+    this.stop();
+    const root = $("#cl-root");
+    if (!root) return;
+    if (!user) return signedOut(root, "see your inbox", "Homework updates and messages with your teacher show up here.");
+    if (!root.querySelector(".sk")) skeleton(root, "inbox");
+    try {
+      const [t] = await Promise.all([getDoc(doc(db(), "teachers", user.uid)).then((d) => d.exists() ? d.data() : null).catch(() => null), slReady()]);
+      this.teacher = t;
+      await this.loadContacts();
+    } catch (e) {
+      fail(e);
+      root.innerHTML = '<div class="cl-panel">' + blank("circle-alert", "Couldn't load your inbox", "Check your connection, then try again.",
+        '<a class="cl-btn" href="">' + ic("refresh-cw") + "Try again</a>") + "</div>";
+      return;
+    } finally { root.removeAttribute("aria-busy"); }
+    this.notes = null; this.threads = null; this.thrA = null; this.thrB = null; this.healed = false; this.failed = false;
+    this.known = new Set();
+    root.innerHTML = '<nav class="cl-tabs ib-tabs" aria-label="Inbox">' +
+      '<a href="#notes" data-v="notes">' + ic("bell") + '<span>Notifications</span><span class="cl-count" data-cnt="notes" hidden></span></a>' +
+      '<a href="#messages" data-v="msgs">' + ic("message-square") + '<span>Messages</span><span class="cl-count" data-cnt="msgs" hidden></span></a></nav>' +
+      '<div id="ib-pane"></div>';
+    this.listen();
+    // students: due-soon / overdue reminders (also made on /homework)
+    if (this.contacts.some((c) => c.role === "teacher")) {
+      Promise.all([qAll("assignments", "studentId", user.uid), qAll("submissions", "studentId", user.uid)]).then(([asg, subs]) => {
+        const m = {}; subs.forEach((x) => { m[x.id] = x; });
+        return remind(asg, m);
+      }).catch((e) => console.info("reminders skipped", e && e.code));
+    }
+    const w = new URLSearchParams(location.search).get("with");
+    if (w) {
+      const c = this.contacts.find((x) => x.uid === w);
+      const tid = c ? this.tidOf(c) : null;
+      history.replaceState(null, "", location.pathname + (tid ? "#t=" + tid : "#x=" + encodeURIComponent(w)));
+    }
+    if (!this.onHash) {
+      this.onHash = () => this.route();
+      window.addEventListener("hashchange", this.onHash);
+      document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") this.readOpen(); });
+    }
+    this.route();
+  },
+  /** People I may message: my students (enrollments where I'm the teacher) and my teachers. */
+  async loadContacts() {
+    const [mine, asStudent] = await Promise.all([
+      this.teacher ? qAll("enrollments", "teacherId", user.uid) : Promise.resolve([]),
+      qAll("enrollments", "studentId", user.uid)]);
+    const by = {};
+    mine.forEach((e) => {
+      const c = by["s" + e.studentId] = by["s" + e.studentId] || { role: "student", uid: e.studentId, name: e.name, cid: e.classId, cids: [] };
+      c.cids.push(e.classId);
+    });
+    asStudent.forEach((e) => {
+      const c = by["t" + e.teacherId] = by["t" + e.teacherId] || { role: "teacher", uid: e.teacherId, name: e.teacherName || "", cid: e.classId, cids: [] };
+      c.cids.push(e.classId);
+    });
+    this.contacts = Object.values(by).sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+    // class names, for the line under a name (classes are readable by any signed-in user)
+    const cids = Array.from(new Set(this.contacts.flatMap((c) => c.cids)));
+    this.classNames = {};
+    await Promise.all(cids.slice(0, 30).map((id) => getDoc(doc(db(), "classes", id)).then((d) => { if (d.exists()) this.classNames[id] = d.data().name; }).catch(() => {})));
+  },
+  tidOf(c) { return c.role === "student" ? user.uid + "_" + c.uid : c.uid + "_" + user.uid; },
+  contactOf(th) {
+    const other = th.t === user.uid ? th.s : th.t;
+    return this.contacts.find((c) => c.uid === other && (c.role === "student") === (th.t === user.uid)) || null;
+  },
+  nameOfThread(th) {
+    const c = this.contactOf(th);
+    if (th.t === user.uid) return (c && c.name) || th.sn || "Student";
+    return th.tn || (c && c.name) || "Your teacher";
+  },
+  subOfContact(c) {
+    const cn = c.cids.map((id) => this.classNames[id]).filter(Boolean);
+    return (c.role === "teacher" ? "Your teacher" : "Student") + (cn.length ? " · " + cn.join(", ") : "");
+  },
+  myUnread(th) { return Math.max(0, (th.t === user.uid ? th.tu : th.su) || 0); },
+
+  /* ---------- realtime ---------- */
+  listen() {
+    const q = query(collection(C.db, "inbox", user.uid, "items"), orderBy("at", "desc"), limit(100));
+    this.offs.push(onSnapshot(q, (snap) => {
+      this.notes = snap.docs.map((d) => Object.assign({ id: d.id }, d.data({ serverTimestamps: "estimate" })));
+      this.notesFull = snap.size >= 100;
+      this.counts();
+      if (this.view === "notes") this.drawNotes();
+      this.heal();
+    }, (e) => this.listenFail(e)));
+    const onThreads = (k) => (snap) => {
+      this[k] = snap.docs.map((d) => {
+        // a thread only I have (my first message still on its way) can't be listened to on the server yet
+        if (!d.metadata.hasPendingWrites) this.known.add(d.id);
+        return Object.assign({ id: d.id, exists: true }, d.data({ serverTimestamps: "estimate" }));
+      });
+      const all = {};
+      (this.thrA || []).concat(this.thrB || []).forEach((t) => { all[t.id] = t; });
+      this.threads = Object.values(all).sort((a, b) => tsDate(b.at) - tsDate(a.at));
+      if (this.thrA === null || this.thrB === null) return;
+      this.counts();
+      if (this.view === "msgs") this.drawMsgs();
+      this.heal();
+    };
+    if (this.teacher) this.offs.push(onSnapshot(query(col("threads"), where("t", "==", user.uid)), onThreads("thrA"), (e) => this.listenFail(e)));
+    else this.thrA = [];
+    this.offs.push(onSnapshot(query(col("threads"), where("s", "==", user.uid)), onThreads("thrB"), (e) => this.listenFail(e)));
+  },
+  listenFail(e) {
+    console.warn("inbox listener", e);
+    const pane = $("#ib-pane");
+    if (pane && !this.failed) {
+      this.failed = true;
+      pane.innerHTML = '<div class="cl-panel">' + blank("circle-alert", "Couldn't load your inbox", "Check your connection, then try again.",
+        '<a class="cl-btn" href="">' + ic("refresh-cw") + "Try again</a>") + "</div>";
+    }
+  },
+  counts() {
+    const n = (this.notes || []).filter((x) => !x.read).length;
+    const m = (this.threads || []).reduce((a, t) => a + this.myUnread(t), 0);
+    [["notes", n], ["msgs", m]].forEach(([k, v]) => {
+      const el = $('[data-cnt="' + k + '"]');
+      if (el) { el.textContent = v > 99 ? "99+" : v; el.hidden = !v; }
+    });
+    return { n, m };
+  },
+  /** Once both lists are in, make the badge counter match what's actually unread (it can drift: a lost
+   *  write, two tabs). Only when the notification list is complete. */
+  async heal() {
+    if (this.healed || this.notes === null || this.thrA === null || this.thrB === null) return;
+    this.healed = true;
+    try {
+      const { n, m } = this.counts();
+      const ref = doc(db(), "inbox", user.uid);
+      const cur = await getDoc(ref);
+      const d = cur.exists() ? cur.data() : {};
+      const fix = {};
+      if (!this.notesFull && (d.n || 0) !== n) fix.n = n;
+      if ((d.m || 0) !== m) fix.m = m;
+      if (Object.keys(fix).length) await setDoc(ref, fix, { merge: true });
+    } catch (e) { console.info("badge check skipped", e && e.code); }
+  },
+
+  /* ---------- routing: #notes · #messages · #t=<threadId> · #x=<uid> (not someone you can message) ---------- */
+  route() {
+    const h = location.hash.slice(1);
+    let view = "notes", tid = null, stranger = null;
+    if (h === "messages") view = "msgs";
+    else if (h.startsWith("t=")) { view = "msgs"; tid = decodeURIComponent(h.slice(2)); }
+    else if (h.startsWith("x=")) { view = "msgs"; stranger = decodeURIComponent(h.slice(2)); }
+    this.view = view; this.openTid = tid; this.stranger = stranger;
+    $$(".ib-tabs [data-v]").forEach((a) => {
+      const on = a.getAttribute("data-v") === view;
+      a.classList.toggle("on", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    document.body.classList.toggle("ib-in-conv", !!(tid || stranger));
+    if (tid !== this.convTid) this.stopConv();
+    this.drawn = null;
+    if (view === "notes") this.drawNotes(); else this.drawMsgs();
+  },
+
+  /* ---------- notifications ---------- */
+  noteHref(x) {
+    const a = x.aid ? "?a=" + encodeURIComponent(x.aid) : "";
+    switch (x.type) {
+      case "done": return "./teacher" + a + "#progress";
+      case "joined": return "./teacher#students";
+      case "deleted": case "removed": return "./homework";
+      default: return "./homework" + a;
+    }
+  },
+  noteHtml(x) {
+    const c = this.contacts.find((k) => k.uid === x.from);
+    const who = "<b>" + esc((c && c.name) || x.fromName || "Your teacher") + "</b>";
+    const t = "<b>" + esc(x.title || "homework") + "</b>";
+    const tdy = today();
+    const mid = (d) => { const n = nice(d, true); return /^(Today|Tomorrow|Yesterday)$/.test(n) ? n.toLowerCase() : n; };
+    switch (x.type) {
+      case "assigned":
+        return x.n > 1 ? [who + " assigned " + x.n + " new homework", esc(x.text || "")]
+          : [who + " assigned " + t, x.date > tdy ? "Opens " + mid(x.date) + (x.due ? " · due " + mid(x.due) : "") : x.due ? "Due " + mid(x.due) : "No due date"];
+      case "done": return [who + " finished " + t + (x.score != null ? ' <span class="cl-score sc-' + scoreCls(x.score) + '">' + x.score + "%</span>" : ""), "Open it to see the answers and listen to the recordings"];
+      case "feedback": return [who + " commented on " + t, x.text ? "“" + esc(x.text) + "”" : ""];
+      case "due": return [t + " is due " + mid(x.due), "Finish it on time to keep your streak"];
+      case "late": return [t + " is overdue", "It was due " + mid(x.due) + " — you can still do it"];
+      case "joined": return [who + " joined " + (x.title ? t : "your class"), "Say hello, or assign their first homework"];
+      case "moved": return [who + " moved " + t + " to " + mid(x.date), ""];
+      case "deleted": return [who + " removed the homework " + t, ""];
+      case "removed": return [who + " removed you from " + (x.title ? t : "their class"), "You won’t get new homework from this class"];
+      default: return [t, ""];
+    }
+  },
+  drawNotes() {
+    const pane = $("#ib-pane");
+    if (!pane || this.failed) return;
+    if (this.notes === null) { pane.innerHTML = '<div class="cl-panel sk-panel">' + Array.from({ length: 5 }, (_, i) => skNote(i)).join("") + "</div>"; return; }
+    const list = this.notes;
+    const unread = list.filter((x) => !x.read).length;
+    let h = '<section class="cl-panel ib-notes"><header class="cl-panel-h"><div class="cl-panel-t"><h2 class="cl-h">Notifications <span class="zh">通知</span></h2>' +
+      '<span class="cl-sub">' + (unread ? unread + " unread" : list.length ? "All read" : "") + "</span></div>" +
+      (unread ? '<div class="cl-panel-tools"><button class="cl-btn cl-btn--sm" id="ib-allread">' + ic("check-check") + "Mark all read</button></div>" : "") + "</header>";
+    if (!list.length) {
+      h += blank("bell", "No notifications yet", this.teacher
+        ? "You’ll hear here when students join your class and finish their homework."
+        : "When your teacher assigns homework or leaves a comment, it shows up here.");
+    } else {
+      let cur = "";
+      list.forEach((x) => {
+        const d = tsDate(x.at), k = day(d);
+        if (k !== cur) { cur = k; h += '<div class="ib-day">' + dayLabel(d) + "</div>"; }
+        const [ic1, tone] = NOTE[x.type] || ["bell", "mute"];
+        const [main, sub] = this.noteHtml(x);
+        h += '<a class="ib-note' + (x.read ? "" : " is-unread") + '" href="' + esc(this.noteHref(x)) + '" data-n="' + esc(x.id) + '">' +
+          '<span class="ib-note-i tone-' + tone + '">' + ic(ic1) + "</span>" +
+          '<span class="ib-note-b"><span class="ib-note-t">' + main + "</span>" + (sub ? '<span class="ib-note-s">' + sub + "</span>" : "") + "</span>" +
+          '<span class="ib-note-m"><time datetime="' + d.toISOString() + '">' + hm(d) + "</time>" +
+          (x.read ? "" : '<span class="ib-dot" role="img" aria-label="Unread"></span>') + "</span></a>";
+      });
+    }
+    pane.innerHTML = h + "</section>";
+    $$("[data-n]", pane).forEach((a) => a.addEventListener("click", async (e) => {
+      const x = this.notes.find((y) => y.id === a.getAttribute("data-n"));
+      if (!x || x.read || e.metaKey || e.ctrlKey) return;
+      e.preventDefault();
+      a.classList.remove("is-unread");
+      // mark read, but don't hold the click hostage to a slow network
+      await Promise.race([this.markRead([x]), new Promise((r) => setTimeout(r, 1200))]);
+      location.href = a.getAttribute("href");
+    }));
+    const all = $("#ib-allread", pane);
+    if (all) all.addEventListener("click", () => busy(all, "Marking…", async () => {
+      try { await this.markRead(this.notes.filter((x) => !x.read), true); toast("All marked as read"); }
+      catch (e) { fail(e); }
+    }));
+  },
+  async markRead(items, all) {
+    if (!items.length) return;
+    for (let i = 0; i < items.length; i += 400) {
+      const b = writeBatch(db());
+      items.slice(i, i + 400).forEach((x) => b.update(doc(db(), "inbox", user.uid, "items", x.id), { read: true }));
+      if (i === 0) b.set(doc(db(), "inbox", user.uid), all ? { n: 0 } : { n: increment(-items.length) }, { merge: true });
+      await b.commit();
+    }
+  },
+
+  /* ---------- messages ---------- */
+  drawMsgs() {
+    const pane = $("#ib-pane");
+    if (!pane || this.failed) return;
+    if (this.threads === null || this.thrA === null || this.thrB === null) {
+      pane.innerHTML = '<div class="cl-panel sk-panel">' + Array.from({ length: 4 }, (_, i) => skNote(i)).join("") + "</div>"; return;
+    }
+    const open = !!(this.openTid || this.stranger);
+    if (!this.drawn || !$(".ib-msgs", pane)) {
+      pane.innerHTML = '<div class="ib-msgs' + (open ? " is-conv" : "") + '"><section class="cl-panel ib-list" id="ib-list"></section>' +
+        '<section class="cl-panel ib-conv" id="ib-conv" aria-label="Conversation"></section></div>';
+      this.drawn = {};
+    }
+    $(".ib-msgs", pane).classList.toggle("is-conv", open);
+    this.drawList();
+    this.drawConv();
+  },
+  drawList() {
+    const el = $("#ib-list");
+    const ths = this.threads;
+    const withThread = new Set(ths.map((t) => t.id));
+    const fresh = this.contacts.filter((c) => !withThread.has(this.tidOf(c)));
+    let h = '<header class="cl-panel-h"><h2 class="cl-h">Messages <span class="zh">私信</span></h2></header>';
+    if (!ths.length && !this.contacts.length) {
+      h += this.teacher
+        ? blank("users", "No students yet", "Students can message you once they join one of your classes.", '<a class="cl-btn" href="./teacher#students">' + ic("link") + "Get the invite link</a>")
+        : blank("message-square", "No teacher yet", "Join your teacher’s class, then you can message them here.", '<a class="cl-btn" href="./homework">' + ic("user-plus") + "Join a class</a>");
+    }
+    h += ths.map((th) => {
+      const name = this.nameOfThread(th), un = this.myUnread(th), d = tsDate(th.at);
+      return '<a class="ib-thr' + (th.id === this.openTid ? " is-on" : "") + (un ? " is-unread" : "") + '" href="#t=' + esc(th.id) + '"' +
+        (th.id === this.openTid ? ' aria-current="true"' : "") + ">" + avatar(name) +
+        '<span class="ib-thr-b"><span class="ib-thr-top"><b>' + esc(name) + '</b><time datetime="' + d.toISOString() + '">' + shortWhen(d) + "</time></span>" +
+        '<span class="ib-thr-bot"><span class="ib-thr-last">' + (th.lf === user.uid ? '<span class="ib-you">You: </span>' : "") + esc(th.last || "") + "</span>" +
+        (un ? '<span class="ib-pill" aria-label="' + un + ' unread">' + (un > 99 ? "99+" : un) + "</span>" : "") + "</span></span></a>";
+    }).join("");
+    if (fresh.length) {
+      h += '<div class="ib-day">' + (ths.length ? "Start a conversation" : this.teacher ? "Your students" : "Your teacher") + "</div>" +
+        fresh.map((c) => {
+          const tid = this.tidOf(c), nm = c.name || (c.role === "teacher" ? "Your teacher" : "Student");
+          return '<a class="ib-thr ib-thr-new' + (tid === this.openTid ? " is-on" : "") + '" href="#t=' + esc(tid) + '">' + avatar(nm) +
+            '<span class="ib-thr-b"><span class="ib-thr-top"><b>' + esc(nm) + "</b></span>" +
+            '<span class="ib-thr-bot"><span class="ib-thr-last">' + esc(this.subOfContact(c)) + "</span></span></span>" + ic("chevron-right", "ib-chev") + "</a>";
+        }).join("");
+    }
+    el.innerHTML = h;
+  },
+  drawConv() {
+    const el = $("#ib-conv");
+    if (this.stranger || (this.openTid && !this.threads.find((t) => t.id === this.openTid) && !this.contactForTid(this.openTid))) {
+      this.stopConv();
+      el.innerHTML = this.convHead(null, "Not available") + blank("circle-alert", "You can’t message this person",
+        "Messages are only between a teacher and the students in their classes.", '<a class="cl-btn" href="#messages">' + ic("arrow-left") + "Back to messages</a>");
+      this.drawn.conv = null;
+      return;
+    }
+    if (!this.openTid) {
+      this.stopConv();
+      el.innerHTML = blank("message-square", "Pick a conversation", this.teacher ? "Choose a student on the left to see your messages." : "Choose a conversation on the left.");
+      this.drawn.conv = null;
+      return;
+    }
+    const tid = this.openTid;
+    const th = this.threads.find((t) => t.id === tid) || this.newThread(tid);
+    const c = th.exists ? this.contactOf(th) : this.contactForTid(tid);
+    const canSend = !!c;
+    // build the frame once per conversation; later snapshots only refresh the header line and the messages
+    if (this.drawn.conv !== tid) {
+      this.drawn.conv = tid;
+      el.innerHTML = this.convHead(th, c ? this.subOfContact(c) : "Not in your classes any more") +
+        '<div class="ib-log" id="ib-log" aria-live="polite"></div>' +
+        (canSend
+          ? '<form class="ib-compose" id="ib-compose"><label class="sr-only" for="ib-text">Message</label>' +
+            '<textarea class="cl-in ib-text" id="ib-text" rows="1" maxlength="' + MSG_MAX + '" placeholder="Write a message…" enterkeyhint="send"></textarea>' +
+            tip("Send (Enter)", '<button class="cl-btn cl-btn--primary ib-send" type="submit" aria-label="Send">' + ic("send") + "</button>") + "</form>" +
+            '<p class="ib-hint">Enter to send · Shift + Enter for a new line</p>'
+          : '<p class="ib-closed">' + ic("info") + "<span>You can’t send messages here — " + esc(this.nameOfThread(th)) + " isn’t in your classes any more.</span></p>");
+      this.bindCompose(th);
+      this.msgs = th.exists ? null : [];
+      this.limitN = MSG_PAGE;
+      this.drawLog(true);
+    } else {
+      const nm = $(".ib-conv-h b", el);
+      if (nm) nm.textContent = this.nameOfThread(th);
+    }
+    if (th.exists && this.known.has(tid) && this.convTid !== tid) this.subscribe(tid);
+    this.readOpen();
+  },
+  contactForTid(tid) { return this.contacts.find((c) => this.tidOf(c) === tid) || null; },
+  newThread(tid) {
+    const c = this.contactForTid(tid);
+    const iT = c && c.role === "student";
+    return { id: tid, exists: false, t: iT ? user.uid : c ? c.uid : "", s: iT ? c.uid : user.uid, tu: 0, su: 0,
+      tn: iT ? (this.teacher && this.teacher.name) || nameOf(user) : (c && c.name) || "", sn: iT ? c.name : nameOf(user) };
+  },
+  convHead(th, sub) {
+    const name = th ? this.nameOfThread(th) : "Messages";
+    return '<header class="ib-conv-h"><a class="cl-btn cl-btn--ghost cl-ibtn ib-back" href="#messages" aria-label="All messages">' + ic("arrow-left") + "</a>" +
+      (th ? avatar(name) : "") + '<div class="ib-conv-who"><b>' + esc(name) + "</b><span>" + esc(sub || "") + "</span></div></header>";
+  },
+  subscribe(tid) {
+    this.stopConv();
+    this.convTid = tid;
+    const q = query(collection(C.db, "threads", tid, "msgs"), orderBy("at"), limitToLast(this.limitN));
+    this.convOff = onSnapshot(q, { includeMetadataChanges: true }, (snap) => {
+      if (this.convTid !== tid) return;
+      const mine0 = this.msgs && this.msgs.length;
+      this.msgs = snap.docs.map((d) => Object.assign({ id: d.id, pending: d.metadata.hasPendingWrites }, d.data({ serverTimestamps: "estimate" })));
+      this.more = snap.size >= this.limitN;
+      const last = this.msgs[this.msgs.length - 1];
+      this.drawLog(!mine0 || (last && last.from === user.uid && last.pending));
+    }, (e) => {
+      console.warn("conversation listener", e);
+      const log = $("#ib-log");
+      if (log) log.innerHTML = blank("circle-alert", "Couldn't load this conversation", "Check your connection, then try again.");
+    });
+  },
+  drawLog(toBottom) {
+    const log = $("#ib-log");
+    if (!log) return;
+    const conv = $("#ib-conv");
+    const atBottom = conv && conv.getBoundingClientRect().bottom <= window.innerHeight + 160;
+    if (this.msgs === null) { log.innerHTML = '<div class="ib-loading">' + spinHtml() + "</div>"; return; }
+    const th = this.threads.find((t) => t.id === this.openTid);
+    if (!this.msgs.length) {
+      const nm = th ? this.nameOfThread(th) : (this.contactForTid(this.openTid) || {}).name || "them";
+      log.innerHTML = '<div class="ib-hello"><span class="cl-blank-i">' + ic("message-square") + "</span><b>Say hello to " + esc(nm) + "</b>" +
+        "<p>Messages are private between the two of you.</p></div>";
+      return;
+    }
+    let h = this.more ? '<div class="ib-more"><button class="cl-btn cl-btn--sm" id="ib-more">Show earlier messages</button></div>' : "";
+    let curDay = "", prev = null;
+    this.msgs.forEach((m, i) => {
+      const d = tsDate(m.at), k = day(d);
+      if (k !== curDay) { curDay = k; prev = null; h += '<div class="ib-sep"><span>' + dayLabel(d) + "</span></div>"; }
+      const next = this.msgs[i + 1];
+      const same = (a, b) => a && b && a.from === b.from && day(tsDate(a.at)) === day(tsDate(b.at)) && Math.abs(tsDate(b.at) - tsDate(a.at)) < 5 * 60e3;
+      const mine = m.from === user.uid;
+      const first = !same(prev, m), lastOfGroup = !same(m, next);
+      h += '<div class="ib-b' + (mine ? " is-mine" : "") + (first ? " is-first" : "") + (lastOfGroup ? " is-last" : "") + (m.pending ? " is-pending" : "") + '">' +
+        '<div class="ib-bt">' + esc(m.text) + "</div>" +
+        (lastOfGroup ? '<span class="ib-bm">' + (m.pending ? "Sending…" : '<time datetime="' + d.toISOString() + '">' + hm(d) + "</time>") + "</span>" : "") + "</div>";
+      prev = m;
+    });
+    log.innerHTML = h;
+    const more = $("#ib-more", log);
+    if (more) more.addEventListener("click", () => {
+      const y = document.documentElement.scrollHeight - window.scrollY;
+      this.limitN += MSG_PAGE; const tid = this.convTid; this.convTid = null; this.subscribe(tid);
+      // keep the reader's place when older messages are added on top
+      requestAnimationFrame(() => setTimeout(() => window.scrollTo(0, document.documentElement.scrollHeight - y), 250));
+    });
+    if (toBottom || atBottom) requestAnimationFrame(() => this.toEnd());
+  },
+  /** Scroll the page so the end of the conversation (the composer) sits at the bottom of the window —
+   *  the page scrolls, not an inner box, so the header and the list stay in place above. */
+  toEnd() {
+    const conv = $("#ib-conv");
+    if (!conv) return;
+    const y = window.scrollY + conv.getBoundingClientRect().bottom - window.innerHeight + 16;
+    if (y > window.scrollY || conv.getBoundingClientRect().bottom > window.innerHeight) window.scrollTo(0, Math.max(0, y));
+  },
+  bindCompose(th0) {
+    const f = $("#ib-compose");
+    if (!f) return;
+    const ta = $("#ib-text", f);
+    const grow = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, 200) + "px"; };
+    ta.addEventListener("input", grow);
+    ta.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); f.requestSubmit(); }
+    });
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = ta.value.replace(/\r/g, "").trim();
+      if (!text) { ta.focus(); return; }
+      if (text.length > MSG_MAX) { toast("That message is too long (" + MSG_MAX + " characters at most)", true); return; }
+      const th = this.threads.find((t) => t.id === th0.id) || this.newThread(th0.id);
+      ta.value = ""; grow(); ta.focus();
+      const btn = $(".ib-send", f);
+      btn.disabled = true;
+      try {
+        await this.send(th, text);
+        if (!th.exists || !this.known.has(th.id)) { this.known.add(th.id); this.convTid = null; this.subscribe(th.id); }
+      } catch (err) {
+        console.warn(err);
+        if (!ta.value) { ta.value = text; grow(); }
+        toast("Couldn’t send your message — try again", true);
+      } finally { btn.disabled = false; }
+    });
+    if (window.matchMedia("(min-width: 720px)").matches) setTimeout(() => ta.focus(), 50);
+  },
+  async send(th, text) {
+    const iT = th.t === user.uid;
+    const c = th.exists ? this.contactOf(th) : this.contactForTid(th.id);
+    if (!c) throw new Error("not a contact");
+    const tid = th.id, other = iT ? th.s : th.t;
+    const mref = doc(collection(C.db, "threads", tid, "msgs"));
+    const tref = doc(db(), "threads", tid);
+    const cid = c.cids.indexOf(th.c) >= 0 ? th.c : c.cid;
+    const last = clip(text, 200);
+    const myName = clip(iT ? (this.teacher && this.teacher.name) || nameOf(user) : nameOf(user), 80);
+    const b = writeBatch(db());
+    b.set(mref, { from: user.uid, text, at: serverTimestamp() });
+    if (!th.exists) {
+      b.set(tref, { t: th.t, s: th.s, c: cid, tn: clip(iT ? myName : th.tn || "", 80), sn: clip(iT ? th.sn || "" : myName, 80),
+        last, lf: user.uid, lm: mref.id, at: serverTimestamp(), tu: iT ? 0 : 1, su: iT ? 1 : 0 });
+    } else {
+      const upd = { last, lf: user.uid, lm: mref.id, at: serverTimestamp() };
+      if (cid !== th.c) upd.c = cid;
+      if (iT) { upd.su = increment(1); if (th.tu) upd.tu = 0; if (th.tn !== myName) upd.tn = myName; }
+      else { upd.tu = increment(1); if (th.su) upd.su = 0; if (th.sn !== myName) upd.sn = myName; }
+      b.update(tref, upd);
+    }
+    b.set(doc(db(), "inbox", other), { m: increment(1), mt: tid, mm: mref.id }, { merge: true });
+    await b.commit();
+  },
+  /** The open conversation is read while it's on screen: clear my unread count on it (and on the badge). */
+  async readOpen() {
+    if (this.view !== "msgs" || !this.openTid || document.visibilityState !== "visible" || this.reading) return;
+    const th = (this.threads || []).find((t) => t.id === this.openTid);
+    const n = th ? this.myUnread(th) : 0;
+    if (!n) return;
+    this.reading = true;
+    try {
+      const b = writeBatch(db());
+      b.update(doc(db(), "threads", th.id), th.t === user.uid ? { tu: 0 } : { su: 0 });
+      b.set(doc(db(), "inbox", user.uid), { m: increment(-n) }, { merge: true });
+      await b.commit();
+    } catch (e) { console.info("mark read skipped", e && e.code); }
+    finally { this.reading = false; }
   }
 };

@@ -9,7 +9,7 @@ import {
   sendPasswordResetEmail, connectAuthEmulator
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, setDoc, connectFirestoreEmulator
+  getFirestore, doc, getDoc, setDoc, onSnapshot, connectFirestoreEmulator
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const cfg = window.RCD_FB;
@@ -270,6 +270,29 @@ if (cfg && cfg.apiKey) {
     });
   }
 
+  /* ---------- inbox badge: unread notifications + messages ----------
+   * One listener on one small doc (inbox/{uid} = {n, m}) on every page; the last value is cached so the next
+   * page paints the badge at once (the inline script in <head> reads rcd-inbox). */
+  let inboxOff = null;
+  function paintInbox(n) {
+    n = Math.max(0, n | 0);
+    const h = document.documentElement, txt = n > 99 ? "99+" : String(n);
+    try { if (n) localStorage.setItem("rcd-inbox", String(n)); else localStorage.removeItem("rcd-inbox"); } catch (e) {}
+    if (n) { h.setAttribute("data-inbox", "1"); h.style.setProperty("--inbox-n", '"' + txt + '"'); }
+    else { h.removeAttribute("data-inbox"); h.style.removeProperty("--inbox-n"); }
+    const ab = document.getElementById("acct-btn");
+    if (ab) { if (n) ab.setAttribute("aria-label", "Account, " + txt + " unread in your inbox"); else ab.removeAttribute("aria-label"); }
+  }
+  function watchInbox(u) {
+    if (inboxOff) { inboxOff(); inboxOff = null; }
+    if (!u) { paintInbox(0); return; }
+    inboxOff = onSnapshot(doc(db, "inbox", u.uid), (s) => {
+      const d = s.exists() ? s.data() : {};
+      paintInbox(Math.max(0, d.n || 0) + Math.max(0, d.m || 0));
+    }, () => { /* offline or not allowed: keep the cached badge */ });
+  }
+  try { paintInbox(+localStorage.getItem("rcd-inbox") || 0); } catch (e) {}
+
   /* ---------- members-only gate (progress / wordbook pages) ---------- */
   const gateBtn = document.getElementById("gate-signin");
   if (gateBtn) gateBtn.addEventListener("click", openSignin);
@@ -309,6 +332,7 @@ if (cfg && cfg.apiKey) {
     renderBtn();
     applyGate();
     checkTeacher(u);
+    watchInbox(u);
     if (u) {
       await pullAndMerge();
       if (firstAuth && sessionStorage.getItem("rcd-just-signed") !== u.uid) {

@@ -11,6 +11,14 @@ rules_version = '2';
 //   templates/{tid}           老师的作业库 {teacherId, title, note, tasks, ...}
 //   assignments/{aid}         布置给某个学生的一份作业(tasks 是模板的快照)
 //   submissions/{aid}         学生的完成情况,和 assignment 同 id。老师只读。
+//
+// 站内信(inbox)。没有 Cloud Functions,自动通知由「做这件事的人」在客户端顺手写:
+//   inbox/{uid}               角标计数 {n: 未读通知, m: 未读私信, nk, mt, mm}。全站每页只监听这一个小文档。
+//                             本人随便改;别人只能把 n 或 m 加 1,而且必须同一批里新建了对应的通知/私信(nk / mt+mm 指向它)。
+//   inbox/{uid}/items/{nid}   通知。id 是确定的(asg_<aid>、done_<aid>…),重试不会重复;只能新建,收件人只能改 read。
+//   threads/{t}_{s}           老师 t 和学生 s 的私信会话 {t, s, c(班级), tn, sn, last, lf, lm, at, tu, su}
+//                             tu / su = 老师 / 学生的未读数。只有同班师生(enrollments/{c}_{s}.teacherId == t)能发。
+//   threads/{tid}/msgs/{mid}  私信 {from, text, at}。只能新建,不能改不能删。
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -19,6 +27,13 @@ service cloud.firestore {
       return signedIn() && exists(/databases/$(database)/documents/teachers/$(me()));
     }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    // 师生关系:学生 s 在老师 t 的班 c 里
+    function inClass(c, t, s) {
+      return c is string && t is string && s is string
+        && get(/databases/$(database)/documents/enrollments/$(c + '_' + s)).data.teacherId == t
+        && get(/databases/$(database)/documents/enrollments/$(c + '_' + s)).data.studentId == s;
+    }
+    function str(v, max) { return v is string && v.size() <= max; }
 
     // 生词本 + 阅读记录(原有)
     match /users/{uid} {
@@ -96,6 +111,117 @@ service cloud.firestore {
                     && !changed().hasAny(['studentId', 'teacherId', 'assignmentId']);
       // 老师删作业时一起清掉提交记录
       allow delete: if signedIn() && resource.data.teacherId == me();
+    }
+
+    /* ---------------- inbox: badge counters ---------------- */
+    match /inbox/{uid} {
+      allow read: if signedIn() && me() == uid;
+      // 本人:标已读、自我修正计数
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['n', 'm', 'nk', 'mt', 'mm'])
+        && request.resource.data.get('n', 0) is int && request.resource.data.get('m', 0) is int;
+      // 别人:同一批里新建了一条给 uid 的通知 / 私信,才能把对应计数 +1
+      allow create: if signedIn() && me() != uid
+        && ((request.resource.data.keys().hasOnly(['n', 'nk']) && request.resource.data.n == 1 && newItem(uid, request.resource.data.nk))
+         || (request.resource.data.keys().hasOnly(['m', 'mt', 'mm']) && request.resource.data.m == 1
+             && newMsg(uid, request.resource.data.mt, request.resource.data.mm)));
+      allow update: if signedIn() && me() != uid
+        && ((changed().hasOnly(['n', 'nk']) && request.resource.data.n == resource.data.get('n', 0) + 1
+             && newItem(uid, request.resource.data.nk))
+         || (changed().hasOnly(['m', 'mt', 'mm']) && request.resource.data.m == resource.data.get('m', 0) + 1
+             && newMsg(uid, request.resource.data.mt, request.resource.data.mm)));
+      allow delete: if false;
+
+      function newItem(uid, nk) {
+        return nk is string && nk.size() <= 120
+          && !exists(/databases/$(database)/documents/inbox/$(uid)/items/$(nk)) && existsAfter(/databases/$(database)/documents/inbox/$(uid)/items/$(nk));
+      }
+      function newMsg(uid, mt, mm) {
+        return mt is string && mm is string
+          && !exists(/databases/$(database)/documents/threads/$(mt)/msgs/$(mm)) && existsAfter(/databases/$(database)/documents/threads/$(mt)/msgs/$(mm))
+          && (getAfter(/databases/$(database)/documents/threads/$(mt)).data.t == uid || getAfter(/databases/$(database)/documents/threads/$(mt)).data.s == uid);
+      }
+
+      /* ---------------- notifications ---------------- */
+      match /items/{nid} {
+        allow read: if signedIn() && me() == uid;
+        allow create: if signedIn() && nid.size() <= 120 && validItem(request.resource.data) && request.resource.data.from == me()
+          && (
+            // 学生给自己生成的提醒:快到期 / 已逾期
+            (me() == uid && request.resource.data.type in ['due', 'late'])
+            // 老师 -> 自己班里的学生
+            || (request.resource.data.type in ['assigned', 'feedback', 'moved', 'deleted', 'removed']
+                && isTeacher() && inClass(request.resource.data.cid, me(), uid))
+            // 学生 -> 自己的老师
+            || (request.resource.data.type in ['done', 'joined'] && inClass(request.resource.data.cid, uid, me()))
+          );
+        // 收件人只能标已读
+        allow update: if signedIn() && me() == uid && changed().hasOnly(['read']) && request.resource.data.read is bool;
+        allow delete: if signedIn() && me() == uid;
+      }
+      function validItem(d) {
+        return d.keys().hasAll(['type', 'from', 'at', 'read'])
+          && d.keys().hasOnly(['type', 'from', 'fromName', 'title', 'text', 'aid', 'cid', 'n', 'score', 'date', 'due', 'at', 'read'])
+          && d.type is string && d.read == false && d.at == request.time
+          && str(d.get('fromName', ''), 80) && str(d.get('title', ''), 200) && str(d.get('text', ''), 500)
+          && str(d.get('aid', ''), 60) && (d.get('cid', '') is string)
+          && (d.get('n', 1) is int) && (d.get('score', null) == null || d.score is int)
+          && str(d.get('date', ''), 10) && (d.get('due', null) == null || str(d.due, 10));
+      }
+    }
+
+    /* ---------------- direct messages: teacher <-> own student ---------------- */
+    match /threads/{tid} {
+      allow get: if signedIn() && (resource == null || resource.data.t == me() || resource.data.s == me());
+      allow list: if signedIn() && (resource.data.t == me() || resource.data.s == me());
+      // 第一条私信时建会话(同一批里必须有这条私信)
+      allow create: if signedIn() && validThread(request.resource.data)
+        && tid == request.resource.data.t + '_' + request.resource.data.s
+        && request.resource.data.t != request.resource.data.s
+        && inClass(request.resource.data.c, request.resource.data.t, request.resource.data.s)
+        && sent(request.resource.data)
+        && ((me() == request.resource.data.t && request.resource.data.tu == 0 && request.resource.data.su == 1)
+         || (me() == request.resource.data.s && request.resource.data.su == 0 && request.resource.data.tu == 1));
+      allow update: if signedIn() && (me() == resource.data.t || me() == resource.data.s)
+        && !changed().hasAny(['t', 's'])
+        && (
+          // 读了:只把自己的未读清零
+          (me() == resource.data.t && changed().hasOnly(['tu']) && request.resource.data.tu == 0)
+          || (me() == resource.data.s && changed().hasOnly(['su']) && request.resource.data.su == 0)
+          // 发了一条:对方未读 +1,自己清零,姓名只能改自己那一侧
+          || (validThread(request.resource.data) && sent(request.resource.data)
+              && inClass(request.resource.data.c, resource.data.t, resource.data.s)
+              && ((me() == resource.data.t && changed().hasOnly(['last', 'lf', 'lm', 'at', 'c', 'tn', 'su', 'tu'])
+                   && request.resource.data.su == resource.data.su + 1 && request.resource.data.tu == 0)
+               || (me() == resource.data.s && changed().hasOnly(['last', 'lf', 'lm', 'at', 'c', 'sn', 'tu', 'su'])
+                   && request.resource.data.tu == resource.data.tu + 1 && request.resource.data.su == 0)))
+        );
+      allow delete: if false;
+
+      function validThread(d) {
+        return d.keys().hasOnly(['t', 's', 'c', 'tn', 'sn', 'last', 'lf', 'lm', 'at', 'tu', 'su'])
+          && d.t is string && d.s is string && d.c is string && str(d.tn, 80) && str(d.sn, 80)
+          && str(d.last, 200) && d.tu is int && d.su is int;
+      }
+      // 这次写入同时新建了 lm 这条私信,发信人是自己
+      function sent(d) {
+        return d.lf == me() && d.at == request.time && d.lm is string
+          && !exists(/databases/$(database)/documents/threads/$(tid)/msgs/$(d.lm)) && existsAfter(/databases/$(database)/documents/threads/$(tid)/msgs/$(d.lm));
+      }
+
+      match /msgs/{mid} {
+        allow read: if signedIn()
+          && (get(/databases/$(database)/documents/threads/$(tid)).data.t == me() || get(/databases/$(database)/documents/threads/$(tid)).data.s == me());
+        // 必须和会话更新同批(会话 lm == 这条),会话那边已校验师生关系
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['from', 'text', 'at'])
+          && request.resource.data.from == me()
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000
+          && request.resource.data.at == request.time
+          && getAfter(/databases/$(database)/documents/threads/$(tid)).data.lm == mid
+          && (getAfter(/databases/$(database)/documents/threads/$(tid)).data.t == me() || getAfter(/databases/$(database)/documents/threads/$(tid)).data.s == me());
+        allow update, delete: if false;
+      }
     }
   }
 }
