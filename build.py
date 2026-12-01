@@ -37,6 +37,9 @@ def _asset_v(name):
     return hashlib.md5(open(fp, "rb").read()).hexdigest()[:10] if os.path.exists(fp) else "0"
 
 
+# /teacher only. Pinned exact version (2.20.1, March 2025); bump deliberately.
+SHOELACE_V = "2.20.1"
+SHOELACE_COMPONENTS = ("dialog", "tooltip", "alert", "input", "select", "option", "switch", "spinner")
 ASSET_V = {n: _asset_v(n) for n in ("style.css", "reader.js", "auth.js", "speak.js", "mouth.js", "classroom.js")}
 VIDEOS = (json.load(open(VIDEOS_PATH, encoding="utf-8"))
           if os.path.exists(VIDEOS_PATH) else [])
@@ -277,7 +280,7 @@ def with_poster(body, path):
     return body[:i] + "\n" + ad + body[i:]
 
 
-def page(title, desc, body, rel="", path=None, noindex=False, ld=None, classroom=None):
+def page(title, desc, body, rel="", path=None, noindex=False, ld=None, classroom=None, shoelace=False):
     """rel  = prefix to reach site root ('' at root, '../' inside texts/).
     path = this page's path from site root ('' for home), used for canonical
            + og:url. None = skip those tags.
@@ -316,6 +319,19 @@ def page(title, desc, body, rel="", path=None, noindex=False, ld=None, classroom
                + (f'\n<link rel="modulepreload" href="{rel}assets/classroom.js?v={ASSET_V["classroom.js"]}">'
                   if classroom else "")
                if fb else "")
+    # Shoelace web components (MIT), only on /teacher: dialog, tooltips, toasts, date/select inputs.
+    # Components are imported one by one (no autoloader) so they register before the dashboard renders.
+    sl_head = ""
+    if shoelace:
+        sl = f"https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@{SHOELACE_V}/cdn/"
+        sl_head = (f'<link rel="stylesheet" href="{sl}themes/light.css">\n'
+                   f'<link rel="stylesheet" href="{sl}themes/dark.css">\n'
+                   '<script type="module">' + "".join(f'import "{sl}components/{c}/{c}.js";' for c in SHOELACE_COMPONENTS)
+                   + '</script>\n'
+                   # the site's dark mode is html[data-theme=dark]; Shoelace's is the .sl-theme-dark class
+                   '<script>(function(){var h=document.documentElement,f=function(){h.classList.toggle("sl-theme-dark",'
+                   'h.getAttribute("data-theme")==="dark")};f();new MutationObserver(f).observe(h,{attributes:true,'
+                   'attributeFilter:["data-theme"]})})()</script>\n')
     verify = "\n".join(
         f'<meta name="{"p:domain_verify" if k == "pinterest" else k}" content="{esc(v)}">'
         for k, v in (SITE.get("site_verification") or {}).items() if v)
@@ -342,7 +358,7 @@ def page(title, desc, body, rel="", path=None, noindex=False, ld=None, classroom
 <link rel="apple-touch-icon" href="{rel}assets/icon-180.png">
 <meta name="theme-color" content="#c73e2a">
 <script>try{{if(localStorage.getItem("rcd-theme")==="dark")document.documentElement.setAttribute("data-theme","dark");if(localStorage.getItem("rcd-auth"))document.documentElement.setAttribute("data-auth","1")}}catch(e){{}}</script>
-</head>
+{sl_head}</head>
 <body data-audio-base="{rel}audio/">
 <div class="wrap">
   <header class="top">
@@ -2870,19 +2886,27 @@ def _sk_stats(n):
     return f'<div class="cl-stats{" cl-stats4" if n == 4 else ""}">' + tile * n + '</div>'
 
 
-def _sk_rows(n):
-    return '<div class="cl-card sk-list">' + "".join(
-        '<div class="sk-row"><span class="sk sk-ava"></span><div class="sk-grow">'
-        + _sk_ln(f"{38 + (i * 17) % 28}%", 13) + _sk_ln(f"{22 + (i * 11) % 20}%", 10)
-        + '</div>' + _sk_ln("64px", 12) + '</div>' for i in range(n)) + '</div>'
+def _sk_tiles():
+    return '<div class="cl-tiles">' + ('<div class="cl-tile sk-tile"><div class="cl-tile-top">' + _sk_ln("84px", 10)
+                                       + '<span class="sk sk-ic"></span></div>' + _sk_ln("58px", 28) + _sk_ln("64%", 10)
+                                       + '</div>') * 4 + '</div>'
+
+
+def _sk_students(n):
+    return ('<div class="cl-panel sk-panel"><div class="cl-panel-h">' + _sk_ln("150px", 20) + _sk_ln("240px", 10) + '</div>'
+            + "".join('<div class="cl-srow sk-srow"><div class="cl-sid"><span class="sk sk-ava"></span><div class="sk-grow">'
+                      + _sk_ln(f"{40 + (i * 17) % 30}%", 13) + _sk_ln(f"{58 + (i * 11) % 24}%", 10)
+                      + '</div></div><div class="cl-chips">' + '<span class="sk sk-chip"></span>' * (3 - i % 2)
+                      + '</div><div class="sk-meta">' + _sk_ln("100%", 12) + '</div></div>' for i in range(n))
+            + '</div>')
 
 
 def classroom_skeleton(kind):
     """Loading skeleton for /teacher and /homework, painted with the HTML so the page never sits
     empty while Firebase and classroom.js load. Same markup as SK in assets/classroom.js."""
     if kind == "teacher":
-        body = ('<div class="sk-tabs">' + "".join(_sk_ln(f"{w}px", 16) for w in (104, 84, 150, 98))
-                + '</div>' + _sk_stats(4) + _sk_rows(5))
+        body = ('<div class="sk-tabs">' + "".join(_sk_ln(f"{w}px", 16) for w in (92, 74, 76, 90))
+                + '</div>' + _sk_tiles() + _sk_students(5))
     else:
         card = ('<div class="cl-card sk-cardh">' + _sk_ln("72%", 16) + _sk_ln("48%", 10) + _sk_ln("60%", 10)
                 + '<span class="sk sk-btn" style="display:block"></span></div>')
@@ -2911,7 +2935,7 @@ def build_teacher():
   </section>
   <div id="cl-root" class="cl-root cl-teacher" aria-busy="true">""" + classroom_skeleton("teacher") + """</div>"""
     return page(f"Teacher | {SITE['site_name']}", "Teacher dashboard.", body,
-                path="teacher", noindex=True, classroom="teacher")
+                path="teacher", noindex=True, classroom="teacher", shoelace=True)
 
 
 def classroom_catalog(texts):

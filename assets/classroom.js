@@ -57,20 +57,93 @@ function rid(n) {
   const b = crypto.getRandomValues(new Uint8Array(n));
   return Array.from(b, (x) => A[x % A.length]).join("");
 }
+/* Icons: Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Contributors.
+ * Paths copied from lucide-static@1.73.0 (only the ones used here); no runtime icon library. */
+const ICONS = {
+  "alarm-clock": '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M6.38 18.7 4 21"/><path d="M17.64 18.67 20 21"/>',
+  "arrow-down": '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+  "arrow-left": '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  "arrow-up": '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+  "book-a": '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="m8 13 4-7 4 7"/><path d="M9.1 11h5.7"/>',
+  "book-open": '<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/>',
+  "calendar-check": '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m9 15 2 2 4-4"/>',
+  "calendar-plus": '<path d="M16 18h6"/><path d="M16 2v3"/><path d="M19 15v6"/><path d="M21 11.5V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h8.3"/><path d="M3 9h18"/><path d="M8 2v3"/>',
+  "calendar": '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>',
+  "chart-column": '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  "check": '<path d="M20 6 9 17l-5-5"/>',
+  "chevron-right": '<path d="m9 18 6-6-6-6"/>',
+  "circle-alert": '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
+  "circle-check": '<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>',
+  "clock": '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  "copy": '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  "external-link": '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  "flame": '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>',
+  "info": '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  "library": '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
+  "link": '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  "message-square": '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/>',
+  "mic": '<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
+  "pencil": '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+  "play": '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
+  "plus": '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  "refresh-cw": '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+  "search": '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+  "target": '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  "trash-2": '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  "user-minus": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="22" x2="16" y1="11" y2="11"/>',
+  "user-plus": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
+  "users": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
+  "volume-2": '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
+  "x": '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
+};
+function ic(name, cls) {
+  return '<svg class="ic' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICONS[name] || "") + "</svg>";
+}
+/** Shoelace (loaded on /teacher only) — true once that custom element is registered. */
+const hasSL = (tag) => !!(window.customElements && customElements.get(tag));
+/** Tooltip around an icon-only button (sl-tooltip on /teacher; plain title attribute otherwise). */
+function tip(text, btnHtml) {
+  return hasSL("sl-tooltip") ? '<sl-tooltip content="' + esc(text) + '" hoist>' + btnHtml + "</sl-tooltip>"
+    : btnHtml.replace("<button ", '<button title="' + esc(text) + '" ');
+}
+function iconBtn(icon, label, attrs, extra) {
+  return tip(label, '<button class="cl-btn cl-btn--ghost cl-ibtn' + (extra ? " " + extra : "") + '" aria-label="' + esc(label) + '" ' + attrs + ">" + ic(icon) + "</button>");
+}
+/** Empty state: icon, title, one line of help, optional action. */
+function blank(icon, title, text, action) {
+  return '<div class="cl-blank"><span class="cl-blank-i">' + ic(icon) + "</span><b>" + title + "</b>" +
+    (text ? "<p>" + text + "</p>" : "") + (action || "") + "</div>";
+}
+/** Teacher metric tile: label + icon on top, big number, one line of context. tone = ok | warn | bad | "" */
+function tTile(icon, label, value, sub, tone) {
+  return '<div class="cl-tile' + (tone ? " tone-" + tone : "") + '"><div class="cl-tile-top"><span class="cl-tile-l">' + label + "</span>" +
+    '<span class="cl-tile-i">' + ic(icon) + '</span></div><b class="cl-tile-v">' + value + "</b>" +
+    '<span class="cl-tile-s">' + sub + "</span></div>";
+}
 /** A metric tile: icon, big value, label. tone = ok | warn | bad | "" */
 function statTile(icon, value, label, tone) {
   return '<div class="cl-stat' + (tone ? " tone-" + tone : "") + '"><span class="cl-stat-i">' + icon + "</span>" +
     "<div><b>" + value + "</b><span>" + label + "</span></div></div>";
 }
 /** Initial-letter avatar, colour picked from the name so each student keeps theirs. */
-function avatar(name) {
+function avatar(name, cls) {
   const n = (name || "?").trim();
   let h = 0;
   for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 360;
-  return '<span class="cl-ava" style="--h:' + h + '">' + esc(n.charAt(0).toUpperCase()) + "</span>";
+  return '<span class="cl-ava' + (cls ? " " + cls : "") + '" style="--h:' + h + '" aria-hidden="true">' + esc(n.charAt(0).toUpperCase()) + "</span>";
 }
 function nameOf(u) { return (u.displayName || (u.email || "Student").split("@")[0]).trim(); }
 function toast(msg, bad) {
+  if (hasSL("sl-alert")) {
+    // /teacher: Shoelace toast stack (stacks, closable, pauses on hover)
+    const a = Object.assign(document.createElement("sl-alert"), { variant: bad ? "danger" : "success", closable: true, duration: bad ? 7000 : 3000 });
+    a.className = "cl-alert";
+    a.innerHTML = '<span slot="icon">' + ic(bad ? "circle-alert" : "circle-check") + "</span>";
+    a.append(String(msg).replace(/\s*✓$/, ""));
+    document.body.appendChild(a);
+    return a.toast();
+  }
   let t = $("#cl-toast");
   if (!t) { t = document.createElement("div"); t.id = "cl-toast"; document.body.appendChild(t); }
   t.textContent = msg;
@@ -87,7 +160,8 @@ async function busy(btn, label, fn) {
   const html = btn.innerHTML;
   btn.style.minWidth = btn.offsetWidth + "px";
   btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.classList.add("is-busy");
-  btn.innerHTML = '<span class="cl-spin" aria-hidden="true"></span>' + (label ? esc(label) : html);
+  const spin = hasSL("sl-spinner") ? '<sl-spinner class="cl-slspin" aria-hidden="true"></sl-spinner>' : '<span class="cl-spin" aria-hidden="true"></span>';
+  btn.innerHTML = spin + (btn.classList.contains("cl-ibtn") ? "" : label ? esc(label) : html);
   try { return await fn(); }
   finally {
     if (btn.isConnected) {
@@ -108,14 +182,27 @@ function skRows(n) {
     '<div class="sk-row"><span class="sk sk-ava"></span><div class="sk-grow">' + skLn(38 + (i * 17) % 28 + "%", 13) +
     skLn(22 + (i * 11) % 20 + "%", 10) + "</div>" + skLn("64px", 12) + "</div>").join("") + "</div>";
 }
+/* teacher: tabs, four metric tiles, then the students panel (name · homework chips · streak/done/avg) */
+function skTiles() {
+  return '<div class="cl-tiles">' + Array.from({ length: 4 }, () => '<div class="cl-tile sk-tile"><div class="cl-tile-top">' + skLn("84px", 10) +
+    '<span class="sk sk-ic"></span></div>' + skLn("58px", 28) + skLn("64%", 10) + "</div>").join("") + "</div>";
+}
+function skStudents(n) {
+  return '<div class="cl-panel sk-panel"><div class="cl-panel-h">' + skLn("150px", 20) + skLn("240px", 10) + "</div>" +
+    Array.from({ length: n }, (_, i) => '<div class="cl-srow sk-srow"><div class="cl-sid"><span class="sk sk-ava"></span><div class="sk-grow">' +
+      skLn(40 + (i * 17) % 30 + "%", 13) + skLn(58 + (i * 11) % 24 + "%", 10) + '</div></div><div class="cl-chips">' +
+      '<span class="sk sk-chip"></span>'.repeat(3 - (i % 2)) + '</div><div class="sk-meta">' + skLn("100%", 12) + "</div></div>").join("") + "</div>";
+}
 const SK = {
-  teacher: () => '<div class="sk-tabs">' + [104, 84, 150, 98].map((w) => skLn(w + "px", 16)).join("") + "</div>" + skStats(4) + skRows(5),
+  teacher: () => '<div class="sk-tabs">' + [92, 74, 76, 90].map((w) => skLn(w + "px", 16)).join("") + "</div>" + skTiles() + skStudents(5),
   student: () => '<div class="sk-hi">' + skLn("190px", 22) + "</div>" + skStats(3) + '<div class="sk-grid">' +
     Array.from({ length: 3 }, () => '<div class="cl-card sk-cardh">' + skLn("72%", 16) + skLn("48%", 10) + skLn("60%", 10) +
       '<span class="sk sk-btn" style="display:block"></span></div>').join("") + "</div>",
   detail: () => '<div class="sk-hi">' + skLn("120px", 12) + skLn("260px", 24) + "</div>" + skRows(3),
-  editor: () => '<div class="cl-card">' + skLn("60px", 10) + skLn("100%", 36) + skLn("140px", 10) + skLn("100%", 52) + "</div>" +
-    '<div class="cl-card">' + skLn("200px", 16) + skLn("100%", 36) + skRows(4) + "</div>",
+  editor: () => skLn("130px", 12) + '<div class="cl-edwrap"><div class="cl-panel cl-pad">' + skLn("180px", 22) + skLn("60px", 10) +
+    skLn("100%", 38) + skLn("140px", 10) + skLn("100%", 62) + skLn("60px", 10) + skLn("100%", 52) + skLn("100%", 52) + "</div>" +
+    '<div class="cl-panel cl-pad">' + skLn("200px", 18) + skLn("100%", 38) + skLn("80%", 28) +
+    Array.from({ length: 6 }, (_, i) => skLn(60 + (i * 13) % 35 + "%", 14)).join("") + "</div></div>",
 };
 function skeleton(root, kind) {
   root.setAttribute("aria-busy", "true");
@@ -631,6 +718,26 @@ const Reading = {
 };
 
 /* ================= TEACHER (/teacher) ================= */
+const TASK_IC = { read: "book-open", speak: "mic", words: "book-a" };
+const ST_ORDER = [["done", "Done"], ["part", "In progress"], ["todo", "Not started"], ["late", "Overdue"], ["future", "Upcoming"]];
+const SL_TAGS = ["sl-dialog", "sl-tooltip", "sl-alert", "sl-input", "sl-select", "sl-option", "sl-switch", "sl-spinner"];
+/* Form controls: Shoelace when it loaded, plain inputs otherwise (CDN blocked) — same ids, same values. */
+function dateIn(id, value, label) {
+  if (hasSL("sl-input")) return '<sl-input type="date" size="small" id="' + id + '" value="' + esc(value) + '"' + (label ? ' label="' + esc(label) + '"' : "") + "></sl-input>";
+  return '<label class="cl-field">' + (label ? "<span>" + esc(label) + "</span>" : "") + '<input type="date" class="cl-in" id="' + id + '" value="' + esc(value) + '"></label>';
+}
+function selectIn(id, value, opts, label) {
+  if (hasSL("sl-select")) return '<sl-select size="small" id="' + id + '" value="' + esc(value) + '"' + (label ? ' label="' + esc(label) + '"' : "") + ">" +
+    opts.map(([v, l]) => '<sl-option value="' + esc(v) + '">' + esc(l) + "</sl-option>").join("") + "</sl-select>";
+  return '<label class="cl-field">' + (label ? "<span>" + esc(label) + "</span>" : "") + '<select class="cl-in" id="' + id + '">' +
+    opts.map(([v, l]) => '<option value="' + esc(v) + '"' + (v === value ? " selected" : "") + ">" + esc(l) + "</option>").join("") + "</select></label>";
+}
+function switchIn(id, on, label) {
+  if (hasSL("sl-switch")) return '<sl-switch size="small" id="' + id + '"' + (on ? " checked" : "") + ">" + esc(label) + "</sl-switch>";
+  return '<label class="cl-chk"><input type="checkbox" id="' + id + '"' + (on ? " checked" : "") + "> " + esc(label) + "</label>";
+}
+const onChange = (el, fn) => { el.addEventListener(el.tagName.startsWith("SL-") ? "sl-change" : "change", fn); };
+
 const Teacher = {
   tab: "progress",
   async boot() {
@@ -647,12 +754,15 @@ const Teacher = {
         return;
       }
       this.me = me.data();
+      // Shoelace is imported in <head> alongside Firebase; give it a moment so the first paint already uses it
+      await Promise.race([Promise.all(SL_TAGS.map((t) => customElements.whenDefined(t))), new Promise((r) => setTimeout(r, 2500))]);
       await this.load();
     } catch (e) { fail(e); root.innerHTML = '<p class="cl-empty">Couldn\'t load. Please refresh.</p>'; return; }
     finally { root.removeAttribute("aria-busy"); }
-    const tabs = [["progress", "📊 Progress"], ["assign", "📅 Assign"], ["library", "📚 Homework library"], ["students", "👥 Students"]];
-    root.innerHTML = '<nav class="cl-tabs" id="cl-tabs">' +
-      tabs.map(([k, l]) => '<button data-tab="' + k + '">' + l + "</button>").join("") + "</nav>" +
+    const tabs = [["progress", "chart-column", "Progress"], ["assign", "calendar-plus", "Assign"], ["library", "library", "Library"], ["students", "users", "Students"]];
+    root.innerHTML = '<nav class="cl-tabs" id="cl-tabs" aria-label="Teacher dashboard">' +
+      tabs.map(([k, i, l]) => '<button data-tab="' + k + '">' + ic(i) + "<span>" + l + "</span>" +
+        (k === "library" || k === "students" ? '<span class="cl-count" data-count="' + k + '"></span>' : "") + "</button>").join("") + "</nav>" +
       '<div id="cl-pane"></div>';
     $$("#cl-tabs button").forEach((b) => b.addEventListener("click", () => this.show(b.getAttribute("data-tab"))));
     const h = location.hash.replace("#", "");
@@ -683,102 +793,127 @@ const Teacher = {
   show(tab) {
     this.tab = tab;
     history.replaceState(null, "", "#" + tab);
-    $$("#cl-tabs button").forEach((b) => b.classList.toggle("on", b.getAttribute("data-tab") === tab));
+    $$("#cl-tabs button").forEach((b) => {
+      const on = b.getAttribute("data-tab") === tab;
+      b.classList.toggle("on", on);
+      if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+    const cnt = { library: this.templates.length, students: this.students.length };
+    $$("[data-count]").forEach((el) => { const n = cnt[el.getAttribute("data-count")]; el.textContent = n || ""; el.hidden = !n; });
     const pane = $("#cl-pane");
     this["tab_" + tab](pane);
   },
   studentName(sid) { const s = this.students.find((x) => x.studentId === sid); return s ? s.name : "(left the class)"; },
   className(cid) { const c = this.classes.find((x) => x.id === cid); return c ? c.name : ""; },
+  bindTabLinks(pane) {
+    $$("[data-tab-go]", pane).forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); this.show(b.getAttribute("data-tab-go")); }));
+  },
 
   /* ---------- Progress ---------- */
   tab_progress(pane) {
     const cf = this.filterClass || "";
     const studs = this.students.filter((s) => !cf || s.classId === cf);
+    const mineAll = (sid) => this.asg.filter((a) => a.studentId === sid);
     const t = today();
-    const todays = this.asg.filter((a) => a.date === t && studs.some((s) => s.studentId === a.studentId));
+    const inClass = this.asg.filter((a) => studs.some((s) => s.studentId === a.studentId));
+    const todays = inClass.filter((a) => a.date === t);
     const todayDone = todays.filter((a) => status(a, this.subs[a.id]).st === "done").length;
-    const late = this.asg.filter((a) => studs.some((s) => s.studentId === a.studentId) && status(a, this.subs[a.id]).st === "late").length;
-    let h = '<div class="cl-toolbar">' + this.classSelect(cf) +
-      '<label class="cl-chk"><input type="checkbox" id="cl-fut"' + (this.showFuture ? " checked" : "") + "> Show upcoming</label></div>";
-    const allScores = this.asg.filter((a) => studs.some((s) => s.studentId === a.studentId))
-      .map((a) => status(a, this.subs[a.id])).filter((x) => x.st === "done" && x.score != null).map((x) => x.score);
+    const late = inClass.filter((a) => status(a, this.subs[a.id]).st === "late").length;
+    const allScores = inClass.map((a) => status(a, this.subs[a.id])).filter((x) => x.st === "done" && x.score != null).map((x) => x.score);
     const classAvg = allScores.length ? Math.round(allScores.reduce((a, b) => a + b, 0) / allScores.length) : null;
-    h += '<div class="cl-stats cl-stats4">' +
-      statTile("📅", todayDone + '<small> / ' + todays.length + "</small>", "today’s homework done", todays.length && todayDone === todays.length ? "ok" : "") +
-      statTile("⏰", late, "overdue", late ? "bad" : "") +
-      statTile("🎯", classAvg != null ? classAvg + "%" : "—", "average score", classAvg != null ? scoreCls(classAvg) === "good" ? "ok" : scoreCls(classAvg) === "ok" ? "warn" : "bad" : "") +
-      statTile("👥", studs.length, "students", "") + "</div>";
+    const avgTone = classAvg == null ? "" : { good: "ok", ok: "warn", bad: "bad" }[scoreCls(classAvg)];
+    const nCls = cf ? 1 : this.classes.length;
+    let h = '<div class="cl-tiles">' +
+      tTile("calendar-check", "Done today", todayDone + "<small>/" + todays.length + "</small>",
+        !todays.length ? "Nothing due today" : todayDone === todays.length ? "All finished" : (todays.length - todayDone) + " still to go",
+        todays.length && todayDone === todays.length ? "ok" : "") +
+      tTile("alarm-clock", "Overdue", late, late ? "Past their due date" : "Everyone’s on time", late ? "bad" : "") +
+      tTile("target", "Average score", classAvg != null ? classAvg + "<small>%</small>" : "—",
+        allScores.length ? "Across " + allScores.length + " finished" : "No finished homework yet", avgTone) +
+      tTile("users", "Students", studs.length, nCls === 1 ? esc(cf ? this.className(cf) : this.classes[0].name) : "In " + nCls + " classes", "") + "</div>";
+    h += '<section class="cl-panel"><header class="cl-panel-h"><div class="cl-panel-t"><h2 class="cl-h">Students <span class="zh">学生</span></h2>' +
+      '<div class="cl-legend">' + ST_ORDER.map(([k, l]) => '<span class="cl-lg st-' + k + '"><i></i>' + l + "</span>").join("") + "</div></div>" +
+      '<div class="cl-panel-tools">' + this.classSelect(cf) + switchIn("cl-fut", this.showFuture, "Show upcoming") + "</div></header>";
     if (!studs.length) {
-      h += '<div class="cl-empty">No students yet. Share your invite link from the <a href="#students" data-tab-go="students">Students</a> tab.</div>';
+      h += blank("user-plus", "No students yet", "Send your invite link — students show up here as soon as they join.",
+        '<a class="cl-btn" href="#students" data-tab-go="students">' + ic("link") + "Get the invite link</a>");
+    } else {
+      h += '<div class="cl-shdr" aria-hidden="true"><span>Student</span><span>Homework, newest first</span>' +
+        '<span class="cl-smeta"><span>Streak</span><span>Done</span><span>Avg</span></span></div>';
+      studs.forEach((s) => {
+        const all = mineAll(s.studentId);
+        const mine = all.filter((a) => this.showFuture || a.date <= t)
+          .sort((x, y) => y.date.localeCompare(x.date) || (x.title || "").localeCompare(y.title || ""));
+        const sts = all.map((a) => status(a, this.subs[a.id]));
+        const scs = sts.filter((x) => x.st === "done" && x.score != null).map((x) => x.score);
+        const avg = scs.length ? Math.round(scs.reduce((a, b) => a + b, 0) / scs.length) : null;
+        const nDone = sts.filter((x) => x.st === "done").length;
+        const nDue = all.filter((a) => a.date <= t).length;
+        const streak = hwStreak(all, this.subs);
+        h += '<div class="cl-srow"><div class="cl-sid">' + avatar(s.name) +
+          '<div class="cl-sname"><b>' + esc(s.name) + "</b><span>" + (s.email ? esc(s.email) : "") + "</span></div></div>" +
+          '<div class="cl-chips">' + (mine.length ? mine.slice(0, 40).map((a) => {
+            const st = status(a, this.subs[a.id]);
+            const v = st.st === "done" ? (st.score != null ? st.score + "%" : ic("check")) : st.st === "future" ? "—" : st.pct + "%";
+            return '<button class="cl-chip st-' + st.st + '" data-a="' + a.id + '" title="' + esc(a.title + " · " + ST_LABEL[st.st]) + '">' +
+              '<span class="cl-chip-d">' + nice(a.date) + '</span><span class="cl-chip-v">' + v + "</span></button>";
+          }).join("") : '<span class="cl-muted">No homework yet</span>') + "</div>" +
+          '<div class="cl-smeta">' +
+          '<span class="cl-m cl-m-streak' + (streak ? " on" : "") + '" title="Homework streak: days in a row with everything done">' + ic("flame") + "<b>" + streak + "</b></span>" +
+          '<span class="cl-m cl-m-done" title="Finished / assigned so far"><span><b>' + nDone + "</b>/" + nDue + "</span>" +
+          '<i class="cl-mbar"><i style="width:' + (nDue ? Math.round(nDone * 100 / nDue) : 0) + '%"></i></i></span>' +
+          '<span class="cl-m cl-m-avg" title="Average score">' + (avg != null ? '<span class="cl-score sc-' + scoreCls(avg) + '">' + avg + "%</span>" : '<span class="cl-dash">—</span>') + "</span>" +
+          "</div></div>";
+      });
     }
-    h += '<div class="cl-sec"><h2 class="cl-h">Students <span class="zh">学生</span></h2><div class="cl-legend"><span class="cl-chip st-done">done</span><span class="cl-chip st-part">in progress</span>' +
-      '<span class="cl-chip st-todo">not started</span><span class="cl-chip st-late">overdue</span><span class="cl-chip st-future">upcoming</span></div></div>';
-    studs.forEach((s) => {
-      const mine = this.asg.filter((a) => a.studentId === s.studentId && (this.showFuture || a.date <= t))
-        .sort((x, y) => y.date.localeCompare(x.date) || (x.title || "").localeCompare(y.title || ""));
-      const all = this.asg.filter((a) => a.studentId === s.studentId);
-      const scs = all.map((a) => status(a, this.subs[a.id])).filter((x) => x.st === "done" && x.score != null).map((x) => x.score);
-      const avg = scs.length ? Math.round(scs.reduce((a, b) => a + b, 0) / scs.length) : null;
-      const nDone = all.filter((a) => status(a, this.subs[a.id]).st === "done").length;
-      const nDue = all.filter((a) => a.date <= t).length;
-      h += '<div class="cl-srow"><div class="cl-shead">' + avatar(s.name) +
-        '<div class="cl-sname"><b>' + esc(s.name) + "</b><span>" + (s.email ? esc(s.email) : "") + "</span></div>" +
-        '<div class="cl-smeta">' +
-        '<span class="cl-mtile" title="Homework streak">🔥 <b>' + hwStreak(all, this.subs) + "</b></span>" +
-        '<span class="cl-mtile" title="Finished / assigned so far"><span><b>' + nDone + "/" + nDue + "</b> done</span>" +
-        '<i class="cl-mbar"><i style="width:' + (nDue ? Math.round(nDone * 100 / nDue) : 0) + '%"></i></i></span>' +
-        (avg != null ? '<span class="cl-score sc-' + scoreCls(avg) + '" title="Average score">' + avg + "%</span>" : "") +
-        "</div></div>" +
-        '<div class="cl-chips">' + (mine.length ? mine.slice(0, 40).map((a) => {
-          const st = status(a, this.subs[a.id]);
-          return '<button class="cl-chip st-' + st.st + '" data-a="' + a.id + '" title="' + esc(a.title) + '">' +
-            '<span class="cl-chip-d">' + nice(a.date) + "</span>" +
-            '<span class="cl-chip-v">' + (st.st === "done" ? (st.score != null ? st.score + "%" : "✓") : st.st === "future" ? "—" : st.pct + "%") + "</span></button>";
-        }).join("") : '<span class="cl-muted">No homework yet</span>') + "</div></div>";
-    });
+    h += "</section>";
     pane.innerHTML = h;
     this.bindClassSelect(pane, () => this.tab_progress(pane));
     const fut = $("#cl-fut", pane);
-    fut.addEventListener("change", () => { this.showFuture = fut.checked; this.tab_progress(pane); });
+    onChange(fut, () => { this.showFuture = fut.checked; this.tab_progress(pane); });
     $$("[data-a]", pane).forEach((b) => b.addEventListener("click", () => this.detail(b.getAttribute("data-a"))));
-    $$("[data-tab-go]", pane).forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); this.show(b.getAttribute("data-tab-go")); }));
+    this.bindTabLinks(pane);
   },
   classSelect(cur) {
     if (this.classes.length < 2) return "";
-    return '<select class="cl-in cl-sel" id="cl-cls"><option value="">All classes</option>' +
-      this.classes.map((c) => '<option value="' + c.id + '"' + (c.id === cur ? " selected" : "") + ">" + esc(c.name) + "</option>").join("") + "</select>";
+    return selectIn("cl-cls", cur || "all", [["all", "All classes"]].concat(this.classes.map((c) => [c.id, c.name])));
   },
   bindClassSelect(pane, redraw) {
     const s = $("#cl-cls", pane);
-    if (s) s.addEventListener("change", () => { this.filterClass = s.value; redraw(); });
+    if (s) onChange(s, () => { this.filterClass = s.value === "all" ? "" : s.value; redraw(); });
   },
+
+  /* ---------- assignment detail (dialog) ---------- */
   detail(aid) {
     const a = this.asg.find((x) => x.id === aid);
     const sub = this.subs[aid] || { tasks: {} };
     const st = status(a, sub);
-    let h = '<div class="cl-mhead"><div><div class="cl-mk">' + esc(this.studentName(a.studentId)) + " · " + nice(a.date, true) +
-      (a.due ? " · due " + nice(a.due) : "") + "</div><h2>" + esc(a.title) + "</h2></div>" +
-      '<button class="cl-x" data-close>✕</button></div>' +
-      '<div class="cl-dsub"><span class="cl-tag t-' + st.st + '">' + ST_LABEL[st.st] + "</span> " + st.nDone + "/" + st.n + " tasks" +
-      (st.score != null ? " · score <b>" + st.score + "%</b>" : "") +
-      (sub.completedAt ? " · finished " + nice(sub.completedAt.slice(0, 10)) + " " + sub.completedAt.slice(11, 16) + " UTC" : "") + "</div>";
+    const label = '<span class="cl-dlg-k">' + avatar(this.studentName(a.studentId), "sm") + esc(this.studentName(a.studentId)) +
+      '<span class="cl-dot"></span>' + nice(a.date, true) + (a.due ? '<span class="cl-dot"></span>due ' + nice(a.due) : "") + "</span>" +
+      '<span class="cl-dlg-t">' + esc(a.title) + "</span>";
+    let h = '<div class="cl-dsum"><span class="cl-badge st-' + st.st + '">' + ST_LABEL[st.st] + "</span>" +
+      '<span class="cl-dsum-i"><span><b>' + st.nDone + "</b>/" + st.n + " tasks</span></span>" +
+      (st.score != null ? '<span class="cl-dsum-i">Score <span class="cl-score sc-' + scoreCls(st.score) + '">' + st.score + "%</span></span>" : "") +
+      (sub.completedAt ? '<span class="cl-dsum-i cl-muted">' + ic("clock") + "Finished " + nice(sub.completedAt.slice(0, 10)) + " " + sub.completedAt.slice(11, 16) + " UTC</span>" : "") + "</div>";
     a.tasks.forEach((t, i) => {
       const r = (sub.tasks || {})[i];
       const sc = taskScore(t, r);
+      const ok = taskDone(t, r);
       const nRec = t.type === "speak" ? t.sents.filter((j) => r && r.items && r.items[j]).length : 0;
-      h += '<div class="cl-dtask"><div class="cl-dtask-h">' + TASK_ICON[t.type] + " <b>" + esc(taskLabel(t)) + "</b>" +
+      h += '<section class="cl-dtask"><div class="cl-dtask-h"><span class="cl-ti' + (ok ? " ok" : "") + '">' + ic(ok ? "check" : TASK_IC[t.type]) + "</span>" +
+        "<b>" + esc(taskLabel(t)) + "</b>" +
         (t.type === "speak" && nRec < t.sents.length ? '<span class="cl-muted">' + nRec + "/" + t.sents.length + " recorded</span>" : "") +
-        (sc != null ? '<span class="cl-score sc-' + scoreCls(sc) + '">' + sc + "%</span>" : '<span class="cl-muted">not done</span>') + "</div>";
+        (sc != null ? '<span class="cl-score sc-' + scoreCls(sc) + '">' + sc + "%</span>" : '<span class="cl-badge st-todo">Not done</span>') + "</div>";
       if (t.type === "read" && r && t.quiz && r.picks) {
         h += '<ol class="cl-qa">' + t.quiz.map((q, qi) => {
-          const p = r.picks[qi], ok = p === q.c;
-          return "<li class=\"" + (ok ? "ok" : "bad") + "\">" + esc(q.q) + " <span>" + (ok ? "✓ " : "✗ ") + esc(q.a[p] != null ? q.a[p] : "—") +
-            (ok ? "" : " <i>(answer: " + esc(q.a[q.c]) + ")</i>") + "</span></li>";
+          const p = r.picks[qi], ok2 = p === q.c;
+          return '<li class="' + (ok2 ? "ok" : "bad") + '"><span class="cl-qa-q">' + esc(q.q) + '</span><span class="cl-qa-a">' + ic(ok2 ? "check" : "x") +
+            esc(q.a[p] != null ? q.a[p] : "—") + (ok2 ? "" : " <i>· answer: " + esc(q.a[q.c]) + "</i>") + "</span></li>";
         }).join("") + "</ol>";
       }
       if (t.type === "words" && r) {
         h += '<p class="cl-dline">' + r.correct + " / " + r.total + " correct" + (r.tries > 1 ? " · " + r.tries + " tries" : "") +
-          (r.wrong && r.wrong.length ? " · missed: <b>" + r.wrong.map(esc).join("、") + "</b>" : "") + "</p>";
+          (r.wrong && r.wrong.length ? " · missed <b>" + r.wrong.map(esc).join("、") + "</b>" : "") + "</p>";
       }
       if (t.type === "speak") {
         h += '<div class="cl-sents">' + t.sents.map((si, k) => {
@@ -786,22 +921,23 @@ const Teacher = {
           const bad = it && it.bad && it.bad.length ? '<div class="cl-bad">' + it.bad.map((b) =>
             '<span title="' + esc(b.kind) + '">' + esc(b.zh) + " <i>" + esc(b.py) + "</i></span>").join("") + "</div>" : "";
           return '<div class="cl-sent"><div class="cl-sent-t">' + esc(t.lines[k] || "") + "</div>" +
-            '<div class="cl-sent-a"><button class="cl-play" data-ref="' + esc(t.slug + "/" + si) + '" title="Model audio">▶ model</button>' +
-            (it && it.rec ? '<button class="cl-play cl-play-s" data-rec="' + esc(it.rec) + '">▶ student</button>' : "") +
+            '<div class="cl-sent-a"><button class="cl-play" data-ref="' + esc(t.slug + "/" + si) + '">' + ic("volume-2") + "Model</button>" +
+            (it && it.rec ? '<button class="cl-play cl-play-s" data-rec="' + esc(it.rec) + '">' + ic("play") + "Student</button>" : "") +
             (it ? '<span class="cl-score sc-' + scoreCls(it.score) + '">' + it.score + "</span>" +
               '<span class="cl-muted">tones ' + (it.tone != null ? it.tone : "–") + " · sounds " + (it.phone != null ? it.phone : "–") +
-              (it.tries > 1 ? " · " + it.tries + " tries" : "") + "</span>" : '<span class="cl-muted">not recorded</span>') +
+              (it.tries > 1 ? " · " + it.tries + " tries" : "") + "</span>" : '<span class="cl-muted">Not recorded</span>') +
             "</div>" + bad + "</div>";
         }).join("") + "</div>";
       }
-      h += "</div>";
+      h += "</section>";
     });
-    h += '<div class="cl-fbbox"><label>💬 Comment for the student</label>' +
+    h += '<div class="cl-fbbox"><label class="cl-lbl" for="cl-fb">' + ic("message-square") + "Comment for the student</label>" +
       '<textarea class="cl-in" id="cl-fb" rows="3" placeholder="Great tones today! Watch out for 是 (shì)…">' + esc(a.feedback || "") + "</textarea>" +
-      '<div class="cl-mbtns"><button class="tb-play" id="cl-fb-save">Save comment</button>' +
-      '<label class="cl-inl">Date <input type="date" class="cl-in" id="cl-date" value="' + a.date + '"></label>' +
-      '<button class="tbtn cl-danger" id="cl-del">Delete</button></div></div>';
-    const m = this.modal(h);
+      '<div class="cl-fbbtn"><span class="cl-muted">The student sees this on their homework.</span>' +
+      '<button class="cl-btn cl-btn--primary" id="cl-fb-save">Save comment</button></div></div>';
+    const foot = '<div class="cl-dlg-f">' + dateIn("cl-date", a.date, "") + '<span class="cl-muted cl-dlg-fh">Move to another day</span>' +
+      '<button class="cl-btn cl-btn--ghost cl-btn--danger" id="cl-del">' + ic("trash-2") + 'Delete<span class="cl-hide-sm">&nbsp;homework</span></button></div>';
+    const m = this.modal(label, h, foot);
     $$("[data-ref]", m).forEach((b) => b.addEventListener("click", () => playUrl(ROOT + "audio/" + b.getAttribute("data-ref") + ".mp3")));
     $$("[data-rec]", m).forEach((b) => b.addEventListener("click", () => playRec(b.getAttribute("data-rec"), b)));
     const fbBtn = $("#cl-fb-save", m);
@@ -809,15 +945,17 @@ const Teacher = {
       try {
         const fb = $("#cl-fb", m).value.trim();
         await updateDoc(doc(db(), "assignments", aid), { feedback: fb, feedbackAt: new Date().toISOString() });
-        a.feedback = fb; toast("Comment saved ✓");
+        a.feedback = fb; toast("Comment saved");
       } catch (e) { fail(e); }
     }));
-    $("#cl-date", m).addEventListener("change", async (e) => {
-      const el = e.target;
+    const dateEl = $("#cl-date", m);
+    onChange(dateEl, async () => {
+      const el = dateEl;
+      if (!el.value || el.value === a.date) return;
       el.disabled = true; el.classList.add("is-busy");
       try {
         await updateDoc(doc(db(), "assignments", aid), { date: el.value });
-        a.date = el.value; toast("Date changed ✓"); this.show(this.tab);
+        a.date = el.value; toast("Moved to " + nice(a.date, true)); this.show(this.tab);
       } catch (err) { fail(err); }
       finally { el.disabled = false; el.classList.remove("is-busy"); }
     });
@@ -831,20 +969,34 @@ const Teacher = {
           if (this.subs[aid]) b.delete(doc(db(), "submissions", aid));
           await b.commit();
           this.asg = this.asg.filter((x) => x.id !== aid);
-          m.remove(); toast("Deleted"); this.show(this.tab);
+          m.close(); toast("Deleted"); this.show(this.tab);
         } catch (e) { fail(e); }
       });
     });
   },
-  modal(html) {
+  /** Dialog: Shoelace sl-dialog (focus trap, Esc, overlay click); a plain overlay if Shoelace didn't load. */
+  modal(labelHtml, bodyHtml, footHtml) {
+    if (hasSL("sl-dialog")) {
+      const d = document.createElement("sl-dialog");
+      d.className = "cl-dialog";
+      d.innerHTML = '<div slot="label" class="cl-dlg-h">' + labelHtml + "</div>" + bodyHtml + '<div slot="footer">' + footHtml + "</div>";
+      document.body.appendChild(d);
+      // nested Shoelace parts (tooltip, select, input) fire their own sl-after-hide — only remove on the dialog's
+      d.addEventListener("sl-after-hide", (e) => { if (e.target === d) d.remove(); });
+      d.close = () => d.hide();
+      requestAnimationFrame(() => d.show());
+      return d;
+    }
     const m = document.createElement("div");
     m.className = "cl-modal";
-    m.innerHTML = '<div class="cl-mbox">' + html + "</div>";
+    m.innerHTML = '<div class="cl-mbox" role="dialog" aria-modal="true"><div class="cl-mhead"><div class="cl-dlg-h">' + labelHtml + "</div>" +
+      '<button class="cl-btn cl-btn--ghost cl-ibtn" data-close aria-label="Close">' + ic("x") + "</button></div>" +
+      '<div class="cl-mbody">' + bodyHtml + '</div><div class="cl-mfoot">' + footHtml + "</div></div>";
     document.body.appendChild(m);
-    const close = () => { m.remove(); document.removeEventListener("keydown", onKey); };
-    const onKey = (e) => { if (e.key === "Escape") close(); };
+    const onKey = (e) => { if (e.key === "Escape") m.close(); };
+    m.close = () => { m.remove(); document.removeEventListener("keydown", onKey); };
     document.addEventListener("keydown", onKey);
-    m.addEventListener("click", (e) => { if (e.target === m || e.target.closest("[data-close]")) close(); });
+    m.addEventListener("click", (e) => { if (e.target === m || e.target.closest("[data-close]")) m.close(); });
     return m;
   },
 
@@ -855,26 +1007,30 @@ const Teacher = {
       const code = c.code;
       const link = location.origin + "/homework?join=" + code;
       const studs = this.students.filter((s) => s.classId === c.id);
-      h += '<section class="cl-card cl-class"><div class="cl-class-h"><h2>' + esc(c.name) + "</h2>" +
-        '<button class="tbtn" data-rename="' + c.id + '">Rename</button></div>' +
-        '<div class="cl-invite"><div><div class="cl-mk">Invite link — send it to your students</div>' +
-        '<div class="cl-link">' + esc(link) + "</div>" +
-        '<div class="cl-mk">or code <b class="cl-code">' + esc(code) + "</b></div></div>" +
-        '<div class="cl-invite-b"><button class="tb-play" data-copy="' + esc(link) + '">Copy link</button>' +
-        '<button class="tbtn" data-newcode="' + c.id + '" title="The old link stops working">New code</button></div></div>' +
+      h += '<section class="cl-panel cl-class"><header class="cl-panel-h"><div class="cl-panel-t"><h2 class="cl-h">' + esc(c.name) + "</h2>" +
+        '<span class="cl-sub">' + studs.length + " student" + (studs.length === 1 ? "" : "s") + "</span></div>" +
+        '<div class="cl-panel-tools"><button class="cl-btn cl-btn--sm" data-rename="' + c.id + '">' + ic("pencil") + "Rename</button></div></header>" +
+        '<div class="cl-invite"><div class="cl-invite-h"><span class="cl-ti">' + ic("link") + "</span><div><b>Invite link</b>" +
+        "<span>Send it to your students — they sign in and join with one tap.</span></div></div>" +
+        '<div class="cl-invite-row"><div class="cl-linkbox" title="' + esc(link) + '">' + esc(link) + "</div>" +
+        '<button class="cl-btn cl-btn--primary" data-copy="' + esc(link) + '">' + ic("copy") + "Copy link</button></div>" +
+        '<div class="cl-invite-code"><span>or share the code</span><b class="cl-code">' + esc(code) + "</b>" +
+        tip("Make a new code — the old link and code stop working", '<button class="cl-btn cl-btn--ghost cl-btn--sm" data-newcode="' + c.id + '">' + ic("refresh-cw") + "New code</button>") +
+        "</div></div>" +
         (studs.length ? '<div class="cl-roster">' + studs.map((s) => {
           const all = this.asg.filter((a) => a.studentId === s.studentId);
           const last = Object.values(this.subs).filter((x) => x.studentId === s.studentId).map((x) => x.updated).sort().pop();
-          return '<div class="cl-rrow"><div class="cl-rname"><b>' + esc(s.name) + "</b><small>" + esc(s.email) + "</small></div>" +
-            '<div class="cl-rmeta">' + all.length + " homework · " + (last ? "active " + nice(last.slice(0, 10)) : "joined " + nice(s.joined.slice(0, 10))) + "</div>" +
-            '<div class="cl-rbtn"><button class="tbtn" data-sname="' + s.id + '">Rename</button>' +
-            '<button class="tbtn cl-danger" data-remove="' + s.id + '">Remove</button></div></div>';
-        }).join("") + "</div>" : '<p class="cl-muted">No students in this class yet.</p>') + "</section>";
+          return '<div class="cl-rrow"><div class="cl-sid">' + avatar(s.name) + '<div class="cl-sname"><b>' + esc(s.name) + "</b><span>" + esc(s.email) + "</span></div></div>" +
+            '<div class="cl-rmeta"><span>' + ic("book-open") + all.length + " homework</span><span>" + ic("clock") +
+            (last ? "Active " + nice(last.slice(0, 10)) : "Joined " + nice(s.joined.slice(0, 10))) + "</span></div>" +
+            '<div class="cl-rbtn">' + iconBtn("pencil", "Rename " + s.name, 'data-sname="' + s.id + '"') +
+            iconBtn("user-minus", "Remove from class", 'data-remove="' + s.id + '"', "cl-btn--danger") + "</div></div>";
+        }).join("") + "</div>" : blank("user-plus", "No students in this class yet", "Copy the invite link above and send it to them.")) + "</section>";
     });
-    h += '<button class="tbtn" id="cl-newclass">+ New class</button>';
+    h += '<button class="cl-btn" id="cl-newclass">' + ic("plus") + "New class</button>";
     pane.innerHTML = h;
     $$("[data-copy]", pane).forEach((b) => b.addEventListener("click", async () => {
-      try { await navigator.clipboard.writeText(b.getAttribute("data-copy")); toast("Link copied ✓"); }
+      try { await navigator.clipboard.writeText(b.getAttribute("data-copy")); toast("Link copied"); }
       catch (e) { prompt("Copy this link:", b.getAttribute("data-copy")); }
     }));
     $$("[data-rename]", pane).forEach((b) => b.addEventListener("click", async () => {
@@ -917,7 +1073,7 @@ const Teacher = {
       const s = this.students.find((x) => x.id === b.getAttribute("data-remove"));
       if (!confirm("Remove " + s.name + " from the class? Their past homework stays in your records.")) return;
       return busy(b, "Removing…", async () => {
-        try { await deleteDoc(doc(db(), "enrollments", s.id)); this.students = this.students.filter((x) => x !== s); this.tab_students(pane); }
+        try { await deleteDoc(doc(db(), "enrollments", s.id)); this.students = this.students.filter((x) => x !== s); this.show("students"); }
         catch (e) { fail(e); }
       });
     }));
@@ -939,17 +1095,26 @@ const Teacher = {
 
   /* ---------- Library (templates) ---------- */
   tab_library(pane) {
-    let h = '<div class="cl-toolbar"><button class="tb-play" id="cl-newtpl">+ New homework</button>' +
-      '<span class="cl-muted">Build homework once, assign it to anyone, any day.</span></div>';
-    if (!this.templates.length) h += '<div class="cl-empty">Your library is empty. Make your first homework — pick a reading, then choose reading + quiz, read-aloud sentences and a word quiz.</div>';
+    let h = '<div class="cl-pagebar"><div><h2 class="cl-h">Homework library <span class="zh">作业库</span></h2>' +
+      '<p class="cl-muted">Build homework once, assign it to anyone, any day.</p></div>' +
+      '<button class="cl-btn cl-btn--primary" id="cl-newtpl">' + ic("plus") + "New homework</button></div>";
+    if (!this.templates.length) {
+      h += '<div class="cl-panel">' + blank("library", "Your library is empty",
+        "Make your first homework: pick a reading, then choose reading + quiz, read-aloud sentences and a word quiz.") + "</div>";
+    }
     h += '<div class="cl-tpls">' + this.templates.map((t, i) => {
       const used = this.asg.filter((a) => a.templateId === t.id).length;
-      return '<div class="cl-card cl-tpl"><div class="cl-tpl-n">' + (i + 1) + "</div><div class=\"cl-tpl-b\"><b>" + esc(t.title) + "</b>" +
-        '<div class="cl-tpl-tasks">' + t.tasks.map((x) => TASK_ICON[x.type] + " " + esc(taskLabel(x))).join("<br>") + "</div>" +
-        '<div class="cl-muted">' + (used ? "Assigned " + used + "×" : "Not assigned yet") + "</div></div>" +
-        '<div class="cl-tpl-btn"><button class="tbtn" data-edit="' + t.id + '">Edit</button>' +
-        '<button class="tbtn" data-dup="' + t.id + '">Copy</button>' +
-        '<button class="tbtn cl-danger" data-deltpl="' + t.id + '">Delete</button></div></div>';
+      const lv = Array.from(new Set(t.tasks.map((x) => x.level).filter(Boolean)));
+      return '<article class="cl-tpl"><header class="cl-tpl-h"><span class="cl-tpl-n">' + (i + 1) + '</span><div class="cl-tpl-hb">' +
+        '<b class="cl-tpl-t">' + esc(t.title) + "</b>" +
+        '<span class="cl-tpl-m">' + lv.map((l) => '<span class="cl-lvb l' + l + '">HSK ' + l + "</span>").join("") +
+        t.tasks.length + " task" + (t.tasks.length === 1 ? "" : "s") + "</span></div></header>" +
+        (t.note ? '<p class="cl-tpl-note">' + esc(t.note) + "</p>" : "") +
+        '<ul class="cl-tpl-tasks">' + t.tasks.map((x) => "<li>" + ic(TASK_IC[x.type]) + "<span>" + esc(taskLabel(x)) + "</span></li>").join("") + "</ul>" +
+        '<footer class="cl-tpl-f"><span class="cl-used' + (used ? "" : " none") + '">' + ic("calendar") + (used ? "Assigned " + used + "×" : "Not assigned yet") + "</span>" +
+        '<div class="cl-tpl-btn"><button class="cl-btn cl-btn--sm" data-edit="' + t.id + '">' + ic("pencil") + "Edit</button>" +
+        iconBtn("copy", "Duplicate", 'data-dup="' + t.id + '"') +
+        iconBtn("trash-2", "Delete", 'data-deltpl="' + t.id + '"', "cl-btn--danger") + "</div></footer></article>";
     }).join("") + "</div>";
     pane.innerHTML = h;
     $("#cl-newtpl", pane).addEventListener("click", () => this.editor(null));
@@ -960,14 +1125,14 @@ const Teacher = {
       const c = Object.assign({}, t, { title: t.title + " (copy)", created: new Date().toISOString(), order: this.templates.length + 1 });
       delete c.id;
       return busy(b, "Copying…", async () => {
-        try { await setDoc(ref, c); this.templates.push(Object.assign({ id: ref.id }, c)); this.tab_library(pane); } catch (e) { fail(e); }
+        try { await setDoc(ref, c); this.templates.push(Object.assign({ id: ref.id }, c)); this.show("library"); toast("Duplicated"); } catch (e) { fail(e); }
       });
     }));
     $$("[data-deltpl]", pane).forEach((b) => b.addEventListener("click", async () => {
       const t = this.templates.find((x) => x.id === b.getAttribute("data-deltpl"));
       if (!confirm("Delete “" + t.title + "” from your library? Homework already assigned stays.")) return;
       return busy(b, "Deleting…", async () => {
-        try { await deleteDoc(doc(db(), "templates", t.id)); this.templates = this.templates.filter((x) => x !== t); this.tab_library(pane); }
+        try { await deleteDoc(doc(db(), "templates", t.id)); this.templates = this.templates.filter((x) => x !== t); this.show("library"); }
         catch (e) { fail(e); }
       });
     }));
@@ -983,37 +1148,41 @@ const Teacher = {
     let level = 0, q = "", pick = null;
     const self = this;
     function draw() {
-      let h = '<a class="cl-back" href="#library" id="cl-ed-back">← Homework library</a>' +
-        '<div class="cl-card cl-ed"><label class="cl-lbl">Title</label><input class="cl-in" id="cl-ed-title" value="' + esc(draft.title) + '">' +
-        '<label class="cl-lbl">Note to students <span class="cl-muted">(optional)</span></label>' +
+      let h = '<a class="cl-back" href="#library" id="cl-ed-back">' + ic("arrow-left") + "Homework library</a>" +
+        '<div class="cl-edwrap"><section class="cl-panel cl-pad cl-ed"><h2 class="cl-h">' + (tpl ? "Edit homework" : "New homework") + "</h2>" +
+        '<label class="cl-lbl" for="cl-ed-title">Title</label><input class="cl-in" id="cl-ed-title" value="' + esc(draft.title) + '">' +
+        '<label class="cl-lbl" for="cl-ed-note">Note to students <span class="cl-opt-l">optional</span></label>' +
         '<textarea class="cl-in" id="cl-ed-note" rows="2" placeholder="e.g. Focus on the tones of 是 and 十">' + esc(draft.note) + "</textarea>" +
-        '<label class="cl-lbl">Tasks</label><div class="cl-ed-tasks">' +
-        (draft.tasks.length ? draft.tasks.map((t, i) => '<div class="cl-ed-task"><span>' + TASK_ICON[t.type] + " " + esc(taskLabel(t)) +
-          (t.type === "speak" ? '<small>' + t.lines.map(esc).join(" / ") + "</small>" : "") +
+        '<div class="cl-lbl">Tasks <span class="cl-count">' + draft.tasks.length + "</span></div>" + '<div class="cl-ed-tasks">' +
+        (draft.tasks.length ? draft.tasks.map((t, i) => '<div class="cl-ed-task"><span class="cl-ti">' + ic(TASK_IC[t.type]) + "</span>" +
+          '<span class="cl-ed-lbl">' + esc(taskLabel(t)) +
+          (t.type === "speak" ? "<small>" + t.lines.map(esc).join(" / ") + "</small>" : "") +
           (t.type === "words" ? "<small>" + t.words.map((w) => esc(w.z)).join("、") + "</small>" : "") + "</span>" +
-          '<span class="cl-ed-tb"><button class="tbtn" data-up="' + i + '"' + (i ? "" : " disabled") + ">↑</button>" +
-          '<button class="tbtn" data-rm="' + i + '">✕</button></span></div>').join("")
-          : '<p class="cl-muted">No tasks yet — add some from a reading below.</p>') + "</div>" +
-        '<div class="cl-mbtns"><button class="tb-play" id="cl-ed-save">' + (tpl ? "Save changes" : "Save to library") + "</button>" +
-        (tpl ? '<span class="cl-muted">Changes apply to homework you assign from now on.</span>' : "") + "</div></div>";
-      h += '<div class="cl-card cl-pick"><h3>Add tasks from a reading</h3>';
+          '<span class="cl-ed-act">' + iconBtn("arrow-up", "Move up", 'data-up="' + i + '"' + (i ? "" : " disabled")) +
+          iconBtn("x", "Remove task", 'data-rm="' + i + '"') + "</span></div>").join("")
+          : '<div class="cl-ed-none">' + ic("book-open") + "No tasks yet — pick a reading on the " + '<span class="cl-only-wide">right</span><span class="cl-only-narrow">next panel</span>' + ".</div>") + "</div>" +
+        '<div class="cl-ed-save"><button class="cl-btn cl-btn--primary" id="cl-ed-save">' + (tpl ? "Save changes" : "Save to library") + "</button>" +
+        (tpl ? '<span class="cl-muted">Changes apply to homework you assign from now on.</span>' : "") + "</div></section>";
+      h += '<section class="cl-panel cl-pad cl-pick"><h3 class="cl-h3">Add tasks from a reading</h3>';
       if (!pick) {
-        h += '<div class="cl-toolbar"><input class="cl-in" id="cl-q" placeholder="Search readings (中文 or English)" value="' + esc(q) + '">' +
-          '<div class="cl-lv">' + [0, 1, 2, 3, 4, 5, 6].map((l) => '<button class="lvl-chip' + (l === level ? " on" : "") + '" data-lv="' + l + '">' +
-            (l ? "HSK " + l : "All") + "</button>").join("") + "</div></div>";
+        h += '<div class="cl-search">' + ic("search") + '<input class="cl-in" id="cl-q" placeholder="Search readings (中文 or English)" value="' + esc(q) + '" autocomplete="off"></div>' +
+          '<div class="cl-lv">' + [0, 1, 2, 3, 4, 5, 6].map((l) => '<button class="cl-lvc' + (l === level ? " on" : "") + '" data-lv="' + l + '">' +
+            (l ? "HSK " + l : "All") + "</button>").join("") + "</div>";
         h += '<div class="cl-res">' + resHtml() + "</div>";
       } else {
         const t = bySlug[pick];
-        h += '<div class="cl-pickh"><button class="tbtn" id="cl-unpick">← Back</button><b>' + esc(t.z) + "</b> " + esc(t.e) +
-          ' <a href="' + ROOT + "texts/" + t.s + '" target="_blank" rel="noopener">Open ↗</a></div>' +
-          '<label class="cl-opt"><input type="checkbox" id="cl-o-read" checked> 📖 <b>Read + quiz</b> <span class="cl-muted">(' + (t.q.length ? t.q.length + " questions" : "no quiz — student marks it read") + ")</span></label>" +
-          '<label class="cl-opt"><input type="checkbox" id="cl-o-speak" checked> 🎙️ <b>Read aloud</b> <span class="cl-muted">— pick sentences (scored + recorded)</span></label>' +
-          '<div class="cl-optl" id="cl-o-sents">' + t.x.map((z, i) => '<label><input type="checkbox" value="' + i + '"' + (i < 3 ? " checked" : "") + "> " + esc(z) + "</label>").join("") + "</div>" +
-          '<label class="cl-opt"><input type="checkbox" id="cl-o-words" checked> 🃏 <b>Word quiz</b> <span class="cl-muted">— pick words</span></label>' +
-          '<div class="cl-optl cl-optw" id="cl-o-words-l">' + t.v.map((w, i) => '<label><input type="checkbox" value="' + i + '" checked> ' + esc(w[0]) + " <i>" + esc(w[1]) + "</i></label>").join("") + "</div>" +
-          '<button class="tb-play" id="cl-add">Add to homework</button>';
+        h += '<div class="cl-pickh">' + iconBtn("arrow-left", "Back to readings", 'id="cl-unpick"') +
+          '<div class="cl-pickh-b"><span class="cl-lvb l' + t.l + '">HSK ' + t.l + "</span><b>" + esc(t.z) + "</b><span>" + esc(t.e) + "</span></div>" +
+          '<a class="cl-btn cl-btn--ghost cl-btn--sm" href="' + ROOT + "texts/" + t.s + '" target="_blank" rel="noopener">Open' + ic("external-link") + "</a></div>" +
+          '<label class="cl-opt"><input type="checkbox" id="cl-o-read" checked><span class="cl-ti">' + ic("book-open") + "</span><span><b>Read + quiz</b><small>" +
+          (t.q.length ? t.q.length + " comprehension questions" : "No quiz — the student marks it read") + "</small></span></label>" +
+          '<label class="cl-opt"><input type="checkbox" id="cl-o-speak" checked><span class="cl-ti">' + ic("mic") + "</span><span><b>Read aloud</b><small>Pick sentences — scored and recorded</small></span></label>" +
+          '<div class="cl-optl" id="cl-o-sents">' + t.x.map((z, i) => '<label><input type="checkbox" value="' + i + '"' + (i < 3 ? " checked" : "") + "> <span>" + esc(z) + "</span></label>").join("") + "</div>" +
+          '<label class="cl-opt"><input type="checkbox" id="cl-o-words" checked><span class="cl-ti">' + ic("book-a") + "</span><span><b>Word quiz</b><small>Pick words — four-choice meanings</small></span></label>" +
+          '<div class="cl-optl cl-optw" id="cl-o-words-l">' + t.v.map((w, i) => '<label><input type="checkbox" value="' + i + '" checked> <span>' + esc(w[0]) + " <i>" + esc(w[1]) + "</i></span></label>").join("") + "</div>" +
+          '<button class="cl-btn cl-btn--primary" id="cl-add">' + ic("plus") + "Add to homework</button>";
       }
-      h += "</div>";
+      h += "</section></div>";
       pane.innerHTML = h;
       bind();
     }
@@ -1024,8 +1193,8 @@ const Teacher = {
       const res = cat.filter((t) => (!level || t.l === level) &&
         (!ql || t.z.indexOf(q.trim()) >= 0 || t.e.toLowerCase().indexOf(ql) >= 0 || t.s.indexOf(ql) >= 0)).slice(0, 40);
       return res.map((t) => '<button class="cl-resi" data-pick="' + t.s + '"><span class="cl-lvb l' + t.l + '">HSK ' + t.l + "</span>" +
-        "<b>" + esc(t.z) + "</b> <span>" + esc(t.e) + "</span></button>").join("") +
-        (res.length ? "" : '<p class="cl-muted">No readings match.</p>');
+        "<b>" + esc(t.z) + "</b><span>" + esc(t.e) + "</span>" + ic("chevron-right") + "</button>").join("") +
+        (res.length ? "" : '<p class="cl-muted cl-res-none">No readings match.</p>');
     }
     function bindPicks() {
       $$("[data-pick]").forEach((b) => b.addEventListener("click", () => { keep(); pick = b.getAttribute("data-pick"); draw(); }));
@@ -1069,7 +1238,7 @@ const Teacher = {
           draft.tasks.push(Object.assign({ type: "words", words: ws, pool: others }, base));
         }
         pick = null; draw();
-        toast("Added ✓");
+        toast("Added to the homework");
       });
       const saveBtn = $("#cl-ed-save");
       saveBtn.addEventListener("click", () => {
@@ -1088,7 +1257,7 @@ const Teacher = {
               await setDoc(ref, data);
               self.templates.push(Object.assign({ id: ref.id }, data));
             }
-            toast("Saved ✓"); self.show("library");
+            toast("Saved to your library"); self.show("library");
           } catch (e) { fail(e); }
         });
       });
@@ -1100,44 +1269,63 @@ const Teacher = {
   tab_assign(pane) {
     const S = this.sched = this.sched || { tpls: [], studs: [], start: today(), spread: "daily", due: "1" };
     if (!this.templates.length || !this.students.length) {
-      pane.innerHTML = '<div class="cl-empty">' + (!this.templates.length ? 'First make some homework in your <a href="#library" data-tab-go="library">Homework library</a>.' :
-        'No students yet — share your invite link from the <a href="#students" data-tab-go="students">Students</a> tab.') + "</div>";
-      $$("[data-tab-go]", pane).forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); this.show(b.getAttribute("data-tab-go")); }));
+      pane.innerHTML = '<div class="cl-panel">' + (!this.templates.length
+        ? blank("library", "Make some homework first", "Assigning picks from your homework library — it’s empty for now.",
+          '<a class="cl-btn cl-btn--primary" href="#library" data-tab-go="library">' + ic("plus") + "Open the library</a>")
+        : blank("user-plus", "No students yet", "Share your invite link — then you can assign homework to them here.",
+          '<a class="cl-btn" href="#students" data-tab-go="students">' + ic("link") + "Get the invite link</a>")) + "</div>";
+      this.bindTabLinks(pane);
       return;
     }
     const plan = this.plan();
-    let h = '<div class="cl-steps">';
-    h += '<section class="cl-card"><h3><span class="cl-sn">1</span> Pick homework <span class="cl-muted">(in order)</span></h3><div class="cl-pl">' +
+    const step = (n, title, hint) => '<header class="cl-step-h"><span class="cl-sn">' + n + "</span><h3>" + title + "</h3>" + (hint ? '<span class="cl-muted">' + hint + "</span>" : "") + "</header>";
+    let h = '<div class="cl-assign"><div class="cl-steps">';
+    h += '<section class="cl-panel cl-pad cl-step">' + step(1, "Pick homework", "in the order they go out") + '<div class="cl-pkgrid">' +
       this.templates.map((t) => {
         const k = S.tpls.indexOf(t.id);
-        return '<button class="cl-pli' + (k >= 0 ? " on" : "") + '" data-t="' + t.id + '"><span class="cl-ord">' + (k >= 0 ? k + 1 : "") + "</span>" + esc(t.title) +
-          '<small>' + t.tasks.map((x) => TASK_ICON[x.type]).join("") + "</small></button>";
+        return '<button class="cl-pk' + (k >= 0 ? " on" : "") + '" data-t="' + t.id + '" aria-pressed="' + (k >= 0) + '"><span class="cl-pk-c">' + (k >= 0 ? k + 1 : "") + "</span>" +
+          '<span class="cl-pk-b"><b>' + esc(t.title) + '</b><span class="cl-pk-m">' + t.tasks.map((x) => ic(TASK_IC[x.type])).join("") +
+          t.tasks.length + " task" + (t.tasks.length === 1 ? "" : "s") + "</span></span></button>";
       }).join("") + "</div></section>";
-    h += '<section class="cl-card"><h3><span class="cl-sn">2</span> Pick students</h3>';
+    h += '<section class="cl-panel cl-pad cl-step">' + step(2, "Pick students", "");
     this.classes.forEach((c) => {
       const studs = this.students.filter((s) => s.classId === c.id);
       if (!studs.length) return;
-      h += '<div class="cl-mk">' + esc(c.name) + ' · <button class="cl-linkbtn" data-all="' + c.id + '">select all</button></div><div class="cl-pl">' +
-        studs.map((s) => '<button class="cl-pli' + (S.studs.indexOf(s.id) >= 0 ? " on" : "") + '" data-s="' + s.id + '">' + esc(s.name) + "</button>").join("") + "</div>";
+      const allOn = studs.every((s) => S.studs.indexOf(s.id) >= 0);
+      h += '<div class="cl-grp"><span class="cl-grp-n">' + esc(c.name) + '</span><button class="cl-linkbtn" data-all="' + c.id + '">' + (allOn ? "Clear" : "Select all") + "</button></div>" +
+        '<div class="cl-pills">' + studs.map((s) => {
+          const on = S.studs.indexOf(s.id) >= 0;
+          return '<button class="cl-pill' + (on ? " on" : "") + '" data-s="' + s.id + '" aria-pressed="' + on + '">' + avatar(s.name, "sm") + esc(s.name) + (on ? ic("check") : "") + "</button>";
+        }).join("") + "</div>";
     });
     h += "</section>";
-    h += '<section class="cl-card"><h3><span class="cl-sn">3</span> When</h3><div class="cl-when">' +
-      '<label class="cl-inl">Start <input type="date" class="cl-in" id="cl-start" value="' + S.start + '"></label>' +
-      '<label class="cl-inl">Spread <select class="cl-in" id="cl-spread">' +
-      [["same", "All on the start day"], ["daily", "One per day"], ["weekdays", "One per weekday (skip Sat & Sun)"]]
-        .map(([v, l]) => '<option value="' + v + '"' + (S.spread === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select></label>" +
-      '<label class="cl-inl">Due <select class="cl-in" id="cl-due">' +
-      [["0", "Same day"], ["1", "Next day"], ["3", "In 3 days"], ["7", "In a week"], ["", "No due date"]]
-        .map(([v, l]) => '<option value="' + v + '"' + (S.due === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select></label></div></section>";
-    h += '<section class="cl-card"><h3><span class="cl-sn">4</span> Check & assign</h3>';
+    h += '<section class="cl-panel cl-pad cl-step">' + step(3, "When", "") + '<div class="cl-when">' +
+      dateIn("cl-start", S.start, "Start") +
+      selectIn("cl-spread", S.spread, [["same", "All on the start day"], ["daily", "One per day"], ["weekdays", "One per weekday (skip Sat & Sun)"]], "Spread") +
+      selectIn("cl-due", S.due === "" ? "none" : S.due, [["0", "Same day"], ["1", "Next day"], ["3", "In 3 days"], ["7", "In a week"], ["none", "No due date"]], "Due") +
+      "</div></section></div>";
+    h += '<aside class="cl-panel cl-pad cl-sum">' + step(4, "Check & assign", "");
     if (plan.length) {
-      h += '<div class="cl-plan">' + plan.slice(0, 60).map((p) => '<div class="cl-planr"><span class="cl-date">' + nice(p.date, true) + "</span>" +
-        "<b>" + esc(p.tpl.title) + "</b><span>→ " + esc(p.stud.name) + "</span>" +
-        (p.dup ? '<span class="cl-warn" title="Already assigned to this student">already assigned</span>' : "") + "</div>").join("") +
+      const nT = new Set(plan.map((p) => p.tpl.id)).size, nS = new Set(plan.map((p) => p.stud.id)).size;
+      // one block per day + homework, with the students it goes to (a student who already had it is marked "again")
+      const groups = [];
+      plan.slice(0, 60).forEach((p) => {
+        const g = groups.find((x) => x.date === p.date && x.tpl === p.tpl);
+        if (g) g.rows.push(p); else groups.push({ date: p.date, tpl: p.tpl, rows: [p] });
+      });
+      const nDup = plan.filter((p) => p.dup).length;
+      h += '<div class="cl-sum-n"><b>' + plan.length + '</b><span>homework · ' + nT + " × " + nS + " student" + (nS === 1 ? "" : "s") + "</span></div>" +
+        (nDup ? '<p class="cl-sum-warn">' + ic("circle-alert") + nDup + " already had this homework before — they’d get it twice.</p>" : "") +
+        '<div class="cl-plan">' + groups.map((g) => '<div class="cl-pgrp"><div class="cl-pgrp-d">' + ic("calendar") + nice(g.date, true) + "</div>" +
+          '<div class="cl-pgrp-t">' + esc(g.tpl.title) + '</div><div class="cl-pgrp-s">' +
+          g.rows.map((p) => '<span class="cl-ptag' + (p.dup ? " dup" : "") + '"' + (p.dup ? ' title="Already assigned to this student"' : "") + ">" +
+            avatar(p.stud.name, "xs") + esc(p.stud.name) + (p.dup ? "<i>again</i>" : "") + "</span>").join("") + "</div></div>").join("") +
         (plan.length > 60 ? '<div class="cl-muted">…and ' + (plan.length - 60) + " more</div>" : "") + "</div>" +
-        '<button class="tb-play" id="cl-go">Assign ' + plan.length + " homework</button>";
-    } else h += '<p class="cl-muted">Pick at least one homework and one student.</p>';
-    h += "</section></div>";
+        '<button class="cl-btn cl-btn--primary cl-btn--block" id="cl-go">' + ic("calendar-plus") + "Assign " + plan.length + " homework</button>";
+    } else {
+      h += '<div class="cl-sum-empty">' + ic("calendar-plus") + "<p>Pick at least one homework and one student — the schedule shows up here before anything is sent.</p></div>";
+    }
+    h += "</aside></div>";
     pane.innerHTML = h;
     const redraw = () => this.tab_assign(pane);
     $$("[data-t]", pane).forEach((b) => b.addEventListener("click", () => {
@@ -1156,9 +1344,9 @@ const Teacher = {
       S.studs = all ? S.studs.filter((id) => ids.indexOf(id) < 0) : Array.from(new Set(S.studs.concat(ids)));
       redraw();
     }));
-    $("#cl-start", pane).addEventListener("change", (e) => { S.start = e.target.value || today(); redraw(); });
-    $("#cl-spread", pane).addEventListener("change", (e) => { S.spread = e.target.value; redraw(); });
-    $("#cl-due", pane).addEventListener("change", (e) => { S.due = e.target.value; redraw(); });
+    onChange($("#cl-start", pane), (e) => { S.start = e.target.value || today(); redraw(); });
+    onChange($("#cl-spread", pane), (e) => { S.spread = e.target.value; redraw(); });
+    onChange($("#cl-due", pane), (e) => { S.due = e.target.value === "none" ? "" : e.target.value; redraw(); });
     const go = $("#cl-go", pane);
     if (go) go.addEventListener("click", () => busy(go, "Assigning " + plan.length + "…", async () => {
       try {
@@ -1175,7 +1363,7 @@ const Teacher = {
           });
           await b.commit();
         }
-        toast("Assigned " + plan.length + " ✓");
+        toast("Assigned " + plan.length + " homework");
         S.tpls = []; S.studs = [];
         this.show("progress");
       } catch (e) { fail(e); }
