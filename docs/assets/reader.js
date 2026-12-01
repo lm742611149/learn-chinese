@@ -421,20 +421,24 @@
   var quiz = document.getElementById("quiz");
   if (quiz) {
     var qitems = quiz.querySelectorAll(".qitem");
-    var answered = 0, correctN = 0;
-    qitems.forEach(function (it) {
+    var answered = 0, correctN = 0, picks = [];
+    qitems.forEach(function (it, qi) {
       var c = parseInt(it.getAttribute("data-c"), 10);
       var opts = it.querySelectorAll(".qopt");
       opts.forEach(function (o, i) {
         o.addEventListener("click", function () {
           if (it.classList.contains("ans")) return;
           it.classList.add("ans");
+          picks[qi] = i;
           if (i === c) { o.classList.add("ok"); correctN++; }
           else { o.classList.add("bad"); opts[c].classList.add("ok"); }
           answered++;
           if (answered === qitems.length) {
             var slug = location.pathname.split("/").pop().replace(".html", "");
             var p = markDone(slug);
+            // 作业模块(classroom.js)在这里收成绩
+            document.dispatchEvent(new CustomEvent("rcd-quiz", { detail: {
+              slug: slug, correct: correctN, total: qitems.length, picks: picks } }));
             var r = document.getElementById("qresult");
             r.hidden = false;
             r.innerHTML = "You got <b>" + correctN + " / " + qitems.length +

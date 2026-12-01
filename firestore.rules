@@ -1,0 +1,101 @@
+rules_version = '2';
+// Read Mandarin —— Firestore 安全规则。
+// 部署: firebase deploy --only firestore:rules --project daily-chinese-34493
+// 本地测: firebase emulators:exec --only firestore "node tests/rules.test.mjs"
+//
+// 师生作业系统(classroom)的数据:
+//   teachers/{uid}            老师身份。只能用管理员脚本 classroom_admin.mjs 建,客户端不能写。
+//   classes/{cid}             班级 {teacherId, name, code, created}
+//   invites/{code}            邀请码 -> {classId, teacherId, className, teacherName}
+//   enrollments/{cid}_{sid}   学生进班 {classId, teacherId, studentId, name, email, joined}
+//   templates/{tid}           老师的作业库 {teacherId, title, note, tasks, ...}
+//   assignments/{aid}         布置给某个学生的一份作业(tasks 是模板的快照)
+//   submissions/{aid}         学生的完成情况,和 assignment 同 id。老师只读。
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function isTeacher() {
+      return signedIn() && exists(/databases/$(database)/documents/teachers/$(me()));
+    }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    // 生词本 + 阅读记录(原有)
+    match /users/{uid} {
+      allow read, write: if signedIn() && me() == uid;
+    }
+
+    match /teachers/{uid} {
+      allow read: if signedIn() && me() == uid;
+      allow write: if false;
+    }
+
+    match /classes/{cid} {
+      allow get: if signedIn();
+      allow list: if signedIn() && resource.data.teacherId == me();
+      allow create: if isTeacher() && request.resource.data.teacherId == me();
+      allow update: if isTeacher() && resource.data.teacherId == me()
+                    && request.resource.data.teacherId == me();
+      allow delete: if isTeacher() && resource.data.teacherId == me();
+    }
+
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow list: if signedIn() && resource.data.teacherId == me();
+      allow create: if isTeacher() && request.resource.data.teacherId == me()
+                    && get(/databases/$(database)/documents/classes/$(request.resource.data.classId)).data.teacherId == me();
+      allow update: if false;
+      allow delete: if isTeacher() && resource.data.teacherId == me();
+    }
+
+    match /enrollments/{eid} {
+      allow read: if signedIn() && (resource == null
+                    || resource.data.studentId == me() || resource.data.teacherId == me());
+      // 学生自己进班:id 必须是 classId_自己uid,teacherId 必须和班级一致
+      allow create: if signedIn()
+        && request.resource.data.studentId == me()
+        && eid == request.resource.data.classId + '_' + me()
+        && get(/databases/$(database)/documents/classes/$(request.resource.data.classId)).data.teacherId
+           == request.resource.data.teacherId
+        && request.resource.data.teacherId != me();
+      // 老师可以改学生显示名(name)
+      allow update: if signedIn() && resource.data.teacherId == me()
+                    && changed().hasOnly(['name']);
+      allow delete: if signedIn() && (resource.data.studentId == me() || resource.data.teacherId == me());
+    }
+
+    match /templates/{tid} {
+      allow read: if isTeacher() && (resource == null || resource.data.teacherId == me());
+      allow create: if isTeacher() && request.resource.data.teacherId == me();
+      allow update: if isTeacher() && resource.data.teacherId == me()
+                    && request.resource.data.teacherId == me();
+      allow delete: if isTeacher() && resource.data.teacherId == me();
+    }
+
+    match /assignments/{aid} {
+      allow read: if signedIn() && (resource == null
+                    || resource.data.studentId == me() || resource.data.teacherId == me());
+      // 只能布置给自己班里的学生
+      allow create: if isTeacher() && request.resource.data.teacherId == me()
+        && exists(/databases/$(database)/documents/enrollments/$(request.resource.data.classId + '_' + request.resource.data.studentId))
+        && get(/databases/$(database)/documents/enrollments/$(request.resource.data.classId + '_' + request.resource.data.studentId)).data.teacherId == me();
+      allow update: if isTeacher() && resource.data.teacherId == me()
+                    && !changed().hasAny(['teacherId', 'studentId', 'classId']);
+      allow delete: if isTeacher() && resource.data.teacherId == me();
+    }
+
+    match /submissions/{aid} {
+      allow read: if signedIn() && (resource == null
+                    || resource.data.studentId == me() || resource.data.teacherId == me());
+      allow create: if signedIn() && request.resource.data.studentId == me()
+        && request.resource.data.assignmentId == aid
+        && get(/databases/$(database)/documents/assignments/$(aid)).data.studentId == me()
+        && get(/databases/$(database)/documents/assignments/$(aid)).data.teacherId
+           == request.resource.data.teacherId;
+      allow update: if signedIn() && resource.data.studentId == me()
+                    && !changed().hasAny(['studentId', 'teacherId', 'assignmentId']);
+      // 老师删作业时一起清掉提交记录
+      allow delete: if signedIn() && resource.data.teacherId == me();
+    }
+  }
+}

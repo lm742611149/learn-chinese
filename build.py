@@ -37,7 +37,7 @@ def _asset_v(name):
     return hashlib.md5(open(fp, "rb").read()).hexdigest()[:10] if os.path.exists(fp) else "0"
 
 
-ASSET_V = {n: _asset_v(n) for n in ("style.css", "reader.js", "auth.js", "speak.js", "mouth.js")}
+ASSET_V = {n: _asset_v(n) for n in ("style.css", "reader.js", "auth.js", "speak.js", "mouth.js", "classroom.js")}
 VIDEOS = (json.load(open(VIDEOS_PATH, encoding="utf-8"))
           if os.path.exists(VIDEOS_PATH) else [])
 
@@ -277,7 +277,7 @@ def with_poster(body, path):
     return body[:i] + "\n" + ad + body[i:]
 
 
-def page(title, desc, body, rel="", path=None, noindex=False, ld=None):
+def page(title, desc, body, rel="", path=None, noindex=False, ld=None, classroom=None):
     """rel  = prefix to reach site root ('' at root, '../' inside texts/).
     path = this page's path from site root ('' for home), used for canonical
            + og:url. None = skip those tags.
@@ -309,8 +309,10 @@ def page(title, desc, body, rel="", path=None, noindex=False, ld=None):
         seo += ('<script type="application/ld+json">'
                 + json.dumps(block, ensure_ascii=False) + '</script>\n')
     providers = SITE.get("auth_providers", ["google"])
+    cl = (f'window.RCD_CLASSROOM={json.dumps(classroom)};' if classroom else "")
     auth_js = (f'<script>window.RCD_FB={json.dumps(fb)};'
-               f'window.RCD_PROVIDERS={json.dumps(providers)};</script>\n'
+               f'window.RCD_PROVIDERS={json.dumps(providers)};{cl}'
+               f'window.RCD_CL_SRC="./classroom.js?v={ASSET_V["classroom.js"]}";</script>\n'
                f'<script type="module" src="{rel}assets/auth.js?v={ASSET_V["auth.js"]}"></script>'
                if fb else "")
     verify = "\n".join(
@@ -357,6 +359,7 @@ def page(title, desc, body, rel="", path=None, noindex=False, ld=None):
       {explore_nav(rel)}
       <a class="nav-link" href="{rel}wordbook.html" title="My wordbook"><span class="ni">⭐</span><span class="nl"> My Wordbook</span></a>
       <a class="nav-link" href="{rel}progress.html" title="My progress"><span class="ni">🏆</span><span class="nl"> Progress</span></a>
+      <a class="nav-link" href="{rel}homework.html" title="Homework from my teacher"><span class="ni">📝</span><span class="nl"> Homework</span></a>
       <div class="menu-sec">More</div>
       <button class="nav-link" id="t-theme" title="Dark mode"><span class="ni" id="t-theme-i">🌙</span><span class="nl"> Dark mode</span></button>
       <a class="nav-link" href="{rel}about.html"><span class="ni">👋</span><span class="nl"> About</span></a>
@@ -2837,6 +2840,42 @@ def build_progress(texts):
                 path="progress", noindex=True)
 
 
+def build_homework():
+    body = """
+  <section class="about cl-hero">
+    <h1>My Homework <span style="font-family:var(--serif);color:var(--red)">作业</span></h1>
+    <p>Readings, read-aloud and word quizzes from your teacher.</p>
+  </section>
+  <div id="cl-root" class="cl-root"><div class="sk" style="height:120px"></div></div>"""
+    return page(f"My Homework | {SITE['site_name']}",
+                "Homework from your Chinese teacher: readings, read-aloud practice and word quizzes.",
+                body, path="homework", noindex=True, classroom="student")
+
+
+def build_teacher():
+    body = """
+  <section class="about cl-hero">
+    <h1>Teacher <span style="font-family:var(--serif);color:var(--red)">老师</span></h1>
+    <p>Your students, your homework library, and who has done what.</p>
+  </section>
+  <div id="cl-root" class="cl-root cl-teacher"><div class="sk" style="height:220px"></div></div>"""
+    return page(f"Teacher | {SITE['site_name']}", "Teacher dashboard.", body,
+                path="teacher", noindex=True, classroom="teacher")
+
+
+def classroom_catalog(texts):
+    """老师出题用的课文目录:句子(选跟读句)、生词(词测验)、测验题(批改时对答案)。"""
+    out = []
+    for t in sorted(texts, key=lambda x: (x["level"], x["slug"])):
+        out.append({
+            "s": t["slug"], "l": t["level"], "z": t["title_zh"], "e": t["title_en"],
+            "x": ["".join(tok[0] for tok in s["t"]) for s in t["sentences"]],
+            "v": [list(w[:3]) for w in t["vocab"]],
+            "q": t.get("quiz") or [],
+        })
+    return out
+
+
 def build_about(texts):
     st = SITE.get("teacher_stats") or {}
     stats = ""
@@ -3068,6 +3107,10 @@ def main():
                  encoding="utf-8").write(build_topic_page(t, tbuckets[t["id"]]))
     open(os.path.join(OUT, "wordbook.html"), "w", encoding="utf-8").write(build_wordbook())
     open(os.path.join(OUT, "progress.html"), "w", encoding="utf-8").write(build_progress(texts))
+    open(os.path.join(OUT, "homework.html"), "w", encoding="utf-8").write(build_homework())
+    open(os.path.join(OUT, "teacher.html"), "w", encoding="utf-8").write(build_teacher())
+    json.dump(classroom_catalog(texts), open(os.path.join(OUT, "assets", "classroom-texts.json"),
+              "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     for f in ("manifest.webmanifest", "sw.js"):
         shutil.copy(os.path.join(ROOT, f), os.path.join(OUT, f))
     # IndexNow 的所有权凭证:必须能从站点根访问到 https://<domain>/<key>.txt
@@ -3135,7 +3178,7 @@ def main():
         # 个人数据页不进索引
         open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8").write(
             "User-agent: *\nAllow: /\n"
-            "Disallow: /wordbook\nDisallow: /progress\n\n"
+            "Disallow: /wordbook\nDisallow: /progress\nDisallow: /homework\nDisallow: /teacher\n\n"
             f"Sitemap: {canon}/sitemap.xml\n")
 
     strip_html_links(OUT)

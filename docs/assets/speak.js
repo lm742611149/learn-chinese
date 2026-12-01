@@ -721,6 +721,7 @@
       if (!panel) {
         panel = el("div", "sp-panel" + (isVocab ? " sp-vocab" : ""));
         panel._mic = mic;
+        panel._line = line;
         if (isVocab) line.parentNode.insertBefore(panel, line.nextSibling);   // full-width row under the word
         else sent.appendChild(panel);
       }
@@ -947,6 +948,22 @@
     h += '<div class="sp-note">Scored by iFlytek speech assessment. Your recording is sent only for scoring and isn’t stored by us.</div>';
     p.innerHTML = h;
     p.classList.remove("sp-in"); void p.offsetWidth; p.classList.add("sp-in");
+    // 作业模块(classroom.js)在这里收跟读成绩 + 录音
+    try {
+      var bad = [];
+      exp.units.forEach(function (u, k) {
+        var r = unitRes[k];
+        if (r && r.score < 55) bad.push({ zh: u.label, py: u.py,
+          kind: r.issues.map(function (x) { return x.kind; }).join("+") });
+      });
+      var au = p._line ? p._line.getAttribute("data-audio") || "" : "";
+      var m = /\/(\d+)\.mp3$/.exec(au);
+      document.dispatchEvent(new CustomEvent("rcd-speak", { detail: {
+        sent: m && !(p._line && p._line.classList.contains("vitem")) ? +m[1] : null,
+        word: p._line && p._line.classList.contains("vitem") ? p._line.getAttribute("data-zh") : null,
+        score: overall, tone: S.tone, phone: S.phone, fluency: S.fluency, bad: bad,
+        audio: ux, panel: p } }));
+    } catch (e) {}
 
     var hop = HOP / SR;
     var segs = refSegments(ref, exp.syl.length);

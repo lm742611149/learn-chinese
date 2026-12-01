@@ -2,5 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /wordbook
 Disallow: /progress
+Disallow: /homework
+Disallow: /teacher
 
 Sitemap: https://readmandarin.com/sitemap.xml
