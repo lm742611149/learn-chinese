@@ -935,12 +935,7 @@ const Teacher = {
         h += '<div class="cl-toolbar"><input class="cl-in" id="cl-q" placeholder="Search readings (中文 or English)" value="' + esc(q) + '">' +
           '<div class="cl-lv">' + [0, 1, 2, 3, 4, 5, 6].map((l) => '<button class="lvl-chip' + (l === level ? " on" : "") + '" data-lv="' + l + '">' +
             (l ? "HSK " + l : "All") + "</button>").join("") + "</div></div>";
-        const ql = q.trim().toLowerCase();
-        const res = cat.filter((t) => (!level || t.l === level) &&
-          (!ql || t.z.indexOf(q.trim()) >= 0 || t.e.toLowerCase().indexOf(ql) >= 0 || t.s.indexOf(ql) >= 0)).slice(0, 40);
-        h += '<div class="cl-res">' + res.map((t) => '<button class="cl-resi" data-pick="' + t.s + '"><span class="cl-lvb l' + t.l + '">HSK ' + t.l + "</span>" +
-          "<b>" + esc(t.z) + "</b> <span>" + esc(t.e) + "</span></button>").join("") +
-          (res.length ? "" : '<p class="cl-muted">No readings match.</p>') + "</div>";
+        h += '<div class="cl-res">' + resHtml() + "</div>";
       } else {
         const t = bySlug[pick];
         h += '<div class="cl-pickh"><button class="tbtn" id="cl-unpick">← Back</button><b>' + esc(t.z) + "</b> " + esc(t.e) +
@@ -956,6 +951,19 @@ const Teacher = {
       pane.innerHTML = h;
       bind();
     }
+    // Search results render on their own: typing only swaps the result list and never rebuilds the
+    // input, which would break a Chinese IME mid-composition and mobile keyboards.
+    function resHtml() {
+      const ql = q.trim().toLowerCase();
+      const res = cat.filter((t) => (!level || t.l === level) &&
+        (!ql || t.z.indexOf(q.trim()) >= 0 || t.e.toLowerCase().indexOf(ql) >= 0 || t.s.indexOf(ql) >= 0)).slice(0, 40);
+      return res.map((t) => '<button class="cl-resi" data-pick="' + t.s + '"><span class="cl-lvb l' + t.l + '">HSK ' + t.l + "</span>" +
+        "<b>" + esc(t.z) + "</b> <span>" + esc(t.e) + "</span></button>").join("") +
+        (res.length ? "" : '<p class="cl-muted">No readings match.</p>');
+    }
+    function bindPicks() {
+      $$("[data-pick]").forEach((b) => b.addEventListener("click", () => { keep(); pick = b.getAttribute("data-pick"); draw(); }));
+    }
     function keep() {
       draft.title = $("#cl-ed-title").value;
       draft.note = $("#cl-ed-note").value;
@@ -968,12 +976,15 @@ const Teacher = {
       }));
       $$("[data-rm]").forEach((b) => b.addEventListener("click", () => { keep(); draft.tasks.splice(+b.getAttribute("data-rm"), 1); draw(); }));
       const qi = $("#cl-q");
-      if (qi) qi.addEventListener("input", () => {
-        keep(); q = qi.value; const pos = qi.selectionStart; draw();
-        const n = $("#cl-q"); n.focus(); n.setSelectionRange(pos, pos);
-      });
+      if (qi) {
+        const refresh = () => { q = qi.value; const r = $(".cl-res"); if (r) { r.innerHTML = resHtml(); bindPicks(); } };
+        let composing = false;
+        qi.addEventListener("compositionstart", () => { composing = true; });
+        qi.addEventListener("compositionend", () => { composing = false; refresh(); });
+        qi.addEventListener("input", (e) => { if (!composing && !e.isComposing) refresh(); });
+      }
       $$("[data-lv]").forEach((b) => b.addEventListener("click", () => { keep(); level = +b.getAttribute("data-lv"); draw(); }));
-      $$("[data-pick]").forEach((b) => b.addEventListener("click", () => { keep(); pick = b.getAttribute("data-pick"); draw(); }));
+      bindPicks();
       const up = $("#cl-unpick");
       if (up) up.addEventListener("click", () => { keep(); pick = null; draw(); });
       const add = $("#cl-add");
