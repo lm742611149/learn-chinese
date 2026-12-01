@@ -2157,6 +2157,25 @@ sl-dialog.cl-dialog::part(header-actions) { padding: 14px 14px 0 0; }
 sl-dialog.cl-dialog::part(close-button) { color: var(--cl-text-3); font-size: 1.15rem; }
 sl-dialog.cl-dialog::part(footer) { border-top: 1px solid var(--cl-border); background: var(--cl-surface-2); border-radius: 0 0 16px 16px; text-align: left; }
 sl-dialog.cl-dialog::part(overlay) { background: rgba(34,24,14,.36); }
+/* small confirm / prompt dialogs (Teacher.confirmDlg / promptDlg) */
+sl-dialog.cl-dialog.cl-dialog--sm { --width: min(440px, calc(100vw - 32px)); }
+sl-dialog.cl-dialog--sm::part(header) { border-bottom: 0; }
+sl-dialog.cl-dialog--sm::part(footer) { border-top: 0; background: transparent; }
+.cl-modal.cl-dialog--sm .cl-mbox { max-width: 440px; }
+.cl-ask-h { display: flex; align-items: center; gap: 12px; }
+.cl-ask-ic { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--cl-surface-2); color: var(--cl-text-2); border: 1px solid var(--cl-border); }
+.cl-ask-ic .ic { width: 18px; height: 18px; }
+.cl-ask-ic.is-danger { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+.cl-ask-b p { margin: 0; color: var(--cl-text-2); line-height: 1.55; }
+.cl-ask-l { display: block; font-size: var(--cl-fs-sm); font-weight: 600; color: var(--cl-text-2); margin: 2px 0 6px; }
+.cl-ask-in { width: 100%; }
+.cl-ask-in[readonly] { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; }
+.cl-ask-hint { margin: 8px 0 0; font-size: var(--cl-fs-sm); color: var(--cl-text-3); }
+.cl-ask-f { display: flex; justify-content: flex-end; gap: var(--cl-sp-2, 8px); }
+.cl-btn--danger-solid { background: var(--bad); border-color: var(--bad); color: #fff; }
+.cl-btn--danger-solid:hover { background: var(--bad); border-color: var(--bad); color: #fff; filter: brightness(.93); }
+html[data-theme="dark"] .cl-btn--danger-solid, html[data-theme="dark"] .cl-btn--danger-solid:hover { color: #2a120c; }
 .cl-dlg-h { display: grid; gap: 6px; min-width: 0; }
 .cl-dlg-k { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: var(--cl-fs-sm); font-weight: 600; color: var(--cl-text-2); }
 .cl-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--cl-text-3); }

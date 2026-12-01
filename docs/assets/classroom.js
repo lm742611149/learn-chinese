@@ -960,8 +960,9 @@ const Teacher = {
       finally { el.disabled = false; el.classList.remove("is-busy"); }
     });
     const delBtn = $("#cl-del", m);
-    delBtn.addEventListener("click", () => {
-      if (!confirm("Delete this homework for " + this.studentName(a.studentId) + "? Their results for it are deleted too.")) return;
+    delBtn.addEventListener("click", async () => {
+      if (!(await this.confirmDlg({ title: "Delete this homework?", danger: true, ok: "Delete",
+        body: "“" + esc(a.title) + "” for " + esc(this.studentName(a.studentId)) + " is removed, and so are their results for it." }))) return;
       return busy(delBtn, "Deleting…", async () => {
         try {
           const b = writeBatch(db());
@@ -999,6 +1000,55 @@ const Teacher = {
     m.addEventListener("click", (e) => { if (e.target === m || e.target.closest("[data-close]")) m.close(); });
     return m;
   },
+  /** In-page replacement for confirm(): resolves true / false. danger = red button + warning icon. */
+  confirmDlg({ title, body, ok = "OK", danger = false, icon }) {
+    return this.smallDlg({ title, body, ok, danger, icon: icon || (danger ? "trash-2" : "info") });
+  },
+  /** In-page replacement for prompt(): resolves the trimmed text, or null if cancelled / left empty.
+   *  readonly = show a value to copy (selected on open), with a Copy button. */
+  promptDlg({ title, label, value = "", ok = "Save", hint, maxlength = 80, readonly = false, icon = "pencil" }) {
+    const field = '<label class="cl-ask-l" for="cl-ask-in">' + esc(label || "") + "</label>" +
+      '<input class="cl-in cl-ask-in" id="cl-ask-in" autocomplete="off" maxlength="' + maxlength + '" value="' + esc(value) + '"' +
+      (readonly ? " readonly" : "") + ">" + (hint ? '<p class="cl-ask-hint">' + esc(hint) + "</p>" : "");
+    return this.smallDlg({ title, body: field, ok, icon, input: true, readonly });
+  },
+  smallDlg({ title, body, ok, danger, icon, input, readonly }) {
+    return new Promise((resolve) => {
+      let done = false;
+      const head = '<div class="cl-ask-h"><span class="cl-ask-ic' + (danger ? " is-danger" : "") + '">' + ic(icon) + "</span>" +
+        '<span class="cl-dlg-t">' + esc(title) + "</span></div>";
+      const foot = '<div class="cl-ask-f"><button class="cl-btn cl-btn--ghost" data-ask="no">Cancel</button>' +
+        '<button class="cl-btn ' + (danger ? "cl-btn--danger-solid" : "cl-btn--primary") + '" data-ask="ok">' + esc(ok) + "</button></div>";
+      const m = this.modal(head, '<div class="cl-ask-b">' + (input ? body : "<p>" + body + "</p>") + "</div>", foot);
+      m.classList.add("cl-dialog--sm");
+      const inp = $("#cl-ask-in", m);
+      const finish = (v) => {
+        if (done) return; done = true;
+        resolve(v); m.close();
+      };
+      const value = () => {
+        if (!input) return true;
+        const v = inp.value.trim();
+        return v ? v : null;
+      };
+      $('[data-ask="ok"]', m).addEventListener("click", async () => {
+        if (readonly) {
+          try { await navigator.clipboard.writeText(inp.value); toast("Link copied ✓"); } catch (e) { inp.select(); document.execCommand("copy"); }
+          return finish(inp.value);
+        }
+        finish(value());
+      });
+      $('[data-ask="no"]', m).addEventListener("click", () => finish(input ? null : false));
+      if (inp) inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); $('[data-ask="ok"]', m).click(); } });
+      // Esc / overlay / ✕ closes = cancel
+      m.addEventListener("sl-after-hide", (e) => { if (e.target === m && !done) { done = true; resolve(input ? null : false); } });
+      const origClose = m.close;
+      m.close = () => { if (!done) { done = true; resolve(input ? null : false); } origClose(); };
+      const focus = () => { if (inp) { inp.focus(); inp.select(); } else $('[data-ask="ok"]', m).focus(); };
+      m.addEventListener("sl-after-show", focus, { once: true });
+      if (!m.tagName.toLowerCase().startsWith("sl-")) setTimeout(focus, 30);
+    });
+  },
 
   /* ---------- Students ---------- */
   tab_students(pane) {
@@ -1031,12 +1081,13 @@ const Teacher = {
     pane.innerHTML = h;
     $$("[data-copy]", pane).forEach((b) => b.addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(b.getAttribute("data-copy")); toast("Link copied"); }
-      catch (e) { prompt("Copy this link:", b.getAttribute("data-copy")); }
+      catch (e) { this.promptDlg({ title: "Copy the invite link", label: "Select and copy:", value: b.getAttribute("data-copy"), ok: "Copy", readonly: true, icon: "link", maxlength: 500 }); }
     }));
     $$("[data-rename]", pane).forEach((b) => b.addEventListener("click", async () => {
       const c = this.classes.find((x) => x.id === b.getAttribute("data-rename"));
-      const n = prompt("Class name", c.name);
-      if (!n || !n.trim()) return;
+      const n = await this.promptDlg({ title: "Rename class", label: "Class name", value: c.name, ok: "Rename",
+        hint: "Students who join see this name." });
+      if (!n || n === c.name) return;
       return busy(b, "Saving…", async () => {
         try {
           await updateDoc(doc(db(), "classes", c.id), { name: n.trim() });
@@ -1049,7 +1100,8 @@ const Teacher = {
     }));
     $$("[data-newcode]", pane).forEach((b) => b.addEventListener("click", async () => {
       const c = this.classes.find((x) => x.id === b.getAttribute("data-newcode"));
-      if (!confirm("Make a new invite code? The old link and code stop working (students already in the class stay).")) return;
+      if (!(await this.confirmDlg({ title: "Make a new invite code?", icon: "refresh-cw", ok: "Make new code",
+        body: "The old link and code stop working. Students already in “" + esc(c.name) + "” stay in the class." }))) return;
       return busy(b, "Making…", async () => {
         try {
           const code = rid(6);
@@ -1062,8 +1114,9 @@ const Teacher = {
     }));
     $$("[data-sname]", pane).forEach((b) => b.addEventListener("click", async () => {
       const s = this.students.find((x) => x.id === b.getAttribute("data-sname"));
-      const n = prompt("Name shown for this student (only you see it)", s.name);
-      if (!n || !n.trim()) return;
+      const n = await this.promptDlg({ title: "Rename student", label: "Name shown for this student", value: s.name, ok: "Save",
+        hint: "Only you see this name." });
+      if (!n || n === s.name) return;
       return busy(b, "Saving…", async () => {
         try { await updateDoc(doc(db(), "enrollments", s.id), { name: n.trim() }); s.name = n.trim(); this.tab_students(pane); }
         catch (e) { fail(e); }
@@ -1071,7 +1124,8 @@ const Teacher = {
     }));
     $$("[data-remove]", pane).forEach((b) => b.addEventListener("click", async () => {
       const s = this.students.find((x) => x.id === b.getAttribute("data-remove"));
-      if (!confirm("Remove " + s.name + " from the class? Their past homework stays in your records.")) return;
+      if (!(await this.confirmDlg({ title: "Remove " + s.name + "?", danger: true, icon: "user-minus", ok: "Remove",
+        body: esc(s.name) + " leaves the class and gets no new homework. Their past homework stays in your records." }))) return;
       return busy(b, "Removing…", async () => {
         try { await deleteDoc(doc(db(), "enrollments", s.id)); this.students = this.students.filter((x) => x !== s); this.show("students"); }
         catch (e) { fail(e); }
@@ -1079,8 +1133,9 @@ const Teacher = {
     }));
     const nc = $("#cl-newclass", pane);
     nc.addEventListener("click", async () => {
-      const n = prompt("Name of the new class", "Class " + (this.classes.length + 1));
-      if (!n || !n.trim()) return;
+      const n = await this.promptDlg({ title: "New class", label: "Class name", value: "Class " + (this.classes.length + 1), ok: "Create class",
+        icon: "users", hint: "You get a new invite link for it." });
+      if (!n) return;
       return busy(nc, "Creating…", async () => {
         try {
           const ref = doc(col("classes"));
@@ -1130,7 +1185,8 @@ const Teacher = {
     }));
     $$("[data-deltpl]", pane).forEach((b) => b.addEventListener("click", async () => {
       const t = this.templates.find((x) => x.id === b.getAttribute("data-deltpl"));
-      if (!confirm("Delete “" + t.title + "” from your library? Homework already assigned stays.")) return;
+      if (!(await this.confirmDlg({ title: "Delete from your library?", danger: true, ok: "Delete",
+        body: "“" + esc(t.title) + "” is removed from your library. Homework you already assigned stays." }))) return;
       return busy(b, "Deleting…", async () => {
         try { await deleteDoc(doc(db(), "templates", t.id)); this.templates = this.templates.filter((x) => x !== t); this.show("library"); }
         catch (e) { fail(e); }
