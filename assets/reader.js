@@ -364,6 +364,19 @@
     var cachedUser = localStorage.getItem("rcd-auth");
     var lbl0 = document.getElementById("acct-lbl");
     if (cachedUser && lbl0) lbl0.textContent = cachedUser;
+    var ava0 = document.querySelector(".acct-ava"), photo0 = localStorage.getItem("rcd-auth-photo");
+    if (cachedUser && ava0) {
+      ava0.textContent = cachedUser.charAt(0).toUpperCase();
+      if (photo0 && /^https:\/\//.test(photo0)) {
+        ava0.setAttribute("data-photo", photo0);
+        var im0 = new Image(); im0.alt = ""; im0.referrerPolicy = "no-referrer";
+        im0.onload = function () {
+          if (ava0.getAttribute("data-photo") !== photo0) return;   // auth.js repainted meanwhile
+          ava0.textContent = ""; ava0.appendChild(im0); ava0.classList.add("has-photo");
+        };
+        im0.src = photo0;
+      }
+    }
     if (authBtn0 && cachedUser) authBtn0.hidden = true;
     // a teacher's "Homework" item is their dashboard (auth.js re-checks after sign in)
     if (cachedUser && localStorage.getItem("rcd-teacher") === "1") {

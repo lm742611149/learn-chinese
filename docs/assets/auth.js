@@ -100,12 +100,11 @@ if (cfg && cfg.apiKey) {
       inner += '<div class="am-div"><span>or with email</span></div>' +
         '<input class="am-in" id="am-email" type="email" placeholder="Email" autocomplete="email">' +
         '<input class="am-in" id="am-pass" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">' +
-        '<div class="am-err" id="am-err" hidden></div>' +
         '<button class="am-btn am-e" id="am-signin">Sign in</button>' +
         '<div class="am-links"><button id="am-create">Create account</button>' +
         '<button id="am-forgot">Forgot password?</button></div>';
     }
-    inner += "</div>";
+    inner += '<div class="am-err" id="am-err" hidden></div></div>';
     wrap.innerHTML = inner;
     document.body.appendChild(wrap);
 
@@ -164,6 +163,28 @@ if (cfg && cfg.apiKey) {
   }
 
   /* ---------- header button ---------- */
+  // Google / Facebook profile photo; falls back to the name's first letter
+  function photoOf(u) {
+    let p = (u && u.photoURL) || "";
+    if (/^https:\/\/graph\.facebook\.com\/[^?]+\/picture$/.test(p)) p += "?height=96&width=96";
+    return /^https:\/\//.test(p) ? p : "";
+  }
+  function paintAva(ava, photo, letter) {
+    if (!ava) return;
+    ava.textContent = letter;
+    ava.classList.remove("has-photo");
+    ava.dataset.photo = photo || "";   // a photo that finishes loading later is dropped if this changed
+    if (!photo) return;
+    const img = new Image();
+    img.alt = "";
+    img.referrerPolicy = "no-referrer";
+    img.onload = () => {
+      if (ava.dataset.photo !== photo) return;
+      ava.textContent = ""; ava.appendChild(img); ava.classList.add("has-photo");
+    };
+    img.onerror = () => { try { localStorage.removeItem("rcd-auth-photo"); } catch (e) {} };
+    img.src = photo;
+  }
   function renderBtn() {
     const lbl = document.getElementById("acct-lbl");
     const ava = document.querySelector(".acct-ava");
@@ -171,14 +192,14 @@ if (cfg && cfg.apiKey) {
       const label = (user.displayName || user.email || "?").trim();
       const first = label.split(" ")[0].split("@")[0];
       if (lbl) lbl.textContent = first;
-      if (ava) ava.textContent = first.charAt(0).toUpperCase() || "👤";
+      paintAva(ava, photoOf(user), first.charAt(0).toUpperCase() || "👤");
       const an = document.getElementById("acct-name");
       const ap = document.getElementById("acct");
       if (an) an.textContent = label;
       if (ap) ap.hidden = false;
     } else {
       if (lbl) lbl.textContent = "Sign in";
-      if (ava) ava.textContent = "👤";
+      paintAva(ava, "", "👤");
     }
     const so = document.getElementById("t-signout");
     if (so) so.hidden = !user;
@@ -269,9 +290,12 @@ if (cfg && cfg.apiKey) {
         const label = (u.displayName || u.email || "?").trim()
           .split(" ")[0].split("@")[0];
         localStorage.setItem("rcd-auth", label);
+        if (photoOf(u)) localStorage.setItem("rcd-auth-photo", photoOf(u));
+        else localStorage.removeItem("rcd-auth-photo");
         document.documentElement.setAttribute("data-auth", "1");
       } else {
         localStorage.removeItem("rcd-auth");
+        localStorage.removeItem("rcd-auth-photo");
         document.documentElement.removeAttribute("data-auth");
       }
     } catch (e) {}

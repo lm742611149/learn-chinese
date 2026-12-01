@@ -72,6 +72,9 @@ a { color: var(--red); text-decoration: none; }
 .acct-ava { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px;
   border-radius: 50%; background: var(--paper-2); font-size: .8rem; }
 :root[data-auth="1"] .acct-ava { background: var(--red); color: #fff; font-weight: 800; font-size: .78rem; }
+.acct-ava { overflow: hidden; flex: 0 0 auto; }
+.acct-ava.has-photo { background: var(--paper-2) !important; }
+.acct-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .acct-lbl { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav-acct .acct-panel { left: auto; right: 0; transform: none; width: 280px; grid-template-columns: 1fr; }
 .acct-panel .nd-item { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
