@@ -16,6 +16,8 @@ const ROOT = (document.body.getAttribute("data-audio-base") || "audio/").replace
 export function start(ctx) {
   C = ctx;
   const mode = window.RCD_CLASSROOM || "reading";
+  // the account menu's "Sign out?" (auth.js) uses the in-page dialog here instead of the browser's confirm()
+  if (mode !== "reading") window.RCD_CONFIRM = (o) => Dlg.confirmDlg(Object.assign({ icon: "log-out" }, o));
   let first = true;
   onAuthStateChanged(C.auth, (u) => {
     const was = user && user.uid;
@@ -63,33 +65,47 @@ const ICONS = {
   "alarm-clock": '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M6.38 18.7 4 21"/><path d="M17.64 18.67 20 21"/>',
   "arrow-down": '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
   "arrow-left": '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  "arrow-right": '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
   "arrow-up": '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
   "book-a": '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="m8 13 4-7 4 7"/><path d="M9.1 11h5.7"/>',
   "book-open": '<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/>',
-  "calendar-check": '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m9 15 2 2 4-4"/>',
-  "calendar-plus": '<path d="M16 18h6"/><path d="M16 2v3"/><path d="M19 15v6"/><path d="M21 11.5V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h8.3"/><path d="M3 9h18"/><path d="M8 2v3"/>',
   "calendar": '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>',
+  "calendar-check": '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m9 15 2 2 4-4"/>',
+  "calendar-clock": '<path d="M16 14v2.2l1.6 1"/><path d="M16 2v3"/><path d="M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338"/><path d="M3 9h5.859"/><path d="M8 2v3"/><circle cx="16" cy="16" r="6"/>',
+  "calendar-plus": '<path d="M16 18h6"/><path d="M16 2v3"/><path d="M19 15v6"/><path d="M21 11.5V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h8.3"/><path d="M3 9h18"/><path d="M8 2v3"/>',
   "chart-column": '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
   "check": '<path d="M20 6 9 17l-5-5"/>',
+  "chevron-down": '<path d="m6 9 6 6 6-6"/>',
   "chevron-right": '<path d="m9 18 6-6-6-6"/>',
   "circle-alert": '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
   "circle-check": '<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>',
+  "circle-dashed": '<path d="M10.1 2.182a10 10 0 0 1 3.8 0"/><path d="M13.9 21.818a10 10 0 0 1-3.8 0"/><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"/><path d="M2.182 13.9a10 10 0 0 1 0-3.8"/><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"/><path d="M21.818 10.1a10 10 0 0 1 0 3.8"/><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"/>',
+  "circle-x": '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+  "clipboard-list": '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
   "clock": '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   "copy": '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   "external-link": '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   "flame": '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>',
+  "graduation-cap": '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+  "hourglass": '<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>',
   "info": '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  "key-round": '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
   "library": '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
   "link": '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  "log-in": '<path d="m10 17 5-5-5-5"/><path d="M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>',
+  "log-out": '<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
   "message-square": '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/>',
   "mic": '<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
   "pencil": '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
   "play": '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
   "plus": '<path d="M5 12h14"/><path d="M12 5v14"/>',
   "refresh-cw": '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+  "rotate-ccw": '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
   "search": '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+  "sparkles": '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
   "target": '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
   "trash-2": '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  "trophy": '<path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/>',
   "user-minus": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="22" x2="16" y1="11" y2="11"/>',
   "user-plus": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
   "users": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
@@ -100,12 +116,21 @@ function ic(name, cls) {
   return '<svg class="ic' + (cls ? " " + cls : "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" ' +
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICONS[name] || "") + "</svg>";
 }
-/** Shoelace (loaded on /teacher only) — true once that custom element is registered. */
+/** Shoelace (loaded on /teacher and /homework, never on readings) — true once that custom element is registered. */
 const hasSL = (tag) => !!(window.customElements && customElements.get(tag));
-/** Tooltip around an icon-only button (sl-tooltip on /teacher; plain title attribute otherwise). */
-function tip(text, btnHtml) {
-  return hasSL("sl-tooltip") ? '<sl-tooltip content="' + esc(text) + '" hoist>' + btnHtml + "</sl-tooltip>"
-    : btnHtml.replace("<button ", '<button title="' + esc(text) + '" ');
+const SL_TAGS = ["sl-dialog", "sl-tooltip", "sl-alert", "sl-input", "sl-select", "sl-option", "sl-switch", "sl-spinner"];
+let slP = null;
+/** Shoelace is imported in <head> alongside Firebase; give it a moment so the first paint already uses it.
+ *  Resolves after 2.5 s at most (CDN blocked → plain HTML fallbacks), and at once on pages that don't load it. */
+function slReady() {
+  if (!slP) slP = !document.querySelector('script[data-sl]') || !window.customElements ? Promise.resolve()
+    : Promise.race([Promise.all(SL_TAGS.map((t) => customElements.whenDefined(t))), new Promise((r) => setTimeout(r, 2500))]);
+  return slP;
+}
+/** Tooltip around an icon-only control (sl-tooltip where Shoelace loaded; a plain title attribute otherwise). */
+function tip(text, html) {
+  return hasSL("sl-tooltip") ? '<sl-tooltip content="' + esc(text) + '" hoist>' + html + "</sl-tooltip>"
+    : html.replace(/^<(\w+) /, '<$1 title="' + esc(text) + '" ');
 }
 function iconBtn(icon, label, attrs, extra) {
   return tip(label, '<button class="cl-btn cl-btn--ghost cl-ibtn' + (extra ? " " + extra : "") + '" aria-label="' + esc(label) + '" ' + attrs + ">" + ic(icon) + "</button>");
@@ -120,11 +145,6 @@ function tTile(icon, label, value, sub, tone) {
   return '<div class="cl-tile' + (tone ? " tone-" + tone : "") + '"><div class="cl-tile-top"><span class="cl-tile-l">' + label + "</span>" +
     '<span class="cl-tile-i">' + ic(icon) + '</span></div><b class="cl-tile-v">' + value + "</b>" +
     '<span class="cl-tile-s">' + sub + "</span></div>";
-}
-/** A metric tile: icon, big value, label. tone = ok | warn | bad | "" */
-function statTile(icon, value, label, tone) {
-  return '<div class="cl-stat' + (tone ? " tone-" + tone : "") + '"><span class="cl-stat-i">' + icon + "</span>" +
-    "<div><b>" + value + "</b><span>" + label + "</span></div></div>";
 }
 /** Initial-letter avatar, colour picked from the name so each student keeps theirs. */
 function avatar(name, cls) {
@@ -146,12 +166,14 @@ function toast(msg, bad) {
   }
   let t = $("#cl-toast");
   if (!t) { t = document.createElement("div"); t.id = "cl-toast"; document.body.appendChild(t); }
-  t.textContent = msg;
+  t.innerHTML = ic(bad ? "circle-alert" : "circle-check") + "<span>" + esc(String(msg).replace(/\s*✓$/, "")) + "</span>";
+  t.setAttribute("role", "status");
   t.className = "show" + (bad ? " bad" : "");
   clearTimeout(t._h);
-  t._h = setTimeout(() => { t.className = ""; }, 2600);
+  t._h = setTimeout(() => { t.className = ""; }, bad ? 6000 : 2800);
 }
 function fail(e) { console.warn(e); toast("Something went wrong — " + (e && e.code || e && e.message || e), true); }
+const spinHtml = () => hasSL("sl-spinner") ? '<sl-spinner class="cl-slspin" aria-hidden="true"></sl-spinner>' : '<span class="cl-spin" aria-hidden="true"></span>';
 /** Run an async action from a button: disabled with a spinner (and an optional label) until it settles,
  *  so a slow save shows progress and can't be sent twice. */
 async function busy(btn, label, fn) {
@@ -160,8 +182,7 @@ async function busy(btn, label, fn) {
   const html = btn.innerHTML;
   btn.style.minWidth = btn.offsetWidth + "px";
   btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.classList.add("is-busy");
-  const spin = hasSL("sl-spinner") ? '<sl-spinner class="cl-slspin" aria-hidden="true"></sl-spinner>' : '<span class="cl-spin" aria-hidden="true"></span>';
-  btn.innerHTML = spin + (btn.classList.contains("cl-ibtn") ? "" : label ? esc(label) : html);
+  btn.innerHTML = spinHtml() + (btn.classList.contains("cl-ibtn") ? "" : label ? esc(label) : html);
   try { return await fn(); }
   finally {
     if (btn.isConnected) {
@@ -173,18 +194,9 @@ async function busy(btn, label, fn) {
 /* Loading skeletons in the shape of the loaded page (build.py puts the same markup in the HTML,
  * so it shows before any script runs). */
 const skLn = (w, h) => '<span class="sk sk-ln" style="width:' + w + (h ? ";height:" + h + "px" : "") + '"></span>';
-function skStats(n) {
-  return '<div class="cl-stats' + (n === 4 ? " cl-stats4" : "") + '">' + Array.from({ length: n }, () =>
-    '<div class="cl-stat sk-stat"><span class="sk sk-ic"></span><div>' + skLn("46px", 22) + skLn("86px", 10) + "</div></div>").join("") + "</div>";
-}
-function skRows(n) {
-  return '<div class="cl-card sk-list">' + Array.from({ length: n }, (_, i) =>
-    '<div class="sk-row"><span class="sk sk-ava"></span><div class="sk-grow">' + skLn(38 + (i * 17) % 28 + "%", 13) +
-    skLn(22 + (i * 11) % 20 + "%", 10) + "</div>" + skLn("64px", 12) + "</div>").join("") + "</div>";
-}
 /* teacher: tabs, four metric tiles, then the students panel (name · homework chips · streak/done/avg) */
-function skTiles() {
-  return '<div class="cl-tiles">' + Array.from({ length: 4 }, () => '<div class="cl-tile sk-tile"><div class="cl-tile-top">' + skLn("84px", 10) +
+function skTiles(n = 4) {
+  return '<div class="cl-tiles' + (n === 3 ? " cl-tiles3" : "") + '">' + Array.from({ length: n }, () => '<div class="cl-tile sk-tile"><div class="cl-tile-top">' + skLn("84px", 10) +
     '<span class="sk sk-ic"></span></div>' + skLn("58px", 28) + skLn("64%", 10) + "</div>").join("") + "</div>";
 }
 function skStudents(n) {
@@ -193,12 +205,20 @@ function skStudents(n) {
       skLn(40 + (i * 17) % 30 + "%", 13) + skLn(58 + (i * 11) % 24 + "%", 10) + '</div></div><div class="cl-chips">' +
       '<span class="sk sk-chip"></span>'.repeat(3 - (i % 2)) + '</div><div class="sk-meta">' + skLn("100%", 12) + "</div></div>").join("") + "</div>";
 }
+function skHw(i) {
+  return '<div class="cl-hw sk-hw"><div class="cl-hw-top"><span class="sk sk-badge"></span></div>' + skLn(62 + (i * 13) % 25 + "%", 18) + skLn("45%", 10) +
+    '<div class="cl-hw-tasks">' + skLn(70 - (i * 9) % 20 + "%", 11) + skLn(52 + (i * 7) % 20 + "%", 11) + "</div>" +
+    '<div class="cl-hw-f"><span class="cl-hw-prog">' + skLn("100%", 6) + '</span><span class="sk sk-btn"></span></div></div>';
+}
 const SK = {
   teacher: () => '<div class="sk-tabs">' + [92, 74, 76, 90].map((w) => skLn(w + "px", 16)).join("") + "</div>" + skTiles() + skStudents(5),
-  student: () => '<div class="sk-hi">' + skLn("190px", 22) + "</div>" + skStats(3) + '<div class="sk-grid">' +
-    Array.from({ length: 3 }, () => '<div class="cl-card sk-cardh">' + skLn("72%", 16) + skLn("48%", 10) + skLn("60%", 10) +
-      '<span class="sk sk-btn" style="display:block"></span></div>').join("") + "</div>",
-  detail: () => '<div class="sk-hi">' + skLn("120px", 12) + skLn("260px", 24) + "</div>" + skRows(3),
+  /* student: greeting, three tiles, then homework cards (badge · title · dates · tasks · progress + button) */
+  student: () => '<div class="cl-hello sk-hello">' + skLn("150px", 26) + skLn("230px", 12) + "</div>" + skTiles(3) +
+    '<div class="cl-sec">' + skLn("110px", 20) + '</div><div class="cl-hwgrid">' + Array.from({ length: 3 }, (_, i) => skHw(i)).join("") + "</div>",
+  detail: () => skLn("110px", 14) + '<div class="cl-panel cl-dh sk-dh"><span class="sk sk-badge"></span>' + skLn("58%", 26) + skLn("210px", 12) +
+    skLn("100%", 6) + '</div><div class="cl-panel cl-tlist"><div class="cl-panel-h">' + skLn("90px", 20) + "</div>" +
+    Array.from({ length: 3 }, (_, i) => '<div class="cl-trow"><span class="sk sk-ti"></span><div class="cl-trow-b">' + skLn(46 + (i * 13) % 26 + "%", 14) +
+      skLn(30 + (i * 11) % 20 + "%", 10) + '</div><div class="cl-trow-a"><span class="sk sk-btn"></span></div></div>').join("") + "</div>",
   editor: () => skLn("130px", 12) + '<div class="cl-edwrap"><div class="cl-panel cl-pad">' + skLn("180px", 22) + skLn("60px", 10) +
     skLn("100%", 38) + skLn("140px", 10) + skLn("100%", 62) + skLn("60px", 10) + skLn("100%", 52) + skLn("100%", 52) + "</div>" +
     '<div class="cl-panel cl-pad">' + skLn("200px", 18) + skLn("100%", 38) + skLn("80%", 28) +
@@ -228,7 +248,8 @@ function shuffle(a) {
 }
 
 /* ---------- tasks, results, status ---------- */
-const TASK_ICON = { read: "📖", speak: "🎙️", words: "🃏" };
+const TASK_IC = { read: "book-open", speak: "mic", words: "book-a" };
+const ST_IC = { done: "circle-check", part: "hourglass", todo: "circle-dashed", late: "alarm-clock", future: "calendar-clock" };
 const ST_LABEL = { done: "Done", late: "Overdue", part: "In progress", todo: "Not started", future: "Upcoming" };
 function taskLabel(t) {
   if (t.type === "read") return "Read " + t.title_zh + (t.quiz && t.quiz.length ? " + quiz" : "");
@@ -340,6 +361,84 @@ function catalog() {
   return catalogP;
 }
 
+/* ---------- dialogs (teacher + student pages) ---------- */
+const Dlg = {
+  /** Dialog: Shoelace sl-dialog (focus trap, Esc, overlay click); a plain overlay if Shoelace didn't load. */
+  modal(labelHtml, bodyHtml, footHtml) {
+    if (hasSL("sl-dialog")) {
+      const d = document.createElement("sl-dialog");
+      d.className = "cl-dialog";
+      d.innerHTML = '<div slot="label" class="cl-dlg-h">' + labelHtml + "</div>" + bodyHtml + '<div slot="footer">' + footHtml + "</div>";
+      document.body.appendChild(d);
+      // nested Shoelace parts (tooltip, select, input) fire their own sl-after-hide — only remove on the dialog's
+      d.addEventListener("sl-after-hide", (e) => { if (e.target === d) d.remove(); });
+      d.close = () => d.hide();
+      requestAnimationFrame(() => d.show());
+      return d;
+    }
+    const m = document.createElement("div");
+    m.className = "cl-modal";
+    m.innerHTML = '<div class="cl-mbox" role="dialog" aria-modal="true"><div class="cl-mhead"><div class="cl-dlg-h">' + labelHtml + "</div>" +
+      '<button class="cl-btn cl-btn--ghost cl-ibtn" data-close aria-label="Close">' + ic("x") + "</button></div>" +
+      '<div class="cl-mbody">' + bodyHtml + '</div><div class="cl-mfoot">' + footHtml + "</div></div>";
+    document.body.appendChild(m);
+    const onKey = (e) => { if (e.key === "Escape") m.close(); };
+    m.close = () => { m.remove(); document.removeEventListener("keydown", onKey); };
+    document.addEventListener("keydown", onKey);
+    m.addEventListener("click", (e) => { if (e.target === m || e.target.closest("[data-close]")) m.close(); });
+    return m;
+  },
+  /** In-page replacement for confirm(): resolves true / false. danger = red button + warning icon. */
+  confirmDlg({ title, body, ok = "OK", danger = false, icon }) {
+    return this.smallDlg({ title, body, ok, danger, icon: icon || (danger ? "trash-2" : "info") });
+  },
+  /** In-page replacement for prompt(): resolves the trimmed text, or null if cancelled / left empty.
+   *  readonly = show a value to copy (selected on open), with a Copy button. */
+  promptDlg({ title, label, value = "", ok = "Save", hint, maxlength = 80, readonly = false, icon = "pencil" }) {
+    const field = '<label class="cl-ask-l" for="cl-ask-in">' + esc(label || "") + "</label>" +
+      '<input class="cl-in cl-ask-in" id="cl-ask-in" autocomplete="off" maxlength="' + maxlength + '" value="' + esc(value) + '"' +
+      (readonly ? " readonly" : "") + ">" + (hint ? '<p class="cl-ask-hint">' + esc(hint) + "</p>" : "");
+    return this.smallDlg({ title, body: field, ok, icon, input: true, readonly });
+  },
+  smallDlg({ title, body, ok, danger, icon, input, readonly }) {
+    return new Promise((resolve) => {
+      let done = false;
+      const head = '<div class="cl-ask-h"><span class="cl-ask-ic' + (danger ? " is-danger" : "") + '">' + ic(icon) + "</span>" +
+        '<span class="cl-dlg-t">' + esc(title) + "</span></div>";
+      const foot = '<div class="cl-ask-f"><button class="cl-btn cl-btn--ghost" data-ask="no">Cancel</button>' +
+        '<button class="cl-btn ' + (danger ? "cl-btn--danger-solid" : "cl-btn--primary") + '" data-ask="ok">' + esc(ok) + "</button></div>";
+      const m = this.modal(head, '<div class="cl-ask-b">' + (input ? body : "<p>" + body + "</p>") + "</div>", foot);
+      m.classList.add("cl-dialog--sm");
+      const inp = $("#cl-ask-in", m);
+      const finish = (v) => {
+        if (done) return; done = true;
+        resolve(v); m.close();
+      };
+      const value = () => {
+        if (!input) return true;
+        const v = inp.value.trim();
+        return v ? v : null;
+      };
+      $('[data-ask="ok"]', m).addEventListener("click", async () => {
+        if (readonly) {
+          try { await navigator.clipboard.writeText(inp.value); toast("Link copied ✓"); } catch (e) { inp.select(); document.execCommand("copy"); }
+          return finish(inp.value);
+        }
+        finish(value());
+      });
+      $('[data-ask="no"]', m).addEventListener("click", () => finish(input ? null : false));
+      if (inp) inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); $('[data-ask="ok"]', m).click(); } });
+      // Esc / overlay / ✕ closes = cancel
+      m.addEventListener("sl-after-hide", (e) => { if (e.target === m && !done) { done = true; resolve(input ? null : false); } });
+      const origClose = m.close;
+      m.close = () => { if (!done) { done = true; resolve(input ? null : false); } origClose(); };
+      const focus = () => { if (inp) { inp.focus(); inp.select(); } else $('[data-ask="ok"]', m).focus(); };
+      m.addEventListener("sl-after-show", focus, { once: true });
+      if (!m.tagName.toLowerCase().startsWith("sl-")) setTimeout(focus, 30);
+    });
+  }
+};
+
 /* ---------- gate (not signed in) ---------- */
 function signedOut(root, what) {
   root.innerHTML = '<div class="gate"><div class="gate-seal">读</div>' +
@@ -350,27 +449,38 @@ function signedOut(root, what) {
 }
 
 /* ================= STUDENT (/homework) ================= */
+const stBadge = (st) => '<span class="cl-badge st-' + st + '">' + ic(ST_IC[st]) + (st === "todo" ? "New" : ST_LABEL[st]) + "</span>";
+/** "today" / "tomorrow" / "on Wed, Dec 3" — for the middle of a sentence. */
+function whenTxt(d) { const n = nice(d, true); return /^(Today|Tomorrow|Yesterday)$/.test(n) ? n.toLowerCase() : "on " + n; }
+function dueTxt(a, st, long) {
+  if (!a.due || st === "done" || st === "future") return "";
+  return st === "late" ? '<span class="cl-hw-due is-late">' + ic("alarm-clock") + "Was due " + nice(a.due, long) + "</span>"
+    : '<span class="cl-hw-due">' + ic("clock") + "Due " + nice(a.due, long) + "</span>";
+}
+const SEAL = '<div class="cl-join-seal" aria-hidden="true">师</div>';
 const Student = {
   async boot() {
     const root = $("#cl-root");
     if (!root) return;
     const P = new URLSearchParams(location.search);
     if (!user) return signedOut(root, P.get("join") ? "join your teacher's class" : "see your homework");
-    if (!root.querySelector(".sk")) skeleton(root, P.get("a") ? "detail" : "student");
+    // the HTML ships the list skeleton; a homework page (?a=) swaps in its own shape
+    if (!root.querySelector(".sk") || (P.get("a") && !root.querySelector(".sk-dh"))) skeleton(root, P.get("a") ? "detail" : "student");
     try {
       // a teacher who lands here (old link, menu) is sent on to their dashboard instead of a student's empty page
-      if (!P.get("join") && !P.get("a") && (await getDoc(doc(db(), "teachers", user.uid)).catch(() => null))?.exists()) {
-        root.innerHTML = '<div class="cl-card cl-join"><div class="cl-join-seal">师</div><h2>You’re signed in as a teacher</h2>' +
-          "<p>This page is where students see the homework you assign. Your classes, homework library and progress are on the teacher dashboard.</p>" +
-          '<div style="margin-top:18px"><a class="gate-btn" href="./teacher">Open teacher dashboard →</a></div></div>';
-        return;
-      }
-      if (P.get("join")) return await this.join(root, P.get("join").trim().toUpperCase());
+      const isTeacher = !P.get("join") && !P.get("a")
+        ? getDoc(doc(db(), "teachers", user.uid)).then((d) => d.exists()).catch(() => false) : false;
+      const [teacher] = await Promise.all([isTeacher, slReady()]);
+      if (teacher) { root.innerHTML = this.teacherCard(); return; }
+      if (P.get("join")) return await this.join(root, P.get("join"));
       await this.load();
       if (P.get("a")) return this.detail(root, P.get("a"));
       this.list(root);
-    } catch (e) { fail(e); root.innerHTML = '<p class="cl-empty">Couldn\'t load your homework. Please refresh.</p>'; }
-    finally { root.removeAttribute("aria-busy"); }
+    } catch (e) {
+      fail(e);
+      root.innerHTML = '<div class="cl-panel">' + blank("circle-alert", "Couldn't load your homework", "Check your connection, then try again.",
+        '<a class="cl-btn" href="">' + ic("refresh-cw") + "Try again</a>") + "</div>";
+    } finally { root.removeAttribute("aria-busy"); }
   },
   async load() {
     const [enr, asg, subs] = await Promise.all([
@@ -382,23 +492,35 @@ const Student = {
     this.subs = {};
     subs.forEach((s) => { this.subs[s.id] = s; });
   },
-  async join(root, code) {
-    const inv = await getDoc(doc(db(), "invites", code));
-    if (!inv.exists()) {
-      root.innerHTML = '<div class="cl-card cl-join"><h2>Invite code not found</h2>' +
-        "<p>Check the code <b>" + esc(code) + "</b> with your teacher, or type it again:</p>" + this.joinForm() + "</div>";
-      return this.bindJoin(root);
+  teacherCard() {
+    return '<div class="cl-card cl-join">' + SEAL + "<h2>You're signed in as a teacher</h2>" +
+      "<p>This page is where students see the homework you assign. Your classes, homework library and progress are on the teacher dashboard.</p>" +
+      '<a class="cl-btn cl-btn--primary cl-btn--lg" href="./teacher">' + ic("graduation-cap") + "Open teacher dashboard" + ic("arrow-right") + "</a></div>";
+  },
+
+  /* ---------- joining a class: ?join=CODE or the code form ---------- */
+  async join(root, raw) {
+    const code = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+    const inv = code ? await getDoc(doc(db(), "invites", code)) : null;
+    if (!inv || !inv.exists()) {
+      root.innerHTML = '<div class="cl-card cl-join"><span class="cl-join-ic is-bad">' + ic("circle-alert") + "</span>" +
+        "<h2>Invite code not found</h2><p>There’s no class with the code <code class=\"cl-code\">" + esc(code || raw) + "</code>. " +
+        "Check it with your teacher, or type it again.</p>" + this.joinForm() + "</div>";
+      this.bindJoin(root);
+      return;
     }
     const v = inv.data();
     const eid = v.classId + "_" + user.uid;
     const mine = await getDoc(doc(db(), "enrollments", eid));
-    if (mine.exists()) { history.replaceState(null, "", location.pathname); toast("You're already in this class"); return this.boot(); }
-    root.innerHTML = '<div class="cl-card cl-join"><div class="cl-join-seal">师</div>' +
-      "<h2>Join <span>" + esc(v.teacherName || "your teacher") + "</span>’s class</h2>" +
-      '<p class="cl-join-class">' + esc(v.className || "") + "</p>" +
-      "<p>You’ll get homework here, and your teacher will see your name (<b>" + esc(nameOf(user)) +
-      "</b>), email and results.</p>" +
-      '<button class="gate-btn" id="cl-join-go">Join class</button></div>';
+    if (mine.exists()) { history.replaceState(null, "", location.pathname); toast("You’re already in this class"); return this.boot(); }
+    const tn = esc(v.teacherName || "your teacher");
+    root.innerHTML = '<div class="cl-card cl-join">' + SEAL + '<p class="cl-join-k">Class invite</p>' +
+      "<h2>Join <span>" + tn + "</span>'s class</h2>" +
+      (v.className ? '<p class="cl-join-class">' + esc(v.className) + "</p>" : "") +
+      '<ul class="cl-join-list"><li>' + ic("clipboard-list") + "<span>Homework from " + tn + " shows up on this page</span></li>" +
+      "<li>" + ic("users") + "<span>Your teacher sees your name (<b>" + esc(nameOf(user)) + "</b>), email and results</span></li></ul>" +
+      '<button class="cl-btn cl-btn--primary cl-btn--lg" id="cl-join-go">' + ic("log-in") + "Join class</button>" +
+      '<a class="cl-join-skip" href="./homework">Not now</a></div>';
     const go = $("#cl-join-go");
     go.addEventListener("click", () => busy(go, "Joining…", async () => {
       try {
@@ -406,172 +528,259 @@ const Student = {
           classId: v.classId, teacherId: v.teacherId, studentId: user.uid,
           name: nameOf(user), email: user.email || "", joined: new Date().toISOString() });
         history.replaceState(null, "", location.pathname);
-        toast("Joined! 🎉");
+        toast("You joined " + (v.teacherName || "the") + "’s class");
         skeleton(root, "student");
         this.boot();
       } catch (err) { fail(err); }
     }));
   },
   joinForm() {
-    return '<form class="cl-joinf" id="cl-joinf"><input class="cl-in" id="cl-code" placeholder="Invite code, e.g. K7P2QM" ' +
-      'autocomplete="off" maxlength="12"><button class="tb-play" type="submit">Join</button></form>';
+    return '<form class="cl-joinf" id="cl-joinf" novalidate><label class="sr-only" for="cl-code">Invite code</label>' +
+      '<span class="cl-joinf-in">' + ic("key-round") + '<input class="cl-in" id="cl-code" placeholder="Invite code, e.g. K7P2QM" ' +
+      'autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" enterkeyhint="go"></span>' +
+      '<button class="cl-btn cl-btn--primary" type="submit">Join</button></form>';
   },
   bindJoin(root) {
     const f = $("#cl-joinf", root);
-    if (f) f.addEventListener("submit", (e) => {
+    if (!f) return;
+    const inp = $("#cl-code", f);
+    inp.addEventListener("input", () => inp.classList.remove("is-invalid"));
+    f.addEventListener("submit", (e) => {
       e.preventDefault();
-      const c = $("#cl-code", root).value.trim().toUpperCase();
-      if (c) { history.replaceState(null, "", "?join=" + encodeURIComponent(c)); this.boot(); }
+      const c = inp.value.trim().toUpperCase();
+      if (!c) { inp.classList.add("is-invalid"); inp.focus(); return; }
+      history.replaceState(null, "", "?join=" + encodeURIComponent(c));
+      skeleton(root, "student");
+      this.boot();
     });
+  },
+
+  /* ---------- homework list ---------- */
+  sec(title, zh, n) {
+    return '<div class="cl-sec"><h2 class="cl-h">' + title + ' <span class="zh">' + zh + "</span></h2>" + (n ? '<span class="cl-count">' + n + "</span>" : "") + "</div>";
   },
   list(root) {
     const t = today();
-    const vis = this.asg.filter((a) => a.date <= t);
-    const later = this.asg.filter((a) => a.date > t).length;
-    const withSt = vis.map((a) => Object.assign({ s: status(a, this.subs[a.id]) }, a));
-    const todo = withSt.filter((a) => a.s.st !== "done")
+    const all = this.asg.map((a) => Object.assign({ s: status(a, this.subs[a.id]) }, a));
+    const vis = all.filter((a) => a.date <= t);
+    const later = all.filter((a) => a.date > t).sort((x, y) => x.date.localeCompare(y.date));
+    const todo = vis.filter((a) => a.s.st !== "done")
       .sort((x, y) => (x.s.st === "late" ? 0 : 1) - (y.s.st === "late" ? 0 : 1) || x.date.localeCompare(y.date));
-    const done = withSt.filter((a) => a.s.st === "done").sort((x, y) => y.date.localeCompare(x.date));
+    const done = vis.filter((a) => a.s.st === "done").sort((x, y) => y.date.localeCompare(x.date));
+    const nLate = todo.filter((a) => a.s.st === "late").length;
+    const scs = done.map((a) => a.s.score).filter((x) => x != null);
+    const avg = scs.length ? Math.round(scs.reduce((x, y) => x + y, 0) / scs.length) : null;
     const streak = hwStreak(this.asg, this.subs);
-    let h = "";
     if (!this.enr.length) {
-      h += '<div class="cl-card cl-join"><div class="cl-join-seal">师</div><h2>Join your teacher’s class</h2>' +
-        "<p>Ask your teacher for an invite link or code. Then your homework shows up right here.</p>" +
-        this.joinForm() + "</div>";
-      root.innerHTML = h;
+      root.innerHTML = '<div class="cl-card cl-join">' + SEAL + "<h2>Join your teacher's class</h2>" +
+        "<p>Ask your teacher for an invite link or code. Then your homework shows up right here.</p>" + this.joinForm() + "</div>";
       return this.bindJoin(root);
     }
-    h += '<div class="cl-hi">Hi ' + esc(nameOf(user).split(" ")[0]) + " 👋 <span>" +
-      (todo.length ? "You have " + todo.length + " homework to do." : "You’re all caught up.") + "</span></div>";
-    h += '<div class="cl-stats">' +
-      statTile("📝", todo.length, "to do", todo.some((a) => a.s.st === "late") ? "bad" : "") +
-      statTile("✅", done.length, "finished", "ok") +
-      statTile("🔥", streak, "day streak", streak ? "warn" : "") + "</div>";
-    h += '<h2 class="cl-h">To do <span class="zh">待完成</span></h2>';
-    h += todo.length ? '<div class="cl-list">' + todo.map((a) => this.card(a)).join("") + "</div>"
-      : '<div class="cl-empty">🎉 All done! ' + (later ? "Your next homework arrives soon." : "Nothing left for now.") + "</div>";
-    if (done.length) {
-      h += '<h2 class="cl-h">Finished <span class="zh">已完成</span></h2><div class="cl-list">' +
-        done.slice(0, 30).map((a) => this.card(a)).join("") + "</div>";
+    let h = '<div class="cl-hello"><h2>Hi ' + esc(nameOf(user).split(" ")[0]) + "</h2><p>" +
+      (todo.length ? "You have <b>" + todo.length + "</b> homework to do" + (nLate ? ' · <span class="is-late">' + nLate + " overdue</span>" : "") + "."
+        : "You’re all caught up.") + "</p></div>";
+    h += '<div class="cl-tiles cl-tiles3">' +
+      tTile("clipboard-list", "To do", todo.length, nLate ? nLate + " overdue" : todo.length ? "Nothing overdue" : "All caught up", nLate ? "bad" : "") +
+      tTile("circle-check", "Finished", done.length, avg != null ? "Average " + avg + "%" : "None yet", done.length ? "ok" : "") +
+      tTile("flame", "Streak", streak + "<small>" + (streak === 1 ? "day" : "days") + "</small>",
+        streak ? "In a row, all done" : "Finish today’s to start", streak ? "warn" : "") + "</div>";
+    h += this.sec("To do", "待完成", todo.length);
+    h += todo.length ? '<div class="cl-hwgrid">' + todo.map((a) => this.card(a)).join("") + "</div>"
+      : '<div class="cl-panel">' + blank("sparkles", "All done!", later.length ? "Your next homework opens " + whenTxt(later[0].date) + "." : "Nothing left for now — nice work.") + "</div>";
+    if (later.length) {
+      h += this.sec("Coming up", "即将布置", later.length) + '<div class="cl-panel cl-uplist">' + later.map((a) =>
+        '<div class="cl-uprow"><span class="cl-ti">' + ic("calendar-clock") + '</span><div class="cl-uprow-b"><b>' + esc(a.title) + "</b>" +
+        '<span class="cl-uprow-t">' + a.tasks.map((x) => ic(TASK_IC[x.type])).join("") + a.tasks.length + " task" + (a.tasks.length > 1 ? "s" : "") + "</span></div>" +
+        '<span class="cl-badge st-future">Opens ' + nice(a.date, true) + "</span></div>").join("") + "</div>";
     }
-    h += '<details class="cl-more"><summary>Join another class</summary>' + this.joinForm() + "</details>";
+    if (done.length) h += this.sec("Done", "已完成", done.length) + '<div class="cl-hwgrid">' + done.slice(0, 30).map((a) => this.card(a)).join("") + "</div>";
+    h += '<details class="cl-more"><summary>' + ic("user-plus") + "<span>Join another class</span>" + ic("chevron-down", "cl-more-chev") + "</summary>" +
+      '<div class="cl-more-b"><p>Got an invite code from another teacher? Type it here.</p>' + this.joinForm() + "</div></details>";
     root.innerHTML = h;
     this.bindJoin(root);
   },
   card(a) {
-    const s = a.s;
-    const tag = { done: "Done", late: "Overdue", part: "In progress", todo: "New" }[s.st];
-    const fb = a.feedback ? '<span class="cl-fb-dot" title="Your teacher left a comment">💬</span>' : "";
-    return '<a class="cl-acard st-' + s.st + '" href="?a=' + esc(a.id) + '">' +
-      '<div class="cl-acard-top"><span class="cl-tag t-' + s.st + '">' + tag + "</span>" +
-      '<span class="cl-date">' + nice(a.date, true) + (a.due && s.st !== "done" ? " · due " + nice(a.due) : "") + "</span>" + fb + "</div>" +
-      '<div class="cl-acard-t">' + esc(a.title) + "</div>" +
-      '<div class="cl-acard-tasks">' + a.tasks.map((t) => TASK_ICON[t.type]).join(" ") + " · " + a.tasks.length + " task" + (a.tasks.length > 1 ? "s" : "") +
-      (s.score != null ? ' · <b class="sc-' + scoreCls(s.score) + '">' + s.score + "%</b>" : "") + "</div>" +
-      '<div class="cl-bar"><i style="width:' + s.pct + '%"></i></div>' +
-      '<div class="cl-acard-go">' + (s.st === "done" ? "Review" : s.pct ? "Continue" : "Start") + " →</div></a>";
+    const s = a.s, st = s.st;
+    const res = (this.subs[a.id] || {}).tasks || {};
+    const fb = a.feedback ? tip("Your teacher left a comment", '<span class="cl-hw-fb" role="img" aria-label="Your teacher left a comment">' + ic("message-square") + "</span>") : "";
+    const go = st === "done" ? ["Review", ""] : Object.keys(res).length ? ["Continue", "cl-btn--primary"] : ["Start", "cl-btn--primary"];
+    return '<a class="cl-hw st-' + st + '" href="?a=' + esc(a.id) + '">' +
+      '<div class="cl-hw-top">' + stBadge(st) + fb + "</div>" +
+      '<h3 class="cl-hw-t">' + esc(a.title) + "</h3>" +
+      '<div class="cl-hw-meta"><span>' + ic("calendar") + nice(a.date, true) + "</span>" + dueTxt(a, st) + "</div>" +
+      '<ul class="cl-hw-tasks">' + a.tasks.map((t, i) => {
+        const ok = taskDone(t, res[i]);
+        return "<li" + (ok ? ' class="ok"' : "") + ">" + ic(ok ? "circle-check" : TASK_IC[t.type]) + "<span>" + esc(taskLabel(t)) + "</span></li>";
+      }).join("") + "</ul>" +
+      '<div class="cl-hw-f"><span class="cl-hw-prog" title="' + s.nDone + " of " + s.n + ' tasks done"><span><b>' + s.nDone + "</b>/" + s.n + "</span>" +
+      '<i class="cl-mbar"><i style="width:' + s.pct + '%"></i></i></span>' +
+      (s.score != null ? '<span class="cl-score sc-' + scoreCls(s.score) + '">' + s.score + "%</span>" : "") +
+      '<span class="cl-btn ' + go[1] + '">' + go[0] + ic("arrow-right") + "</span></div></a>";
   },
+
+  /* ---------- one homework ---------- */
   detail(root, aid) {
     const a = this.asg.find((x) => x.id === aid);
-    if (!a) { root.innerHTML = '<p class="cl-empty">This homework isn’t available. <a href="./homework">Back to my homework</a></p>'; return; }
+    if (!a) {
+      root.innerHTML = '<div class="cl-panel">' + blank("circle-alert", "This homework isn't available", "Your teacher may have removed it.",
+        '<a class="cl-btn" href="./homework">' + ic("arrow-left") + "My homework</a>") + "</div>";
+      return;
+    }
     const sub = this.subs[aid] || { tasks: {} };
+    const res = sub.tasks || {};
     const s = status(a, sub);
-    let h = '<a class="cl-back" href="./homework">← My homework</a>' +
-      '<div class="cl-card cl-dhead"><div class="cl-acard-top"><span class="cl-tag t-' + s.st + '">' +
-      { done: "Done", late: "Overdue", part: "In progress", todo: "New", future: "Upcoming" }[s.st] + "</span>" +
-      '<span class="cl-date">' + nice(a.date, true) + (a.due ? " · due " + nice(a.due, true) : "") + "</span></div>" +
-      "<h1>" + esc(a.title) + "</h1>" +
-      (a.note ? '<p class="cl-note">' + esc(a.note) + "</p>" : "") +
-      '<div class="cl-bar"><i style="width:' + s.pct + '%"></i></div>' +
-      '<div class="cl-dsub">' + s.nDone + " of " + s.n + " done" + (s.score != null ? " · score " + s.score + "%" : "") + "</div></div>";
-    if (a.feedback) h += '<div class="cl-card cl-feedback"><div class="cl-fb-k">💬 Your teacher says</div><p>' + esc(a.feedback) + "</p></div>";
-    h += '<div class="cl-tasks">';
+    let h = '<a class="cl-back" href="./homework">' + ic("arrow-left") + "My homework</a>" +
+      '<section class="cl-panel cl-dh st-' + s.st + '"><div class="cl-hw-top">' + stBadge(s.st) + "</div>" +
+      '<h2 class="cl-dh-t">' + esc(a.title) + "</h2>" +
+      '<div class="cl-hw-meta"><span>' + ic("calendar") + "Set " + nice(a.date, true) + "</span>" + dueTxt(a, s.st, true) +
+      (a.due && (s.st === "done" || s.st === "future") ? '<span class="cl-hw-due">' + ic("clock") + "Due " + nice(a.due, true) + "</span>" : "") +
+      (sub.completedAt ? '<span class="cl-hw-fin">' + ic("circle-check") + "Finished " + nice(sub.completedAt.slice(0, 10)) + "</span>" : "") + "</div>" +
+      (a.note ? '<p class="cl-dh-note">' + esc(a.note) + "</p>" : "") +
+      '<div class="cl-dh-prog"><i class="cl-mbar"><i style="width:' + s.pct + '%"></i></i><span><b>' + s.nDone + "</b> of " + s.n + " tasks done</span>" +
+      (s.score != null ? '<span class="cl-score sc-' + scoreCls(s.score) + '">Score ' + s.score + "%</span>" : "") + "</div></section>";
+    if (a.feedback) {
+      h += '<section class="cl-panel cl-tfb"><span class="cl-ti">' + ic("message-square") + "</span><div><b>Your teacher says</b>" +
+        "<p>" + esc(a.feedback) + "</p></div></section>";
+    }
+    h += '<section class="cl-panel cl-tlist"><header class="cl-panel-h"><h2 class="cl-h">Tasks <span class="zh">任务</span></h2>' +
+      '<span class="cl-muted">' + (s.st === "done" ? "All done — you can redo any task" : "Do them in any order") + "</span></header>";
+    let lead = true;
     a.tasks.forEach((t, i) => {
-      const r = (sub.tasks || {})[i];
+      const r = res[i];
       const ok = taskDone(t, r), sc = taskScore(t, r);
-      const href = t.type === "words" ? "#" : "texts/" + t.slug + "?hw=" + a.id + (t.type === "speak" ? "#hw-speak" : "#hw-read");
-      let sub2 = "";
+      let sub2;
       if (t.type === "speak") {
         const n = t.sents.filter((j) => r && r.items && r.items[j]).length;
-        sub2 = n + " / " + t.sents.length + " sentences recorded";
-      } else if (t.type === "read") sub2 = t.quiz && t.quiz.length ? (r ? "Quiz " + r.correct + " / " + r.total : t.quiz.length + " quiz questions") : (ok ? "Read" : "Read the whole text");
-      else sub2 = r ? r.correct + " / " + r.total + " correct" : "Pick the right meaning";
-      h += '<a class="cl-task' + (ok ? " ok" : "") + '" href="' + href + '" data-i="' + i + '">' +
-        '<span class="cl-task-i">' + (ok ? "✓" : TASK_ICON[t.type]) + "</span>" +
-        '<span class="cl-task-b"><b>' + esc(taskLabel(t)) + "</b><small>" + esc(sub2) + "</small></span>" +
-        (sc != null ? '<span class="cl-score sc-' + scoreCls(sc) + '">' + sc + "%</span>" : "") +
-        '<span class="cl-task-go">' + (ok ? "Redo" : "Start") + " →</span></a>";
+        sub2 = n + " of " + t.sents.length + " sentences recorded";
+      } else if (t.type === "read") sub2 = t.quiz && t.quiz.length ? (r && r.total ? "Quiz " + r.correct + " / " + r.total + " correct" : "Read, then answer " + t.quiz.length + " questions") : (ok ? "Read" : "Read the whole text");
+      else sub2 = r && r.total ? r.correct + " / " + r.total + " correct" + (r.tries > 1 ? " · best of " + r.tries + " tries" : "") : "Pick the right meaning for each word";
+      const cls = ok ? "cl-btn--ghost" : lead ? "cl-btn--primary" : "";
+      if (!ok) lead = false;
+      const btn = t.type === "words"
+        ? '<button class="cl-btn ' + cls + '" data-quiz="' + i + '">' + ic(ok ? "rotate-ccw" : "book-a") + (ok ? "Redo quiz" : "Start word quiz") + "</button>"
+        : '<a class="cl-btn ' + cls + '" href="texts/' + esc(t.slug) + "?hw=" + esc(a.id) + (t.type === "speak" ? "#hw-speak" : "#hw-read") + '">' +
+          ic(t.type === "speak" ? "mic" : "book-open") + (ok ? "Open again" : "Open reading") + "</a>";
+      h += '<div class="cl-trow' + (ok ? " ok" : "") + '"><span class="cl-ti' + (ok ? " ok" : "") + '">' + ic(ok ? "check" : TASK_IC[t.type]) + "</span>" +
+        '<div class="cl-trow-b"><b>' + esc(taskLabel(t)) + "</b><small>" + esc(sub2) + "</small></div>" +
+        '<div class="cl-trow-a">' + (sc != null ? '<span class="cl-score sc-' + scoreCls(sc) + '">' + sc + "%</span>" : "") + btn + "</div></div>";
     });
-    h += "</div>";
+    h += "</section>";
     root.innerHTML = h;
-    $$('.cl-task[href="#"]', root).forEach((el) => el.addEventListener("click", (e) => {
-      e.preventDefault();
-      this.words(root, a, +el.getAttribute("data-i"));
-    }));
+    $$("[data-quiz]", root).forEach((el) => el.addEventListener("click", () => this.words(root, a, +el.getAttribute("data-quiz"))));
     if (s.st === "done" && !sessionStorage.getItem("cl-cele-" + a.id)) {
       sessionStorage.setItem("cl-cele-" + a.id, "1");
-      toast("🎉 Homework complete — great work!");
+      toast("Homework complete — great work!");
     }
   },
-  /* 生词测验:看汉字+拼音(可听),四选一选英文意思 */
+
+  /* ---------- word quiz: hanzi + pinyin (tap to listen), pick the English meaning from four ---------- */
   words(root, a, i) {
     const t = a.tasks[i];
     const pool = (t.pool || []).concat(t.words.map((w) => w.e));
     const items = shuffle(t.words);
-    let k = 0, correct = 0;
+    let k = 0, correct = 0, finished = false, left = false;
     const wrong = [];
     const self = this;
+    const top = () => window.scrollTo({ top: Math.max(0, root.getBoundingClientRect().top + window.scrollY - 90) });
+    const leave = () => { left = true; self.detail(root, a.id); top(); };
+    const back = '<a class="cl-back" href="?a=' + esc(a.id) + '" id="cl-wq-back">' + ic("arrow-left") + esc(a.title) + "</a>";
+    function bindBack() {
+      $("#cl-wq-back", root).addEventListener("click", async (e) => {
+        e.preventDefault();
+        if (!finished && k > 0 && !(await Dlg.confirmDlg({ title: "Leave the quiz?", ok: "Leave quiz", icon: "log-out",
+          body: "You’re on word " + Math.min(k + 1, items.length) + " of " + items.length + ". Your answers so far won’t be saved." }))) return;
+        leave();
+      });
+    }
     function opts(w) {
       const others = shuffle(Array.from(new Set(pool.filter((e) => e !== w.e)))).slice(0, 3);
       return shuffle([w.e].concat(others));
     }
     function show() {
+      if (left) return;
       if (k >= items.length) return finish();
       const w = items[k];
-      root.innerHTML = '<a class="cl-back" href="?a=' + esc(a.id) + '">← ' + esc(a.title) + "</a>" +
-        '<div class="cl-card cl-wq"><div class="cl-wq-n">' + (k + 1) + " / " + items.length + "</div>" +
-        '<div class="cl-bar"><i style="width:' + Math.round(100 * k / items.length) + '%"></i></div>' +
-        '<button class="cl-wq-zh" id="cl-wq-say" title="Listen">' + esc(w.z) + '<span class="cl-wq-py">' + esc(w.p) + " 🔊</span></button>" +
+      root.innerHTML = back + '<section class="cl-panel cl-wq"><header class="cl-wq-h"><span class="cl-wq-k">' + ic("book-a") + "Word quiz</span>" +
+        '<span class="cl-wq-n"><b>' + (k + 1) + "</b> / " + items.length + "</span></header>" +
+        '<i class="cl-mbar cl-wq-bar"><i style="width:' + Math.round(100 * k / items.length) + '%"></i></i>' +
+        '<div class="cl-wq-word">' + tip("Listen again", '<button class="cl-wq-zh" id="cl-wq-say" aria-label="Listen: ' + esc(w.z) + " " + esc(w.p) + '">' +
+          '<span class="cl-wq-han" lang="zh-CN">' + esc(w.z) + '</span><span class="cl-wq-py">' + esc(w.p) + ic("volume-2") + "</span></button>") + "</div>" +
         '<p class="cl-wq-q">What does it mean?</p><div class="cl-wq-opts">' +
-        opts(w).map((e) => '<button class="qopt" data-e="' + esc(e) + '">' + esc(e) + "</button>").join("") + "</div></div>";
+        opts(w).map((e, j) => '<button class="cl-wq-opt" data-e="' + esc(e) + '"><span class="cl-wq-key">' + "ABCD"[j] + "</span>" +
+          '<span class="cl-wq-e">' + esc(e) + '</span><span class="cl-wq-mark"></span></button>').join("") +
+        '</div><p class="cl-wq-fb" aria-live="polite"></p></section>';
+      bindBack();
       const say = () => playUrl(ROOT + "audio/w/" + encodeURIComponent(w.z) + ".mp3", w.z);
-      $("#cl-wq-say").addEventListener("click", say);
+      $("#cl-wq-say", root).addEventListener("click", say);
       say();
-      $$(".cl-wq-opts .qopt", root).forEach((b) => b.addEventListener("click", () => {
-        if (b.parentNode.classList.contains("ans")) return;
-        b.parentNode.classList.add("ans");
-        if (b.getAttribute("data-e") === w.e) { b.classList.add("ok"); correct++; }
-        else {
-          b.classList.add("bad"); wrong.push(w.z);
-          $$(".cl-wq-opts .qopt", root).forEach((x) => { if (x.getAttribute("data-e") === w.e) x.classList.add("ok"); });
+      $$(".cl-wq-opt", root).forEach((b) => b.addEventListener("click", () => {
+        const box = b.parentNode;
+        if (box.classList.contains("ans")) return;
+        box.classList.add("ans");
+        const fbEl = $(".cl-wq-fb", root);
+        const right = b.getAttribute("data-e") === w.e;
+        const mark = (x, name) => { $(".cl-wq-mark", x).innerHTML = ic(name); };
+        if (right) {
+          b.classList.add("ok"); mark(b, "check"); correct++;
+          fbEl.className = "cl-wq-fb ok"; fbEl.innerHTML = ic("circle-check") + "<span>Correct!</span>";
+        } else {
+          b.classList.add("bad"); mark(b, "x"); wrong.push(w);
+          $$(".cl-wq-opt", root).forEach((x) => { if (x.getAttribute("data-e") === w.e) { x.classList.add("ok"); mark(x, "check"); } });
+          fbEl.className = "cl-wq-fb bad";
+          fbEl.innerHTML = ic("circle-x") + '<span><b lang="zh-CN">' + esc(w.z) + "</b> means “" + esc(w.e) + "”</span>";
         }
-        setTimeout(() => { k++; show(); }, 900);
+        setTimeout(() => { k++; show(); }, right ? 900 : 1700);
       }));
     }
-    async function finish() {
+    function finish() {
+      finished = true;
       const prev = ((self.subs[a.id] || {}).tasks || {})[i];
-      const res = { done: true, correct, total: items.length, wrong, at: new Date().toISOString(),
+      const res = { done: true, correct, total: items.length, wrong: wrong.map((w) => w.z), at: new Date().toISOString(),
         tries: ((prev && prev.tries) || 0) + 1 };
-      root.innerHTML = '<div class="cl-card cl-wq"><div class="cl-wq-done">' + correct + " / " + items.length + "</div>" +
-        "<p>" + (wrong.length ? "Words to review: <b>" + wrong.map(esc).join("、") + "</b>" : "Perfect — every word right!") + "</p>" +
-        '<p class="cl-saving" aria-live="polite"><span class="cl-spin" aria-hidden="true"></span>Saving your result…</p></div>';
-      try {
-        // 多次做只留最好的一次
-        if (!prev || !prev.total || correct / items.length >= prev.correct / prev.total) {
-          self.subs[a.id] = await saveResult(a, i, res, self.subs[a.id]);
-        } else {
-          prev.tries = res.tries;
-          self.subs[a.id] = await saveResult(a, i, prev, self.subs[a.id]);
-        }
-        toast("Saved ✓");
-        self.detail(root, a.id);
-      } catch (e) { fail(e); }
+      const pct = Math.round(100 * correct / items.length);
+      root.innerHTML = back + '<section class="cl-panel cl-wq cl-wq-res">' +
+        '<span class="cl-wq-medal sc-' + scoreCls(pct) + '">' + ic(pct === 100 ? "trophy" : pct >= 60 ? "circle-check" : "target") + "</span>" +
+        '<p class="cl-wq-k">Word quiz result</p>' +
+        '<div class="cl-wq-score"><b>' + correct + "</b><span>/ " + items.length + "</span></div>" +
+        '<p class="cl-wq-msg">' + (pct === 100 ? "Perfect — every word right!" : pct >= 80 ? "Great work!" : pct >= 60 ? "Good effort — a few to review." : "Keep practising — try it again.") + "</p>" +
+        (wrong.length ? '<div class="cl-wq-miss"><span class="cl-wq-miss-h">Words to review</span><ul>' + wrong.map((w) =>
+          '<li><b lang="zh-CN">' + esc(w.z) + "</b><span>" + esc(w.p) + "</span><i>" + esc(w.e) + "</i></li>").join("") + "</ul></div>" : "") +
+        '<p class="cl-wq-save" aria-live="polite"></p>' +
+        '<div class="cl-wq-act"><button class="cl-btn" id="cl-wq-again">' + ic("rotate-ccw") + "Try again</button>" +
+        '<a class="cl-btn cl-btn--primary" id="cl-wq-done" href="?a=' + esc(a.id) + '">Back to homework' + ic("arrow-right") + "</a></div></section>";
+      bindBack();
+      const again = $("#cl-wq-again", root), doneBtn = $("#cl-wq-done", root), line = $(".cl-wq-save", root);
+      again.addEventListener("click", () => { left = true; self.words(root, a, i); });
+      doneBtn.addEventListener("click", (e) => { e.preventDefault(); leave(); });
+      const save = () => {
+        line.className = "cl-wq-save";
+        line.innerHTML = spinHtml() + "Saving your result…";
+        again.disabled = true;
+        return busy(doneBtn, "Saving…", async () => {
+          try {
+            // 多次做只留最好的一次
+            const keep = prev && prev.total && correct / items.length < prev.correct / prev.total;
+            if (keep) prev.tries = res.tries;
+            self.subs[a.id] = await saveResult(a, i, keep ? prev : res, self.subs[a.id]);
+            line.className = "cl-wq-save ok";
+            line.innerHTML = ic("circle-check") + (keep ? "Saved — your homework keeps your best score (" + prev.correct + " / " + prev.total + ")" : "Saved to your homework");
+          } catch (e) {
+            console.warn(e);
+            line.className = "cl-wq-save bad";
+            line.innerHTML = ic("circle-alert") + "Couldn’t save your result. " + '<button class="cl-linkbtn" id="cl-wq-retry">Try again</button>';
+            $("#cl-wq-retry", root).addEventListener("click", save);
+          } finally { again.disabled = false; }
+        });
+      };
+      save();
     }
     show();
+    top();
   }
 };
 
-/* ================= READING PAGE (?hw=) ================= */
+/* ================= READING PAGE (?hw=) =================
+ * Readings are the SEO pages: no Shoelace here, so everything below must look right as plain HTML + style.css. */
 const Reading = {
   async boot() {
     const aid = new URLSearchParams(location.search).get("hw");
@@ -580,12 +789,14 @@ const Reading = {
     let bar = $("#hw-bar");
     if (!bar) {
       bar = document.createElement("div"); bar.id = "hw-bar"; bar.className = "hw-bar";
+      bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Homework");
       art.insertBefore(bar, art.firstChild);
       document.body.classList.add("has-hw");
     }
     if (!user) {
-      bar.innerHTML = '<div class="hw-row"><span class="hw-k">📝 Homework</span><span class="hw-t">Sign in to save your homework</span>' +
-        '<button class="hw-btn" id="hw-signin">Sign in</button></div>';
+      bar.innerHTML = '<div class="hw-row"><span class="hw-ic">' + ic("clipboard-list") + '</span><div class="hw-head"><span class="hw-k">Homework</span>' +
+        '<span class="hw-t">Sign in to save your homework</span></div>' +
+        '<button class="cl-btn cl-btn--sm cl-btn--primary" id="hw-signin">' + ic("log-in") + "Sign in</button></div>";
       $("#hw-signin").addEventListener("click", () => C.openSignin());
       return;
     }
@@ -622,33 +833,33 @@ const Reading = {
         let b = $(".hw-badge", sent);
         if (!b) { b = document.createElement("div"); b.className = "hw-badge"; sent.insertBefore(b, sent.firstChild); }
         const it = r.items && r.items[si];
-        b.innerHTML = it ? "✓ Recorded · <b>" + it.score + "</b>" + (it.tries > 1 ? " · " + it.tries + " tries" : "")
-          : "🎙️ Homework — tap the mic and read this aloud";
+        b.innerHTML = it ? ic("circle-check") + "<span>Recorded · <b>" + it.score + "</b>" + (it.tries > 1 ? " · " + it.tries + " tries" : "") + "</span>"
+          : ic("mic") + "<span>Homework — tap the mic and read this aloud</span>";
       });
     });
   },
   render() {
     const a = this.a, s = status(a, this.sub);
-    let items = this.mine.map(({ t, i }) => {
+    const items = this.mine.map(({ t, i }) => {
       const r = (this.sub.tasks || {})[i];
       const ok = taskDone(t, r);
       let txt;
-      if (t.type === "read") txt = t.quiz && t.quiz.length ? (r ? "Quiz " + r.correct + "/" + r.total : "Read, then do the quiz") : (ok ? "Read ✓" : "Read the text");
+      if (t.type === "read") txt = t.quiz && t.quiz.length ? (r && r.total ? "Quiz " + r.correct + "/" + r.total : "Read, then do the quiz") : (ok ? "Read" : "Read the text");
       else {
         const n = t.sents.filter((j) => r && r.items && r.items[j]).length;
         txt = "Read aloud " + n + "/" + t.sents.length;
       }
       const btn = t.type === "read" && !(t.quiz && t.quiz.length) && !ok
-        ? '<button class="hw-btn" data-mark="' + i + '">Mark as read</button>' : "";
-      return '<button class="hw-item' + (ok ? " ok" : "") + '" data-go="' + t.type + '">' +
-        (ok ? "✓" : TASK_ICON[t.type]) + " " + esc(txt) + "</button>" + btn;
+        ? '<button class="cl-btn cl-btn--sm cl-btn--primary hw-mark" data-mark="' + i + '">' + ic("check") + "Mark as read</button>" : "";
+      return '<button class="hw-item' + (ok ? " ok" : "") + '" data-go="' + t.type + '">' + ic(ok ? "circle-check" : TASK_IC[t.type]) +
+        "<span>" + esc(txt) + "</span></button>" + btn;
     }).join("");
     const done = s.st === "done";
     this.bar.classList.toggle("done", done);
-    this.bar.innerHTML = '<div class="hw-row"><span class="hw-k">📝 Homework</span>' +
-      '<span class="hw-t">' + esc(a.title) + "</span>" +
-      '<span class="hw-p">' + s.nDone + "/" + s.n + "</span>" +
-      '<a class="hw-btn" href="../homework?a=' + esc(a.id) + '">' + (done ? "🎉 All done →" : "All tasks →") + "</a></div>" +
+    this.bar.innerHTML = '<div class="hw-row"><span class="hw-ic">' + ic(done ? "circle-check" : "clipboard-list") + "</span>" +
+      '<div class="hw-head"><span class="hw-k">' + (done ? "Homework done" : "Homework") + '</span><span class="hw-t">' + esc(a.title) + "</span></div>" +
+      '<span class="hw-p" title="' + s.nDone + " of " + s.n + ' tasks done"><b>' + s.nDone + "</b>/" + s.n + "</span>" +
+      '<a class="cl-btn cl-btn--sm hw-all" href="../homework?a=' + esc(a.id) + '">' + (done ? "See results" : "All tasks") + ic("arrow-right") + "</a></div>" +
       (items ? '<div class="hw-items">' + items + "</div>" : "");
     $$("[data-go]", this.bar).forEach((b) => b.addEventListener("click", () => this.go(b.getAttribute("data-go"))));
     $$("[data-mark]", this.bar).forEach((b) => b.addEventListener("click", () => busy(b, "Saving…", () =>
@@ -675,7 +886,7 @@ const Reading = {
     try {
       this.sub = await saveResult(this.a, i, res, this.sub);
       this.mark(); this.render();
-      toast(status(this.a, this.sub).st === "done" ? "🎉 Homework complete!" : "Saved to your homework ✓");
+      toast(status(this.a, this.sub).st === "done" ? "Homework complete — great work!" : "Saved to your homework");
     } catch (e) { fail(e); }
   },
   listen() {
@@ -718,9 +929,7 @@ const Reading = {
 };
 
 /* ================= TEACHER (/teacher) ================= */
-const TASK_IC = { read: "book-open", speak: "mic", words: "book-a" };
 const ST_ORDER = [["done", "Done"], ["part", "In progress"], ["todo", "Not started"], ["late", "Overdue"], ["future", "Upcoming"]];
-const SL_TAGS = ["sl-dialog", "sl-tooltip", "sl-alert", "sl-input", "sl-select", "sl-option", "sl-switch", "sl-spinner"];
 /* Form controls: Shoelace when it loaded, plain inputs otherwise (CDN blocked) — same ids, same values. */
 function dateIn(id, value, label) {
   if (hasSL("sl-input")) return '<sl-input type="date" size="small" id="' + id + '" value="' + esc(value) + '"' + (label ? ' label="' + esc(label) + '"' : "") + "></sl-input>";
@@ -754,9 +963,7 @@ const Teacher = {
         return;
       }
       this.me = me.data();
-      // Shoelace is imported in <head> alongside Firebase; give it a moment so the first paint already uses it
-      await Promise.race([Promise.all(SL_TAGS.map((t) => customElements.whenDefined(t))), new Promise((r) => setTimeout(r, 2500))]);
-      await this.load();
+      await Promise.all([slReady(), this.load()]);
     } catch (e) { fail(e); root.innerHTML = '<p class="cl-empty">Couldn\'t load. Please refresh.</p>'; return; }
     finally { root.removeAttribute("aria-busy"); }
     const tabs = [["progress", "chart-column", "Progress"], ["assign", "calendar-plus", "Assign"], ["library", "library", "Library"], ["students", "users", "Students"]];
@@ -975,80 +1182,9 @@ const Teacher = {
       });
     });
   },
-  /** Dialog: Shoelace sl-dialog (focus trap, Esc, overlay click); a plain overlay if Shoelace didn't load. */
-  modal(labelHtml, bodyHtml, footHtml) {
-    if (hasSL("sl-dialog")) {
-      const d = document.createElement("sl-dialog");
-      d.className = "cl-dialog";
-      d.innerHTML = '<div slot="label" class="cl-dlg-h">' + labelHtml + "</div>" + bodyHtml + '<div slot="footer">' + footHtml + "</div>";
-      document.body.appendChild(d);
-      // nested Shoelace parts (tooltip, select, input) fire their own sl-after-hide — only remove on the dialog's
-      d.addEventListener("sl-after-hide", (e) => { if (e.target === d) d.remove(); });
-      d.close = () => d.hide();
-      requestAnimationFrame(() => d.show());
-      return d;
-    }
-    const m = document.createElement("div");
-    m.className = "cl-modal";
-    m.innerHTML = '<div class="cl-mbox" role="dialog" aria-modal="true"><div class="cl-mhead"><div class="cl-dlg-h">' + labelHtml + "</div>" +
-      '<button class="cl-btn cl-btn--ghost cl-ibtn" data-close aria-label="Close">' + ic("x") + "</button></div>" +
-      '<div class="cl-mbody">' + bodyHtml + '</div><div class="cl-mfoot">' + footHtml + "</div></div>";
-    document.body.appendChild(m);
-    const onKey = (e) => { if (e.key === "Escape") m.close(); };
-    m.close = () => { m.remove(); document.removeEventListener("keydown", onKey); };
-    document.addEventListener("keydown", onKey);
-    m.addEventListener("click", (e) => { if (e.target === m || e.target.closest("[data-close]")) m.close(); });
-    return m;
-  },
-  /** In-page replacement for confirm(): resolves true / false. danger = red button + warning icon. */
-  confirmDlg({ title, body, ok = "OK", danger = false, icon }) {
-    return this.smallDlg({ title, body, ok, danger, icon: icon || (danger ? "trash-2" : "info") });
-  },
-  /** In-page replacement for prompt(): resolves the trimmed text, or null if cancelled / left empty.
-   *  readonly = show a value to copy (selected on open), with a Copy button. */
-  promptDlg({ title, label, value = "", ok = "Save", hint, maxlength = 80, readonly = false, icon = "pencil" }) {
-    const field = '<label class="cl-ask-l" for="cl-ask-in">' + esc(label || "") + "</label>" +
-      '<input class="cl-in cl-ask-in" id="cl-ask-in" autocomplete="off" maxlength="' + maxlength + '" value="' + esc(value) + '"' +
-      (readonly ? " readonly" : "") + ">" + (hint ? '<p class="cl-ask-hint">' + esc(hint) + "</p>" : "");
-    return this.smallDlg({ title, body: field, ok, icon, input: true, readonly });
-  },
-  smallDlg({ title, body, ok, danger, icon, input, readonly }) {
-    return new Promise((resolve) => {
-      let done = false;
-      const head = '<div class="cl-ask-h"><span class="cl-ask-ic' + (danger ? " is-danger" : "") + '">' + ic(icon) + "</span>" +
-        '<span class="cl-dlg-t">' + esc(title) + "</span></div>";
-      const foot = '<div class="cl-ask-f"><button class="cl-btn cl-btn--ghost" data-ask="no">Cancel</button>' +
-        '<button class="cl-btn ' + (danger ? "cl-btn--danger-solid" : "cl-btn--primary") + '" data-ask="ok">' + esc(ok) + "</button></div>";
-      const m = this.modal(head, '<div class="cl-ask-b">' + (input ? body : "<p>" + body + "</p>") + "</div>", foot);
-      m.classList.add("cl-dialog--sm");
-      const inp = $("#cl-ask-in", m);
-      const finish = (v) => {
-        if (done) return; done = true;
-        resolve(v); m.close();
-      };
-      const value = () => {
-        if (!input) return true;
-        const v = inp.value.trim();
-        return v ? v : null;
-      };
-      $('[data-ask="ok"]', m).addEventListener("click", async () => {
-        if (readonly) {
-          try { await navigator.clipboard.writeText(inp.value); toast("Link copied ✓"); } catch (e) { inp.select(); document.execCommand("copy"); }
-          return finish(inp.value);
-        }
-        finish(value());
-      });
-      $('[data-ask="no"]', m).addEventListener("click", () => finish(input ? null : false));
-      if (inp) inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); $('[data-ask="ok"]', m).click(); } });
-      // Esc / overlay / ✕ closes = cancel
-      m.addEventListener("sl-after-hide", (e) => { if (e.target === m && !done) { done = true; resolve(input ? null : false); } });
-      const origClose = m.close;
-      m.close = () => { if (!done) { done = true; resolve(input ? null : false); } origClose(); };
-      const focus = () => { if (inp) { inp.focus(); inp.select(); } else $('[data-ask="ok"]', m).focus(); };
-      m.addEventListener("sl-after-show", focus, { once: true });
-      if (!m.tagName.toLowerCase().startsWith("sl-")) setTimeout(focus, 30);
-    });
-  },
+  modal(...x) { return Dlg.modal(...x); },
+  confirmDlg(o) { return Dlg.confirmDlg(o); },
+  promptDlg(o) { return Dlg.promptDlg(o); },
 
   /* ---------- Students ---------- */
   tab_students(pane) {

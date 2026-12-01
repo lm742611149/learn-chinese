@@ -249,10 +249,14 @@ if (cfg && cfg.apiKey) {
     });
   }
 
+  // classroom pages (/homework, /teacher) set RCD_CONFIRM to their in-page dialog; elsewhere the browser's confirm()
+  const askSignOut = () => window.RCD_CONFIRM
+    ? window.RCD_CONFIRM({ title: "Sign out?", body: "Your data stays saved in the cloud.", ok: "Sign out" })
+    : Promise.resolve(confirm("Sign out? Your data stays saved in the cloud."));
   const navOut = document.getElementById("t-signout");
   if (navOut) {
     navOut.addEventListener("click", async () => {
-      if (!confirm("Sign out? Your data stays saved in the cloud.")) return;
+      if (!(await askSignOut())) return;
       await signOut(auth);
       location.reload();
     });
@@ -262,7 +266,7 @@ if (cfg && cfg.apiKey) {
   const acctOut = document.getElementById("acct-signout");
   if (acctOut) {
     acctOut.addEventListener("click", async () => {
-      if (confirm("Sign out? Your data stays saved in the cloud.")) await signOut(auth);
+      if (await askSignOut()) await signOut(auth);
     });
   }
 

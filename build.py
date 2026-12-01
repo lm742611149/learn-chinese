@@ -280,6 +280,21 @@ def with_poster(body, path):
     return body[:i] + "\n" + ad + body[i:]
 
 
+def shoelace_head():
+    """Shoelace web components (MIT) for the classroom pages (/teacher, /homework) — never on readings.
+    Dialog, tooltips, toasts and inputs; imported one by one (no autoloader) so they register before the
+    page renders. classroom.js waits for them for at most 2.5 s (slReady) and falls back to plain HTML."""
+    sl = f"https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@{SHOELACE_V}/cdn/"
+    return (f'<link rel="stylesheet" href="{sl}themes/light.css">\n'
+            f'<link rel="stylesheet" href="{sl}themes/dark.css">\n'
+            '<script type="module" data-sl>' + "".join(f'import "{sl}components/{c}/{c}.js";' for c in SHOELACE_COMPONENTS)
+            + '</script>\n'
+            # the site's dark mode is html[data-theme=dark]; Shoelace's is the .sl-theme-dark class
+            '<script>(function(){var h=document.documentElement,f=function(){h.classList.toggle("sl-theme-dark",'
+            'h.getAttribute("data-theme")==="dark")};f();new MutationObserver(f).observe(h,{attributes:true,'
+            'attributeFilter:["data-theme"]})})()</script>\n')
+
+
 def page(title, desc, body, rel="", path=None, noindex=False, ld=None, classroom=None, shoelace=False):
     """rel  = prefix to reach site root ('' at root, '../' inside texts/).
     path = this page's path from site root ('' for home), used for canonical
@@ -319,19 +334,7 @@ def page(title, desc, body, rel="", path=None, noindex=False, ld=None, classroom
                + (f'\n<link rel="modulepreload" href="{rel}assets/classroom.js?v={ASSET_V["classroom.js"]}">'
                   if classroom else "")
                if fb else "")
-    # Shoelace web components (MIT), only on /teacher: dialog, tooltips, toasts, date/select inputs.
-    # Components are imported one by one (no autoloader) so they register before the dashboard renders.
-    sl_head = ""
-    if shoelace:
-        sl = f"https://cdn.jsdelivr.net/npm/@shoelace-style/shoelace@{SHOELACE_V}/cdn/"
-        sl_head = (f'<link rel="stylesheet" href="{sl}themes/light.css">\n'
-                   f'<link rel="stylesheet" href="{sl}themes/dark.css">\n'
-                   '<script type="module">' + "".join(f'import "{sl}components/{c}/{c}.js";' for c in SHOELACE_COMPONENTS)
-                   + '</script>\n'
-                   # the site's dark mode is html[data-theme=dark]; Shoelace's is the .sl-theme-dark class
-                   '<script>(function(){var h=document.documentElement,f=function(){h.classList.toggle("sl-theme-dark",'
-                   'h.getAttribute("data-theme")==="dark")};f();new MutationObserver(f).observe(h,{attributes:true,'
-                   'attributeFilter:["data-theme"]})})()</script>\n')
+    sl_head = shoelace_head() if shoelace else ""
     verify = "\n".join(
         f'<meta name="{"p:domain_verify" if k == "pinterest" else k}" content="{esc(v)}">'
         for k, v in (SITE.get("site_verification") or {}).items() if v)
@@ -2880,16 +2883,10 @@ def _sk_ln(w, h=None):
     return f'<span class="sk sk-ln" style="width:{w}' + (f';height:{h}px' if h else '') + '"></span>'
 
 
-def _sk_stats(n):
-    tile = ('<div class="cl-stat sk-stat"><span class="sk sk-ic"></span><div>'
-            + _sk_ln("46px", 22) + _sk_ln("86px", 10) + '</div></div>')
-    return f'<div class="cl-stats{" cl-stats4" if n == 4 else ""}">' + tile * n + '</div>'
-
-
-def _sk_tiles():
-    return '<div class="cl-tiles">' + ('<div class="cl-tile sk-tile"><div class="cl-tile-top">' + _sk_ln("84px", 10)
+def _sk_tiles(n=4):
+    return f'<div class="cl-tiles{" cl-tiles3" if n == 3 else ""}">' + ('<div class="cl-tile sk-tile"><div class="cl-tile-top">' + _sk_ln("84px", 10)
                                        + '<span class="sk sk-ic"></span></div>' + _sk_ln("58px", 28) + _sk_ln("64%", 10)
-                                       + '</div>') * 4 + '</div>'
+                                       + '</div>') * n + '</div>'
 
 
 def _sk_students(n):
@@ -2901,6 +2898,13 @@ def _sk_students(n):
             + '</div>')
 
 
+def _sk_hw(i):
+    return ('<div class="cl-hw sk-hw"><div class="cl-hw-top"><span class="sk sk-badge"></span></div>'
+            + _sk_ln(f"{62 + (i * 13) % 25}%", 18) + _sk_ln("45%", 10)
+            + '<div class="cl-hw-tasks">' + _sk_ln(f"{70 - (i * 9) % 20}%", 11) + _sk_ln(f"{52 + (i * 7) % 20}%", 11) + '</div>'
+            + '<div class="cl-hw-f"><span class="cl-hw-prog">' + _sk_ln("100%", 6) + '</span><span class="sk sk-btn"></span></div></div>')
+
+
 def classroom_skeleton(kind):
     """Loading skeleton for /teacher and /homework, painted with the HTML so the page never sits
     empty while Firebase and classroom.js load. Same markup as SK in assets/classroom.js."""
@@ -2908,10 +2912,8 @@ def classroom_skeleton(kind):
         body = ('<div class="sk-tabs">' + "".join(_sk_ln(f"{w}px", 16) for w in (92, 74, 76, 90))
                 + '</div>' + _sk_tiles() + _sk_students(5))
     else:
-        card = ('<div class="cl-card sk-cardh">' + _sk_ln("72%", 16) + _sk_ln("48%", 10) + _sk_ln("60%", 10)
-                + '<span class="sk sk-btn" style="display:block"></span></div>')
-        body = ('<div class="sk-hi">' + _sk_ln("190px", 22) + '</div>' + _sk_stats(3)
-                + '<div class="sk-grid">' + card * 3 + '</div>')
+        body = ('<div class="cl-hello sk-hello">' + _sk_ln("150px", 26) + _sk_ln("230px", 12) + '</div>' + _sk_tiles(3)
+                + '<div class="cl-sec">' + _sk_ln("110px", 20) + '</div><div class="cl-hwgrid">' + "".join(_sk_hw(i) for i in range(3)) + '</div>')
     return '<span class="sr-only">Loading…</span>' + body
 
 
@@ -2921,10 +2923,10 @@ def build_homework():
     <h1>My Homework <span style="font-family:var(--serif);color:var(--red)">作业</span></h1>
     <p>Readings, read-aloud and word quizzes from your teacher.</p>
   </section>
-  <div id="cl-root" class="cl-root" aria-busy="true">""" + classroom_skeleton("student") + """</div>"""
+  <div id="cl-root" class="cl-root cl-student" aria-busy="true">""" + classroom_skeleton("student") + """</div>"""
     return page(f"My Homework | {SITE['site_name']}",
                 "Homework from your Chinese teacher: readings, read-aloud practice and word quizzes.",
-                body, path="homework", noindex=True, classroom="student")
+                body, path="homework", noindex=True, classroom="student", shoelace=True)
 
 
 def build_teacher():
