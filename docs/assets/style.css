@@ -76,6 +76,7 @@ a { color: var(--red); text-decoration: none; }
 .nav-acct .acct-panel { left: auto; right: 0; transform: none; width: 280px; grid-template-columns: 1fr; }
 .acct-panel .nd-item { width: 100%; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
 .acct-panel #t-theme { border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; margin-top: 4px; padding-top: 12px; }
+.acct-panel #t-signout { border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; margin-top: 4px; padding-top: 12px; }
 
 .menu-head { display: none; }
 .menu-sec { display: none; }

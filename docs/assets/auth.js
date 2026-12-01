@@ -180,6 +180,8 @@ if (cfg && cfg.apiKey) {
       if (lbl) lbl.textContent = "Sign in";
       if (ava) ava.textContent = "👤";
     }
+    const so = document.getElementById("t-signout");
+    if (so) so.hidden = !user;
     if (!btn) return;
     // the "Sign in" item only makes sense when signed out; signed in, the menu holds the learner's pages
     btn.hidden = !!user;
@@ -218,6 +220,15 @@ if (cfg && cfg.apiKey) {
         return;
       }
       openSignin();
+    });
+  }
+
+  const navOut = document.getElementById("t-signout");
+  if (navOut) {
+    navOut.addEventListener("click", async () => {
+      if (!confirm("Sign out? Your data stays saved in the cloud.")) return;
+      await signOut(auth);
+      location.reload();
     });
   }
 

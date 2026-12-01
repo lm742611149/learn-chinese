@@ -1572,6 +1572,8 @@ def acct_nav(rel, has_auth):
             + '<button class="nd-item" id="t-theme" type="button"><span class="nd-i" id="t-theme-i">🌙</span>'
               '<span class="nd-t"><b>Dark mode</b><i>Easier on the eyes at night</i></span></button>'
             + item("about.html", "👋", "About", "Who writes the readings")
+            + ('<button class="nd-item" id="t-signout" type="button" hidden><span class="nd-i">🚪</span>'
+               '<span class="nd-t"><b>Sign out</b><i>Your data stays saved</i></span></button>' if has_auth else "")
             + '</div></div>')
 
 
