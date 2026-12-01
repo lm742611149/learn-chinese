@@ -57,6 +57,18 @@ function rid(n) {
   const b = crypto.getRandomValues(new Uint8Array(n));
   return Array.from(b, (x) => A[x % A.length]).join("");
 }
+/** A metric tile: icon, big value, label. tone = ok | warn | bad | "" */
+function statTile(icon, value, label, tone) {
+  return '<div class="cl-stat' + (tone ? " tone-" + tone : "") + '"><span class="cl-stat-i">' + icon + "</span>" +
+    "<div><b>" + value + "</b><span>" + label + "</span></div></div>";
+}
+/** Initial-letter avatar, colour picked from the name so each student keeps theirs. */
+function avatar(name) {
+  const n = (name || "?").trim();
+  let h = 0;
+  for (const c of n) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return '<span class="cl-ava" style="--h:' + h + '">' + esc(n.charAt(0).toUpperCase()) + "</span>";
+}
 function nameOf(u) { return (u.displayName || (u.email || "Student").split("@")[0]).trim(); }
 function toast(msg, bad) {
   let t = $("#cl-toast");
@@ -298,10 +310,12 @@ const Student = {
       root.innerHTML = h;
       return this.bindJoin(root);
     }
+    h += '<div class="cl-hi">Hi ' + esc(nameOf(user).split(" ")[0]) + " 👋 <span>" +
+      (todo.length ? "You have " + todo.length + " homework to do." : "You’re all caught up.") + "</span></div>";
     h += '<div class="cl-stats">' +
-      '<div class="cl-stat"><b>' + todo.length + "</b><span>to do</span></div>" +
-      '<div class="cl-stat"><b>' + done.length + "</b><span>finished</span></div>" +
-      '<div class="cl-stat"><b>🔥 ' + streak + "</b><span>day streak</span></div></div>";
+      statTile("📝", todo.length, "to do", todo.some((a) => a.s.st === "late") ? "bad" : "") +
+      statTile("✅", done.length, "finished", "ok") +
+      statTile("🔥", streak, "day streak", streak ? "warn" : "") + "</div>";
     h += '<h2 class="cl-h">To do <span class="zh">待完成</span></h2>';
     h += todo.length ? '<div class="cl-list">' + todo.map((a) => this.card(a)).join("") + "</div>"
       : '<div class="cl-empty">🎉 All done! ' + (later ? "Your next homework arrives soon." : "Nothing left for now.") + "</div>";
@@ -323,7 +337,8 @@ const Student = {
       '<div class="cl-acard-t">' + esc(a.title) + "</div>" +
       '<div class="cl-acard-tasks">' + a.tasks.map((t) => TASK_ICON[t.type]).join(" ") + " · " + a.tasks.length + " task" + (a.tasks.length > 1 ? "s" : "") +
       (s.score != null ? ' · <b class="sc-' + scoreCls(s.score) + '">' + s.score + "%</b>" : "") + "</div>" +
-      '<div class="cl-bar"><i style="width:' + s.pct + '%"></i></div></a>';
+      '<div class="cl-bar"><i style="width:' + s.pct + '%"></i></div>' +
+      '<div class="cl-acard-go">' + (s.st === "done" ? "Review" : s.pct ? "Continue" : "Start") + " →</div></a>";
   },
   detail(root, aid) {
     const a = this.asg.find((x) => x.id === aid);
@@ -642,24 +657,35 @@ const Teacher = {
     const late = this.asg.filter((a) => studs.some((s) => s.studentId === a.studentId) && status(a, this.subs[a.id]).st === "late").length;
     let h = '<div class="cl-toolbar">' + this.classSelect(cf) +
       '<label class="cl-chk"><input type="checkbox" id="cl-fut"' + (this.showFuture ? " checked" : "") + "> Show upcoming</label></div>";
-    h += '<div class="cl-stats">' +
-      '<div class="cl-stat"><b>' + todayDone + " / " + todays.length + "</b><span>today’s homework done</span></div>" +
-      '<div class="cl-stat"><b>' + late + "</b><span>overdue</span></div>" +
-      '<div class="cl-stat"><b>' + studs.length + "</b><span>students</span></div></div>";
+    const allScores = this.asg.filter((a) => studs.some((s) => s.studentId === a.studentId))
+      .map((a) => status(a, this.subs[a.id])).filter((x) => x.st === "done" && x.score != null).map((x) => x.score);
+    const classAvg = allScores.length ? Math.round(allScores.reduce((a, b) => a + b, 0) / allScores.length) : null;
+    h += '<div class="cl-stats cl-stats4">' +
+      statTile("📅", todayDone + '<small> / ' + todays.length + "</small>", "today’s homework done", todays.length && todayDone === todays.length ? "ok" : "") +
+      statTile("⏰", late, "overdue", late ? "bad" : "") +
+      statTile("🎯", classAvg != null ? classAvg + "%" : "—", "average score", classAvg != null ? scoreCls(classAvg) === "good" ? "ok" : scoreCls(classAvg) === "ok" ? "warn" : "bad" : "") +
+      statTile("👥", studs.length, "students", "") + "</div>";
     if (!studs.length) {
       h += '<div class="cl-empty">No students yet. Share your invite link from the <a href="#students" data-tab-go="students">Students</a> tab.</div>';
     }
-    h += '<div class="cl-legend"><span class="cl-chip st-done">done</span><span class="cl-chip st-part">in progress</span>' +
-      '<span class="cl-chip st-todo">not started</span><span class="cl-chip st-late">overdue</span><span class="cl-chip st-future">upcoming</span></div>';
+    h += '<div class="cl-sec"><h2 class="cl-h">Students <span class="zh">学生</span></h2><div class="cl-legend"><span class="cl-chip st-done">done</span><span class="cl-chip st-part">in progress</span>' +
+      '<span class="cl-chip st-todo">not started</span><span class="cl-chip st-late">overdue</span><span class="cl-chip st-future">upcoming</span></div></div>';
     studs.forEach((s) => {
       const mine = this.asg.filter((a) => a.studentId === s.studentId && (this.showFuture || a.date <= t))
         .sort((x, y) => y.date.localeCompare(x.date) || (x.title || "").localeCompare(y.title || ""));
       const all = this.asg.filter((a) => a.studentId === s.studentId);
       const scs = all.map((a) => status(a, this.subs[a.id])).filter((x) => x.st === "done" && x.score != null).map((x) => x.score);
       const avg = scs.length ? Math.round(scs.reduce((a, b) => a + b, 0) / scs.length) : null;
-      h += '<div class="cl-srow"><div class="cl-shead"><b>' + esc(s.name) + "</b>" +
-        '<span class="cl-smeta">🔥 ' + hwStreak(all, this.subs) + (avg != null ? ' · avg <b class="sc-' + scoreCls(avg) + '">' + avg + "%</b>" : "") +
-        " · " + all.filter((a) => status(a, this.subs[a.id]).st === "done").length + "/" + all.filter((a) => a.date <= t).length + " done</span></div>" +
+      const nDone = all.filter((a) => status(a, this.subs[a.id]).st === "done").length;
+      const nDue = all.filter((a) => a.date <= t).length;
+      h += '<div class="cl-srow"><div class="cl-shead">' + avatar(s.name) +
+        '<div class="cl-sname"><b>' + esc(s.name) + "</b><span>" + (s.email ? esc(s.email) : "") + "</span></div>" +
+        '<div class="cl-smeta">' +
+        '<span class="cl-mtile" title="Homework streak">🔥 <b>' + hwStreak(all, this.subs) + "</b></span>" +
+        '<span class="cl-mtile" title="Finished / assigned so far"><span><b>' + nDone + "/" + nDue + "</b> done</span>" +
+        '<i class="cl-mbar"><i style="width:' + (nDue ? Math.round(nDone * 100 / nDue) : 0) + '%"></i></i></span>' +
+        (avg != null ? '<span class="cl-score sc-' + scoreCls(avg) + '" title="Average score">' + avg + "%</span>" : "") +
+        "</div></div>" +
         '<div class="cl-chips">' + (mine.length ? mine.slice(0, 40).map((a) => {
           const st = status(a, this.subs[a.id]);
           return '<button class="cl-chip st-' + st.st + '" data-a="' + a.id + '" title="' + esc(a.title) + '">' +
