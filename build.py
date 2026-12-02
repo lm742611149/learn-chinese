@@ -40,7 +40,8 @@ def _asset_v(name):
 # /teacher only. Pinned exact version (2.20.1, March 2025); bump deliberately.
 SHOELACE_V = "2.20.1"
 SHOELACE_COMPONENTS = ("dialog", "tooltip", "alert", "input", "select", "option", "switch", "spinner")
-ASSET_V = {n: _asset_v(n) for n in ("style.css", "reader.js", "auth.js", "speak.js", "mouth.js", "classroom.js", "srs.js")}
+ASSET_V = {n: _asset_v(n) for n in ("style.css", "reader.js", "auth.js", "speak.js", "mouth.js", "classroom.js", "srs.js",
+                                    "games-core.js", "games.js")}
 VIDEOS = (json.load(open(VIDEOS_PATH, encoding="utf-8"))
           if os.path.exists(VIDEOS_PATH) else [])
 
@@ -413,6 +414,7 @@ def page(title, desc, body, rel="", path=None, noindex=False, ld=None, classroom
       <a href="{rel}question-words.html">Question words</a>
       <a href="{rel}tone-changes.html">Tone changes</a>
       <a href="{rel}numbers.html">Numbers and time</a>
+      <a href="{rel}games.html">Listening games</a>
     </div>
   </footer>
 </div>
@@ -1571,6 +1573,7 @@ EXPLORE = [
     ("graded-readers", "📚", "Graded readers", "Books, apps and free sites by level"),
     ("how-to-say", "💬", "How to say it", "Thank you, sorry, I'm hungry… in Chinese"),
     ("cheat-sheets", "📋", "Cheat sheets", "Measure words, question words, tones, numbers"),
+    ("games", "🎧", "Listening games", "Tone and dictation games with real recordings"),
 ]
 
 
@@ -2997,6 +3000,151 @@ def build_review():
                 path="review", noindex=True, classroom="review", shoelace=True)
 
 
+# ---- 听力小游戏(/games 入口,/tones 声调,/dictation 听写)----
+# 题目只用站上录好的音:词 audio/w/<词>.mp3,单个音节 audio/py/<音节><调>.mp3,句子 audio/<课文>/<句>.mp3。
+# 判分在 assets/games-core.js(纯函数,有单元测试),界面在 assets/games.js;成绩只存本机 localStorage rcd-games。
+GAME_SENT_MAX = 18      # 听写句子最多几个汉字
+
+
+def games_data(texts, words):
+    """games-words.json = {w: [[词, "nǐ hǎo", 英文, 级别]…], r: [[课文, 级别, 中文标题, 英文标题, [词序号…]]…],
+    py: "a1 ai1 …"(有录音的单音节), c: {字: "shì shi"}(同音字判断)};
+    games-sents.json = {s: [[课文, 句序号, 句子, 逐字拼音, 英文, 级别]…]},只收有录音、全是汉字词、不太长的句子。"""
+    wdir = os.path.join(ROOT, "media", "audio", "w")
+    have = {f[:-4] for f in os.listdir(wdir) if f.endswith(".mp3")} if os.path.isdir(wdir) else set(words)
+    rows, idx, cm = [], {}, {}
+
+    def per_char(zh, py):
+        hans = _HAN.findall(zh)
+        if not hans or len(hans) != len(zh):
+            return None
+        parts = split_pinyin(py, len(hans))
+        if not parts:
+            return None
+        for ch, (marked, _b) in zip(hans, parts):
+            cm.setdefault(ch, [])
+            if marked not in cm[ch]:
+                cm[ch].append(marked)
+        return " ".join(m for m, _ in parts)
+
+    for zh, (lvl, py, en) in sorted(words.items(), key=lambda kv: (kv[1][0], kv[0])):
+        if zh not in have:
+            continue
+        syl = per_char(zh, py)
+        if not syl:
+            continue
+        en = re.sub(r"\s+", " ", en or "").strip()
+        idx[zh] = len(rows)
+        rows.append([zh, syl, en if len(en) <= 60 else en[:58].rstrip(" ,;") + "…", lvl])
+    reads = [[t["slug"], t["level"], t["title_zh"], t["title_en"],
+              [idx[v[0]] for v in t["vocab"] if v[0] in idx]]
+             for t in sorted(texts, key=lambda x: (x["level"], x["slug"]))]
+    pdir = os.path.join(ROOT, "media", "audio", "py")
+    py = sorted(f[:-4] for f in os.listdir(pdir) if f.endswith(".mp3")) if os.path.isdir(pdir) else []
+    sents = []
+    for t in sorted(texts, key=lambda x: (x["level"], x["slug"])):
+        for k, s in enumerate(t["sentences"]):
+            if not os.path.exists(os.path.join(ROOT, "media", "audio", t["slug"], f"{k}.mp3")):
+                continue
+            text, sy, ok = "", [], True
+            for tok in s["t"]:
+                text += tok[0]
+                if len(tok) < 3:
+                    if _HAN.search(tok[0]):
+                        ok = False
+                    continue
+                if not _HAN.search(tok[0]):
+                    ok = False
+                    break
+                part = per_char(tok[0], tok[1])
+                if not part:
+                    ok = False
+                    break
+                sy.append(part)
+            n = len(_HAN.findall(text))
+            if ok and 4 <= n <= GAME_SENT_MAX:
+                sents.append([t["slug"], k, text, " ".join(sy), s.get("en", ""), t["level"]])
+    return ({"w": rows, "r": reads, "py": " ".join(py), "c": {ch: " ".join(v) for ch, v in sorted(cm.items())}},
+            {"s": sents})
+
+
+GAME_TONE_ART = """<svg class="gm-art-svg" viewBox="0 0 220 120" aria-hidden="true">
+  <g class="gm-art-grid">""" + "".join(f'<line x1="10" x2="210" y1="{y}" y2="{y}"/>' for y in (16, 38, 60, 82, 104)) + """</g>
+  <path class="gm-t1" d="M18 18 H58"/><path class="gm-t2" d="M70 62 C84 52 92 30 108 18"/>
+  <path class="gm-t3" d="M120 82 C128 102 140 106 150 96 S160 52 164 40"/><path class="gm-t4" d="M176 18 C186 40 194 80 204 104"/>
+</svg>"""
+GAME_DICT_ART = """<svg class="gm-art-svg" viewBox="0 0 220 120" aria-hidden="true">
+  <rect class="gm-art-box" x="22" y="64" width="176" height="38" rx="10"/>
+  <text class="gm-art-zh" x="40" y="91">你好</text><path class="gm-art-caret" d="M108 74 V92"/>
+  <path class="gm-art-wave" d="M60 34 v14 M72 26 v30 M84 34 v14 M96 20 v42 M108 30 v22 M120 24 v34 M132 34 v14 M144 28 v26 M156 36 v10"/>
+</svg>"""
+
+
+def game_card(slug, cls, kicker, title, text, art, stat):
+    return (f'<a class="gm-gcard {cls}" href="{slug}.html"><div class="gm-gc-art">{art}</div>'
+            f'<div class="gm-gc-b"><span class="gm-k">{kicker}</span><h2>{title}</h2><p>{text}</p>'
+            f'<div class="gm-gc-f"><span class="gm-gc-stat" data-gm-stat="{stat}"><span class="sk sk-ln" style="width:170px;height:12px"></span></span>'
+            f'<span class="cl-btn cl-btn--primary gm-gc-go">Play<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" '
+            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span></div></div></a>')
+
+
+def build_games():
+    body = f"""
+  <section class="about cl-hero gm-hero">
+    <h1>Listening games <span style="font-family:var(--serif);color:var(--red)">听力游戏</span></h1>
+    <p>Train your ear with the site’s own recordings. Ten quick items a round, using words from your wordbook, an HSK level or one reading.</p>
+  </section>
+  <div class="gm-hub" id="gm-hub" data-srs-sync>
+    {game_card("tones", "gm-gc-tones", "声调 · Tones", "Tone game",
+               "Hear a syllable or a word and pick its tones. Three levels, up to the tone changes in 你好, 不是 and 一个.", GAME_TONE_ART, "t")}
+    {game_card("dictation", "gm-gc-dict", "听写 · Dictation", "Dictation",
+               "Hear a word or a short sentence and type it — in characters or in pinyin. See exactly what you missed.", GAME_DICT_ART, "d")}
+  </div>
+  <section class="gm-how">
+    <div><b>1</b><span><strong>Listen</strong> Every item is a real recording from the readings. Play it again or slower as often as you like.</span></div>
+    <div><b>2</b><span><strong>Answer</strong> Tap or type the tones 1–5, or type what you hear. Keyboard friendly, phone friendly.</span></div>
+    <div><b>3</b><span><strong>Keep the misses</strong> Star the words you missed — they join your <a href="review.html">daily review</a>.</span></div>
+  </section>
+<script src="assets/games-core.js?v={ASSET_V['games-core.js']}" defer></script>
+<script>window.RCD_GAME="hub";</script>
+<script src="assets/games.js?v={ASSET_V['games.js']}" defer></script>"""
+    return page(f"Listening games: Chinese tones and dictation | {SITE['site_name']}",
+                "Free Chinese listening games: hear real recordings, pick the tones (including tone changes like 你好 and 不是), "
+                "or write down words and sentences in characters or pinyin.", body, path="games", shoelace=True)
+
+
+def game_setup_skeleton():
+    chips = "".join(f'<span class="sk gm-sk-chip" style="width:{w}px"></span>' for w in (132, 64, 64, 64, 64, 64, 64, 118))
+    opts = "".join('<div class="gm-opt sk-panel">' + _sk_ln("40px", 24) + _sk_ln("60%", 14) + _sk_ln("85%", 10) + '</div>' for _ in range(3))
+    return ('<span class="sr-only">Loading…</span><section class="cl-panel gm-setup sk-panel"><div class="gm-setup-in">'
+            + _sk_ln("110px", 11) + f'<div class="gm-chips">{chips}</div>' + _sk_ln("90px", 11)
+            + f'<div class="gm-opts">{opts}</div><div class="gm-go-row"><span class="sk sk-btn gm-sk-go"></span>{_sk_ln("160px", 11)}</div></div></section>'
+            + _sk_tiles())
+
+
+def build_game_page(kind):
+    zh, title, lead, desc = {
+        "tones": ("声调", "Tone game", "Listen, then pick the tone of each syllable — 1 high, 2 rising, 3 dipping, 4 falling, 5 neutral.",
+                  "Chinese tone game with real recordings: hear a syllable or a word and pick its tones, then train the tone changes "
+                  "of 你好 (3+3), 不 and 一."),
+        "dictation": ("听写", "Dictation", "Listen, then type what you hear — characters or pinyin (nǐ hǎo or ni3 hao3).",
+                      "Chinese dictation practice with real recordings: hear a word or a short sentence and type it in characters or pinyin, "
+                      "with a clear diff of what you missed."),
+    }[kind]
+    body = f"""
+  <section class="about cl-hero gm-hero gm-hero-{kind}">
+    <a class="gm-back" href="games.html">‹ Listening games</a>
+    <h1>{title} <span style="font-family:var(--serif);color:var(--red)">{zh}</span></h1>
+    <p>{lead}</p>
+  </section>
+  <div id="gm-root" class="cl-root gm-root gm-{kind}" aria-busy="true" data-srs-sync>{game_setup_skeleton()}</div>
+<script src="assets/games-core.js?v={ASSET_V['games-core.js']}" defer></script>
+<script>window.RCD_GAME="{kind}";</script>
+<script src="assets/games.js?v={ASSET_V['games.js']}" defer></script>"""
+    return page(f"{title} — Chinese listening practice | {SITE['site_name']}", desc, body, path=kind, shoelace=True)
+
+
+
 def build_inbox():
     body = """
   <section class="about cl-hero ib-hero">
@@ -3295,6 +3443,12 @@ def main():
     open(os.path.join(OUT, "teacher.html"), "w", encoding="utf-8").write(build_teacher())
     open(os.path.join(OUT, "inbox.html"), "w", encoding="utf-8").write(build_inbox())
     open(os.path.join(OUT, "review.html"), "w", encoding="utf-8").write(build_review())
+    gw, gs = games_data(texts, collect_words(texts))
+    for name, data in (("games-words.json", gw), ("games-sents.json", gs)):
+        json.dump(data, open(os.path.join(OUT, "assets", name), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    open(os.path.join(OUT, "games.html"), "w", encoding="utf-8").write(build_games())
+    for kind in ("tones", "dictation"):
+        open(os.path.join(OUT, f"{kind}.html"), "w", encoding="utf-8").write(build_game_page(kind))
     open(os.path.join(OUT, "text.html"), "w", encoding="utf-8").write(build_text())
     json.dump(classroom_catalog(texts), open(os.path.join(OUT, "assets", "classroom-texts.json"),
               "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
@@ -3338,6 +3492,8 @@ def main():
         urls += [("pinyin", "0.8", newest), ("pairs", "0.7", newest), ("topics", "0.6", newest),
                  ("idioms", "0.7", newest), ("festivals", "0.7", newest)]
         urls += [("how-to-say", "0.8", newest), ("cheat-sheets", "0.6", newest)]
+        urls += [("games", "0.6", os.path.getmtime(__file__)), ("tones", "0.6", os.path.getmtime(__file__)),
+                 ("dictation", "0.6", os.path.getmtime(__file__))]
         urls += [(slug, "0.7", os.path.getmtime(os.path.join(ROOT, "content", "reference.json")))
                  for slug, *_ in CHEATS if slug != "how-to-say"]
         urls += [(f"pairs-{pr['id']}", "0.7", newest) for pr in PAIRS]

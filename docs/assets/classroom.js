@@ -1422,6 +1422,9 @@ const Review = {
         '<button class="rv-mw" data-say="' + esc(w.z) + '"><b lang="zh-CN">' + esc(w.z) + "</b><span>" + esc(w.p || "") + "</span><i>" + esc(w.e || "") + "</i></button>").join("") + "</div></section>";
     }
     h += '<p class="rv-streak' + (st ? " on" : "") + '">' + ic("flame") + "<span>" + (st ? "<b>" + st + "-day streak.</b> Reviewing counts, just like reading." : "Review or read tomorrow to start a streak.") + "</span></p>" +
+      // a listening game over the same wordbook words (assets/games.js)
+      '<div class="gm-strip-link">' + ic("audio-lines") + "<span><b>Still warm?</b> Hear your wordbook words in a quick listening game.</span>" +
+      '<a class="cl-btn cl-btn--sm" href="./tones?src=wb&level=word">Tone game</a><a class="cl-btn cl-btn--sm" href="./dictation?src=wb">Dictation</a></div>' +
       '<div class="rv-done-a">' + (left ? '<button class="cl-btn cl-btn--primary cl-btn--lg" id="rv-more">' + ic("repeat") + "Keep going (" + left + ")</button>" : "") +
       '<button class="cl-btn ' + (left ? "" : "cl-btn--primary ") + 'cl-btn--lg" id="rv-fin">' + ic("check") + "Done</button>" +
       '<a class="cl-btn cl-btn--ghost cl-btn--lg" href="./wordbook">' + ic("star") + "Wordbook</a></div></div>";
