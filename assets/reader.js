@@ -1043,6 +1043,7 @@
     if (!dest) return;
     // 点的是哪个位置:导航 / 课文尾 / 作者卡 / 页脚 / About
     var where = a.closest(".nav-menu") ? "nav"
+              : a.closest("[data-place]") ? a.closest("[data-place]").getAttribute("data-place")
               : a.closest(".tutor-poster") ? ("poster-" + (a.closest(".tutor-poster").getAttribute("data-slot") || "x"))
               : a.closest(".ab-cta") ? "about-cta"
               : a.closest(".teacher-card") ? "about-header"

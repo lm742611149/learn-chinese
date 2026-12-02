@@ -859,46 +859,216 @@ def build_videos():
                 body, path="videos", ld=ld)
 
 
+# ---------- home page ----------
+# Lucide icons (https://lucide.dev, ISC License), inline, only the ones the home page uses.
+HM_ICONS = {
+    "arrow-right": '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    "audio-lines": '<path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>',
+    "book-open": '<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/>',
+    "star": '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
+    "repeat": '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    "mic": '<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
+    "clipboard-list": '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+    "notebook-text": '<path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9.5 8h5"/><path d="M9.5 12H16"/><path d="M9.5 16H14"/>',
+    "trophy": '<path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/>',
+    "circle-check": '<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>',
+    "languages": '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>',
+    "scale": '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
+    "layers": '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
+    "quote": '<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/>',
+    "sparkles": '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
+    "chart-column": '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+    "library": '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
+    "message-square": '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/>',
+    "graduation-cap": '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+    "play": '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
+    "search": '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
+    "pencil": '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+    "users": '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
+    "volume-2": '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
+    "inbox": '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+    "flame": '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>',
+    "calendar-days": '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/>',
+}
+
+
+def hm_ic(name, cls="", size=20):
+    return (f'<svg class="hm-ic{(" " + cls) if cls else ""}" viewBox="0 0 24 24" width="{size}" height="{size}" '
+            'fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" '
+            f'stroke-linejoin="round" aria-hidden="true" focusable="false">{HM_ICONS[name]}</svg>')
+
+
+def _added_order(texts):
+    """slug -> when the reading first landed in git. File mtimes are useless for
+    "Just added": a fresh checkout or worktree stamps every file with the same
+    time. Falls back to mtime when git is not there."""
+    added = {}
+    try:
+        import subprocess
+        out = subprocess.run(
+            ["git", "log", "--diff-filter=A", "--format=@%ct", "--name-only", "--",
+             "content/texts"], cwd=ROOT, capture_output=True, text=True, timeout=20).stdout
+        ts = 0
+        for line in out.splitlines():
+            line = line.strip()
+            if line.startswith("@"):
+                ts = int(line[1:])
+            elif line.endswith(".json"):
+                slug = os.path.basename(line)[:-5]
+                added.setdefault(slug, ts)      # newest add first in the log
+    except Exception:
+        pass
+    return {t["slug"]: added.get(t["slug"], t.get("_mtime", 0)) for t in texts}
+
+
+def hm_rcard(t, tag="h3", rel=""):
+    """Home reading card: big first character tile in the level colour."""
+    n_words = sum(len(s["t"]) for s in t["sentences"])
+    return (f'<a class="hm-rc" href="{rel}texts/{t["slug"]}.html" style="--sc:{LEVEL_COLORS[t["level"]]}">'
+            f'<span class="hm-rc-tile" aria-hidden="true">{esc(t["title_zh"][0])}</span>'
+            f'<span class="hm-rc-b"><span class="hm-rc-lv">HSK {t["level"]} · {n_words} words</span>'
+            f'<{tag} class="hm-rc-t"><span class="hm-rc-zh">{esc(t["title_zh"])}</span>'
+            f'<span class="hm-rc-en">{esc(t["title_en"])}</span></{tag}></span>'
+            f'<span class="hm-rc-go" aria-hidden="true">{hm_ic("arrow-right", size=18)}</span></a>')
+
+
 def build_index(texts):
     by_slug = {t["slug"]: t for t in texts}
     featured = [by_slug[s] for s in SITE.get("featured", []) if s in by_slug]
-    slides = []
-    for t in featured:
-        n_words = sum(len(s["t"]) for s in t["sentences"])
-        slides.append(f"""      <a class="slide feat" data-char="{esc(t['title_zh'][0])}"
-        style="--sc:{LEVEL_COLORS[t['level']]}" href="texts/{t['slug']}.html">
-        <span class="feat-tag">Featured · HSK {t['level']}</span>
-        <h2 class="feat-zh">{esc(t['title_zh'])}</h2>
-        <div class="feat-py">{esc(t['title_py'])}</div>
-        <p>{esc(t['title_en'])} · {n_words} words</p>
-        <span class="cta">Read now →</span>
-      </a>""")
-    featured_slides = "\n".join(slides)
-    dots = "".join(f'<button class="dot{" on" if i == 0 else ""}" aria-label="slide {i+1}"></button>'
-                   for i in range(1 + len(featured)))
-    counts = {}
+    teacher = esc(SITE["teacher_name"])
+    preply = esc(SITE["preply_url"])
+    counts, lvl_words = {}, {}
     for t in texts:
         counts[t["level"]] = counts.get(t["level"], 0) + 1
-    lvlcards = []
+        lvl_words.setdefault(t["level"], set()).update(w[0] for w in t["vocab"])
+    n_texts = len(texts)
+    n_words = len({w[0] for t in texts for w in t["vocab"]})
+    n_quiz = sum(len(t.get("quiz") or []) for t in texts)
+    n_videos = len(VIDEOS)
+    levels_map = {t["slug"]: t["level"] for t in texts}
+
+    # ---- hero: a working mini reader (real sentences, real audio, real tap-to-translate)
+    demo_t = featured[0] if featured else sorted(texts, key=lambda x: x["slug"])[0]
+    demo_sents = []
+    for i, s in enumerate(demo_t["sentences"]):
+        if sum(1 for tok in s["t"] if len(tok) == 3) <= 11:
+            demo_sents.append(sentence_html(s, demo_t["slug"], i).replace('"../audio/', '"audio/'))
+        if len(demo_sents) == 2:
+            break
+    # drifting characters behind the hero: the most frequent words' first characters
+    freq = {}
+    for t in texts:
+        for s in t["sentences"]:
+            for tok in s["t"]:
+                if len(tok) == 3 and len(tok[0]) == 1 and "一" <= tok[0] <= "鿿":
+                    freq[tok[0]] = freq.get(tok[0], 0) + 1
+    drift_chars = [c for c, _ in sorted(freq.items(), key=lambda x: -x[1])
+                   if c not in "的了是不在有我你他她它们这那就也都还"][:18]
+    drift = "".join(
+        f'<span style="--x:{(i * 37 + 7) % 96}%;--d:{14 + (i * 7) % 11}s;--dl:-{(i * 5) % 17}s;'
+        f'--s:{1.4 + (i * 13 % 10) / 4:.2f}rem">{c}</span>'
+        for i, c in enumerate(drift_chars))
+
+    stats = [
+        (n_texts, "graded readings"),
+        (n_words, "words to learn"),
+        (n_quiz, "comprehension questions"),
+        (n_videos, "video lessons"),
+    ]
+    stats_html = "".join(
+        f'<div class="hm-stat"><b data-count="{n}">{n:,}</b><span>{esc(lbl)}</span></div>'
+        for n, lbl in stats if n)
+
+    # ---- levels
+    lvl_html = []
     for i in range(1, 7):
         n = counts.get(i, 0)
-        lvlcards.append(f"""
-    <a class="lvlcard" href="hsk{i}.html" style="--sc:{LEVEL_COLORS[i]}" data-l="{i}" data-n="{n}">
-      <div class="lv-top"><span class="lv-tag">HSK {i}</span>
-        <span class="lv-zh">{LEVEL_ZH[i]}</span></div>
-      <div class="lv-name">{LEVEL_WORDS[i]}</div>
-      <div class="lv-meta"><span class="lv-done">{n} readings</span><span class="lv-go">→</span></div>
-      <div class="lv-bar"><i></i></div>
-    </a>""")
+        s = LEVEL_SEO.get(i, {})
+        lvl_html.append(f"""
+      <a class="lvlcard hm-lv" href="hsk{i}.html" style="--sc:{LEVEL_COLORS[i]}" data-l="{i}" data-n="{n}">
+        <span class="hm-lv-num" aria-hidden="true">{LEVEL_NUM_ZH[i]}</span>
+        <span class="hm-lv-top"><span class="hm-lv-tag">HSK {i}</span><span class="hm-lv-cefr">{esc(s.get("cefr", ""))}</span></span>
+        <h3 class="hm-lv-name">{LEVEL_WORDS[i]} <span class="zh">{LEVEL_ZH[i]}</span></h3>
+        <span class="hm-lv-meta"><span><b>{n}</b> readings</span><span><b>{len(lvl_words.get(i, ()))}</b> words</span></span>
+        <span class="hm-lv-foot"><span class="lv-done">{s.get("vocab", "")}{" HSK words" if s.get("vocab") else ""}</span>
+          <span class="hm-lv-go">{hm_ic("arrow-right", size=18)}</span></span>
+        <span class="lv-bar"><i></i></span>
+      </a>""")
+
     all_cards = "".join(card_html(t, heading=False) for t in
                         sorted(texts, key=lambda x: (x["level"], x["slug"])))
-    levels_map = {t["slug"]: t["level"] for t in texts}
-    recent = sorted(texts, key=lambda x: (-x.get("_mtime", 0), x["slug"]))[:6]
-    latest_cards = "".join(card_html(t) for t in recent)
-    n_words = len({w[0] for t in texts for w in t["vocab"]})
-    n_chars = len({c for t in texts for s in t["sentences"]
-                   for w in s["t"] for c in w[0]
-                   if "一" <= c <= "鿿"})
+    added = _added_order(texts)
+    recent = sorted(texts, key=lambda x: (-added[x["slug"]], x["slug"]))[:9]
+    latest_html = "".join(hm_rcard(t) for t in recent)
+    # one reading every level starts with (its first lesson, same order as the level page)
+    starters = [sorted([t for t in texts if t["level"] == i], key=lambda x: x["slug"])[0]
+                for i in range(1, 7) if counts.get(i)]
+
+    picks_html = "".join(f"""
+      <a class="hm-pick" href="texts/{t['slug']}.html" style="--sc:{LEVEL_COLORS[t['level']]}">
+        <span class="hm-pick-char" aria-hidden="true">{esc(t['title_zh'][0])}</span>
+        <span class="hm-pick-lv">HSK {t['level']} · {LEVEL_WORDS[t['level']]}</span>
+        <h3 class="hm-pick-zh">{esc(t['title_zh'])}</h3>
+        <span class="hm-pick-py">{esc(t['title_py'])}</span>
+        <span class="hm-pick-en">{esc(t['title_en'])}</span>
+        <span class="hm-pick-go">Read now {hm_ic("arrow-right", size=16)}</span>
+      </a>""" for t in featured)
+
+    # ---- features (every link is a real page)
+    feats = [
+        ("book-open", "Tap any word", "Every word carries pinyin and an English gloss. Tap it for the meaning, "
+         "the audio and its stroke order; switch pinyin and the translation on or off.",
+         f"texts/{demo_t['slug']}.html", "Open a reading", "hm-f-wide"),
+        ("audio-lines", "Audio for every line", "Play one sentence or the whole text karaoke-style, "
+         "slow it down to 0.5×, and replay single words as often as you like.", "hsk1.html", "Start at HSK 1", ""),
+        ("star", "Your wordbook", "Star new words while you read. They land in your wordbook with the sentence "
+         "you met them in.", "wordbook.html", "Open the wordbook", ""),
+        ("repeat", "Daily review", "Starred words come back on a spaced schedule, a few minutes a day, "
+         "right before you'd forget them.", "review.html", "Review today's words", ""),
+        ("circle-check", "Check you understood", f"{n_quiz:,} comprehension questions, a few after every reading, "
+         "with the answer one tap away.", "quiz.html", "Practice questions", ""),
+        ("trophy", "Streaks and progress", "Finished readings, your daily streak and level badges, "
+         "kept on your device or synced when you sign in.", "progress.html", "See your progress", ""),
+    ]
+    feat_html = "".join(f"""
+      <a class="hm-feat {cls}" href="{href}">
+        <span class="hm-feat-i">{hm_ic(ic, size=22)}</span>
+        <h3>{esc(h)}</h3>
+        <p>{esc(p)}</p>
+        <span class="hm-more">{esc(more)} {hm_ic("arrow-right", size=15)}</span>
+      </a>""" for ic, h, p, href, more, cls in feats)
+
+    cls_feats = [
+        ("clipboard-list", "Homework", "Readings, read-aloud and word quizzes your teacher assigns, with due dates."),
+        ("mic", "Pronunciation scoring", "Read a sentence aloud and see, character by character, which tones slipped."),
+        ("notebook-text", "Lesson notes", "A recap after each lesson; its new words flow straight into your review."),
+        ("audio-lines", "Recording portfolio", "Your read-aloud recordings over time, so you and your teacher hear the progress."),
+        ("inbox", "Messages", "Homework notices and notes between you and your teacher, in one inbox."),
+    ]
+    cls_html = "".join(
+        f'<li>{hm_ic(ic, size=20)}<span><b>{esc(h)}</b>{esc(p)}</span></li>'
+        for ic, h, p in cls_feats)
+
+    # ---- explore tools
+    x_icons = {"pinyin": "languages", "pairs": "scale", "topics": "layers", "idioms": "quote",
+               "festivals": "sparkles", "quiz": "circle-check", "hsk-levels": "chart-column",
+               "graded-readers": "library", "how-to-say": "message-square", "cheat-sheets": "clipboard-list"}
+    x_counts = {"pinyin": f"{len(PINYIN)} syllables", "pairs": f"{len(PAIRS)} pairs",
+                "idioms": f"{len(IDIOMS.get('idioms', []))} idioms", "festivals": f"{len(FESTIVALS)} festivals"}
+    x_html = "".join(
+        f'<a class="hm-x" href="{slug}.html"><span class="hm-x-i">{hm_ic(x_icons.get(slug, "sparkles"), size=20)}</span>'
+        f'<span class="hm-x-b"><b>{esc(name)}</b><i>{esc(desc)}</i></span>'
+        + (f'<span class="hm-x-n">{esc(x_counts[slug])}</span>' if slug in x_counts else "")
+        + '</a>'
+        for slug, _icon, name, desc in EXPLORE)
+
+    # ---- teacher
+    st = SITE.get("teacher_stats") or {}
+    t_stats = "".join(
+        f'<div><b>{esc(str(st[k]))}</b><span>{lbl}</span></div>'
+        for k, lbl in (("rating", "rating on Preply"), ("lessons", "lessons taught"),
+                       ("reviews", "student reviews")) if st.get(k))
+
     faqs = [
         ("What is HSK?",
          "HSK (汉语水平考试) is the official Chinese proficiency test. Levels 1 to 6 "
@@ -926,11 +1096,9 @@ def build_index(texts):
          "work through it out loud."),
     ]
     faq_html = "".join(
-        f"""
-      <div class="faq-item">
-        <h3>{esc(q)}</h3>
-        <p>{esc(a)}</p>
-      </div>""" for q, a in faqs)
+        f'<details class="hm-faq-q"{" open" if i == 0 else ""}><summary><h3>{esc(q)}</h3>'
+        f'<span class="hm-faq-x" aria-hidden="true"></span></summary><p>{esc(a)}</p></details>'
+        for i, (q, a) in enumerate(faqs))
     faq_ld = json.dumps({
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -938,74 +1106,181 @@ def build_index(texts):
                         "acceptedAnswer": {"@type": "Answer", "text": a}}
                        for q, a in faqs],
     }, ensure_ascii=False)
+
     body = f"""
-  <section class="carousel">
-    <div class="hero-track" id="hero-track">
-      <div class="slide intro" data-char="读">
-        <h1>Real Chinese in <span class="zh">5</span> minutes a day.</h1>
-        <p>Free graded readings with pinyin, tap-to-translate and audio — by a real Chinese teacher.</p>
-        <a class="cta" href="{esc(SITE['facebook_url'])}" target="_blank" rel="noopener">
-          Follow the daily lessons →</a>
+  <section class="hm-hero" aria-labelledby="hm-title">
+    <div class="hm-drift" aria-hidden="true">{drift}</div>
+    <div class="hm-hero-in">
+      <div class="hm-hero-copy">
+        <span class="hm-eyebrow"><i></i>Free · HSK 1–6 · by a real Chinese teacher</span>
+        <p class="hm-h-zh" lang="zh" aria-hidden="true">每天五分钟，<span>读懂真中文</span></p>
+        <h1 id="hm-title">Read real Chinese in <span class="hm-h-5">5</span>&nbsp;minutes a&nbsp;day.</h1>
+        <p class="hm-lead">{n_texts} short readings graded to your HSK level. Pinyin over every word,
+          tap-to-translate, audio for every sentence, and a wordbook that brings new words back
+          before you forget them.</p>
+        <div class="hm-ctas">
+          <a class="hm-btn hm-btn-p" href="#hm-levels">{hm_ic("book-open", size=19)} Start reading — pick your level</a>
+          <a class="hm-btn hm-btn-s" href="{preply}" target="_blank" rel="noopener" data-place="home-hero">
+            <img src="assets/teacher.jpg" alt="" width="28" height="28" decoding="async"> Book a lesson with {teacher}</a>
+        </div>
+        <div class="hm-stats">{stats_html}</div>
       </div>
-{featured_slides}
+      <div class="hm-demo" id="hm-demo">
+        <div class="hm-demo-bar">
+          <span class="hm-demo-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="hm-demo-lv" style="--sc:{LEVEL_COLORS[demo_t['level']]}">HSK {demo_t['level']}</span>
+          <span class="hm-demo-tt">{esc(demo_t['title_zh'])} · {esc(demo_t['title_en'])}</span>
+        </div>
+        <div class="hm-demo-tools" role="group" aria-label="Reader options">
+          <button type="button" class="hm-tg on" data-tg="py" aria-pressed="true">Pinyin</button>
+          <button type="button" class="hm-tg" data-tg="en" aria-pressed="false">English</button>
+          <span class="hm-demo-hint" id="hm-hint">{hm_ic("sparkles", size=14)} Try it: tap any word</span>
+        </div>
+        <div class="hm-demo-text">{''.join(demo_sents)}</div>
+        <div class="hm-demo-gloss" id="hm-gloss" aria-hidden="true"></div>
+        <a class="hm-demo-more" href="texts/{demo_t['slug']}.html">Read the whole text {hm_ic("arrow-right", size=15)}</a>
+      </div>
     </div>
-    <div class="dots" id="hero-dots">{dots}</div>
   </section>
-{tutor_poster(slot='home-top')}
-  <div class="searchbar"><input type="search" id="search"
-    placeholder="Search all readings — 汉字 / pinyin / English…" autocomplete="off"></div>
-  <section class="today-wrap" id="today-wrap" hidden>
-    <h2 class="home-h">Today's picks <span class="zh">今日推荐</span></h2>
-    <div class="tstack" id="today-slot"></div>
-    <div class="tdots" id="today-dots"></div>
+
+  <section class="hm-sec hm-levels" id="hm-levels" aria-labelledby="hm-levels-h">
+    <div class="hm-head">
+      <span class="hm-kicker">选级别 · Step 1</span>
+      <h2 id="hm-levels-h">Pick your level</h2>
+      <p>Each reading stays inside one HSK level's words and grammar. New to Chinese? Start at HSK 1.
+        Nothing is locked; switch any time.</p>
+    </div>
+    <div class="hm-lvgrid" id="lvlgrid">{''.join(lvl_html)}
+    </div>
+    <div class="hm-search">
+      {hm_ic("search", "hm-search-i", 18)}
+      <input type="search" id="search" placeholder="Search all {n_texts} readings — 汉字 / pinyin / English…"
+        autocomplete="off" aria-label="Search all readings">
+    </div>
   </section>
-  <section class="lvlgrid" id="lvlgrid">{''.join(lvlcards)}
-  </section>
-{home_explore()}
   <section class="cards" id="search-results" hidden>{all_cards}
   </section>
-{home_videos()}
-  <section class="latest" id="latest-wrap">
-    <h2 class="home-h">Just added <span class="zh">最新课文</span></h2>
-    <div class="cards latest-cards">{latest_cards}</div>
-    <a class="latest-more" href="words.html">Browse every word in the library →</a>
+
+  <section class="hm-sec hm-fresh" id="latest-wrap" aria-labelledby="hm-fresh-h">
+    <div class="hm-head hm-head-row">
+      <div><span class="hm-kicker">最新课文</span><h2 id="hm-fresh-h">Just added</h2></div>
+      <a class="hm-link" href="hsk1.html">Browse by level {hm_ic("arrow-right", size=16)}</a>
+    </div>
+    <div class="hm-fresh-grid">
+      <div class="today-wrap hm-today" id="today-wrap" hidden>
+        <h3 class="hm-sub">Today's picks <span class="zh">今日推荐</span></h3>
+        <div class="tstack" id="today-slot"></div>
+        <div class="tdots" id="today-dots"></div>
+        <p class="hm-today-tip">Swipe the card for another one. The picks change every day.</p>
+      </div>
+      <div class="hm-rgrid">{latest_html}</div>
+    </div>
   </section>
-  <section class="how" id="home-how">
-    <h2 class="home-h">How it works <span class="zh">怎么用</span></h2>
-    <ol class="how-list">
-      <li>
-        <div>
-          <h3>Pick your level</h3>
-          <p>HSK 1 to 6, each reading graded so the words stay inside what you're
-            actually studying. Not sure? Start at HSK 1 and move up.</p>
+
+  <section class="hm-sec hm-picks-sec" aria-labelledby="hm-picks-h">
+    <div class="hm-head hm-head-row">
+      <div><span class="hm-kicker">老师推荐</span><h2 id="hm-picks-h">{teacher}'s picks</h2></div>
+    </div>
+    <div class="hm-picks">{picks_html}
+    </div>
+    <h3 class="hm-sub hm-start-h">First reading at every level</h3>
+    <div class="hm-rgrid hm-rgrid-6">{''.join(hm_rcard(t, tag="h4") for t in starters)}</div>
+  </section>
+
+  <section class="hm-sec hm-feats-sec" aria-labelledby="hm-feats-h">
+    <div class="hm-head">
+      <span class="hm-kicker">怎么学</span>
+      <h2 id="hm-feats-h">Everything a reading session needs</h2>
+      <p>No account needed for any of it. Sign in only if you want your wordbook and streak on every device.</p>
+    </div>
+    <div class="hm-feats">{feat_html}
+    </div>
+  </section>
+
+  <section class="hm-sec hm-class" aria-labelledby="hm-class-h">
+    <div class="hm-class-in">
+      <div class="hm-class-copy">
+        <span class="hm-kicker hm-kicker-l">课堂 · For {teacher}'s students</span>
+        <h2 id="hm-class-h">A classroom that follows you home</h2>
+        <p>Students in {teacher}'s classes sign in and get their own space: the homework {teacher} sets,
+          notes from every lesson, and read-aloud practice that is scored and saved.</p>
+        <div class="hm-ctas">
+          <a class="hm-btn hm-btn-p" href="homework.html">{hm_ic("graduation-cap", size=19)} Open my homework</a>
+          <a class="hm-btn hm-btn-g" href="{preply}" target="_blank" rel="noopener" data-place="home-class">Join a class: book a lesson</a>
         </div>
-      </li>
-      <li>
-        <div>
-          <h3>Read for five minutes</h3>
-          <p>Tap any word for pinyin and meaning, play the audio to hear it,
-            toggle the English when you want to check yourself.</p>
-        </div>
-      </li>
-      <li>
-        <div>
-          <h3>Keep the new words</h3>
-          <p>Star what's new and it goes to your wordbook for flashcard practice.
-            Come back tomorrow — the streak does the rest.</p>
-        </div>
-      </li>
+      </div>
+      <ul class="hm-class-list">{cls_html}</ul>
+    </div>
+  </section>
+
+  <section class="hm-sec hm-explore" id="home-explore" aria-labelledby="hm-x-h">
+    <div class="hm-head hm-head-row">
+      <div><span class="hm-kicker">工具箱</span><h2 id="hm-x-h">Explore beyond the readings</h2></div>
+      <a class="hm-link" href="words.html">All words and grammar {hm_ic("arrow-right", size=16)}</a>
+    </div>
+    <div class="hm-xgrid">{x_html}
+      <a class="hm-x" href="words.html"><span class="hm-x-i">{hm_ic("book-open", size=20)}</span>
+        <span class="hm-x-b"><b>Vocabulary</b><i>Every word in the library, by HSK level</i></span>
+        <span class="hm-x-n">{n_words:,} words</span></a>
+      <a class="hm-x" href="grammar.html"><span class="hm-x-i">{hm_ic("pencil", size=20)}</span>
+        <span class="hm-x-b"><b>Grammar</b><i>Patterns from the readings, each with its sentence</i></span></a>
+    </div>
+  </section>
+{home_videos()}
+  <section class="hm-sec hm-how" id="home-how" aria-labelledby="hm-how-h">
+    <div class="hm-head">
+      <span class="hm-kicker">怎么用</span>
+      <h2 id="hm-how-h">How it works</h2>
+    </div>
+    <ol class="hm-steps">
+      <li><span class="hm-step-n" aria-hidden="true">一</span><h3>Pick your level</h3>
+        <p>HSK 1 to 6. The words stay inside what you're studying, so a reading takes minutes, not an evening.</p></li>
+      <li><span class="hm-step-n" aria-hidden="true">二</span><h3>Read for five minutes</h3>
+        <p>Tap words you don't know, play the audio, peek at the English when you want to check yourself.</p></li>
+      <li><span class="hm-step-n" aria-hidden="true">三</span><h3>Keep the new words</h3>
+        <p>Star them. They come back in your daily review until they stick. Come back tomorrow for the next one.</p></li>
     </ol>
   </section>
-{tutor_poster(eyebrow='After the readings · Preply',
-                 title='Speaking is where you get <span class="tp-name">stuck</span>',
-                 tone='tp-gold', slot='home-faq')}
-  <section class="faq" id="home-faq">
-    <h2 class="home-h">Common questions <span class="zh">常见问题</span></h2>
-    <div class="faq-grid">{faq_html}
+
+  <section class="hm-sec hm-teacher" aria-labelledby="hm-t-h">
+    <div class="hm-teacher-in">
+      <img class="hm-t-photo" src="assets/teacher.jpg" alt="{teacher}, Mandarin teacher"
+        width="200" height="200" loading="lazy" decoding="async">
+      <div class="hm-t-copy">
+        <span class="hm-kicker hm-kicker-l">你好! I'm {teacher}</span>
+        <h2 id="hm-t-h">The teacher who writes the readings</h2>
+        <p class="hm-t-role">{esc(SITE.get("teacher_role", "Mandarin teacher"))}</p>
+        <p>{esc(SITE.get("teacher_bio", ""))}</p>
+        <div class="hm-t-stats">{t_stats}</div>
+        <div class="hm-ctas">
+          <a class="hm-btn hm-btn-p" href="{preply}" target="_blank" rel="noopener" data-place="home-teacher">Book a trial lesson {hm_ic("arrow-right", size=17)}</a>
+          <a class="hm-btn hm-btn-g" href="about.html">More about {teacher}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hm-sec hm-faq" id="home-faq" aria-labelledby="hm-faq-h">
+    <div class="hm-head">
+      <span class="hm-kicker">常见问题</span>
+      <h2 id="hm-faq-h">Common questions</h2>
+    </div>
+    <div class="hm-faq-list">{faq_html}
+    </div>
+  </section>
+
+  <section class="hm-sec hm-final" aria-labelledby="hm-final-h">
+    <span class="hm-final-char" aria-hidden="true">读</span>
+    <h2 id="hm-final-h">Your first reading takes five minutes.</h2>
+    <p>Start at HSK 1, or jump to the level you're on. When you want to speak it out loud, {teacher} is one click away.</p>
+    <div class="hm-ctas">
+      <a class="hm-btn hm-btn-w" href="hsk1.html">{hm_ic("book-open", size=19)} Start with HSK 1</a>
+      <a class="hm-btn hm-btn-o" href="{preply}" target="_blank" rel="noopener" data-place="home-final">Book a trial lesson</a>
     </div>
   </section>
   <script type="application/ld+json">{faq_ld}</script>
-  <script>window.RCD_LEVELS={json.dumps(levels_map)};</script>"""
+  <script>window.RCD_LEVELS={json.dumps(levels_map)};</script>
+  <script src="assets/home.js?v={_asset_v('home.js')}" defer></script>"""
     base = (SITE.get("canonical_url") or "").rstrip("/")
     person = {
         "@context": "https://schema.org",
@@ -1030,7 +1305,14 @@ def build_index(texts):
         "description": SITE["description"],
         "inLanguage": "en",
         "author": {"@type": "Person", "name": SITE["teacher_name"]},
-    }, person]
+    }, person, {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": "Chinese readings by HSK level",
+        "itemListElement": [
+            {"@type": "ListItem", "position": i, "url": f"{base}/hsk{i}",
+             "name": f"HSK {i} reading practice"} for i in range(1, 7)],
+    }]
     # 2026-10-27: Bing shows us for "mandarin reading" (50 impressions, position 4.9,
     # 0 clicks); the old title never said it. Brand stays at the end for the
     # "readmandarin" queries.
