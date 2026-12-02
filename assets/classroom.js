@@ -4034,7 +4034,14 @@ const Inbox = {
     const f = $("#ib-compose");
     if (!f) return;
     const ta = $("#ib-text", f);
-    const grow = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, 200) + "px"; };
+    // scrollHeight is rounded down, so a 43.2px line reads as 43: give it a pixel of slack, and only
+    // show a scrollbar once the text is really taller than the 200px cap (an empty box never gets one).
+    const grow = () => {
+      ta.style.height = "auto";
+      const need = ta.scrollHeight + 3;
+      ta.style.height = Math.min(need, 200) + "px";
+      ta.style.overflowY = need > 200 ? "auto" : "hidden";
+    };
     ta.addEventListener("input", grow);
     ta.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); f.requestSubmit(); }

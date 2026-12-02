@@ -2790,7 +2790,7 @@ a.ib-thr:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; }
 .ib-compose sl-tooltip { flex: 0 0 auto; }
 .cl-inbox .ib-text { flex: 1 1 auto; min-height: 42px; max-height: 200px; resize: none; padding: 10px 14px; line-height: 1.45;
   font-size: var(--cl-fs-md); border: 1px solid var(--cl-border-2); border-radius: 12px; background: var(--cl-surface);
-  transition: border-color .15s, box-shadow .15s; overflow-y: auto; }
+  transition: border-color .15s, box-shadow .15s; overflow-y: hidden; }
 .cl-inbox .ib-text:focus { border-color: var(--red); box-shadow: var(--cl-focus); }
 .cl-inbox .ib-text::placeholder { color: var(--cl-text-3); }
 .ib-send { width: 42px; height: 42px; padding: 0; border-radius: 12px; }
