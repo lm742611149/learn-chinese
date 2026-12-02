@@ -984,6 +984,11 @@ html[data-theme="dark"] .gx { color: #d3c39c; border-color: #4a3d22; background:
 .am-links button { border: none; background: none; color: var(--muted);
   font-size: .84rem; cursor: pointer; font-family: inherit; }
 .am-links button:hover { color: var(--red); }
+/* "Sign out?" on pages without the classroom dialog (auth.js confirmBox) */
+.am-ov { position: fixed; inset: 0; z-index: 210; display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: rgba(25,18,12,.55); backdrop-filter: blur(4px); }
+.am-ask-f { display: flex; gap: 9px; margin-top: 4px; }
+.am-ask-f .am-btn { margin-bottom: 0; }
 html[data-theme="dark"] .am-btn, html[data-theme="dark"] .am-in {
   background: #2a231c; color: var(--ink); }
 html[data-theme="dark"] .am-f { background: #1877f2; color: #fff; }
@@ -2764,6 +2769,14 @@ a.ib-thr:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; }
 .ib-log { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; padding: var(--cl-sp-4) var(--cl-sp-5) var(--cl-sp-4); }
 .ib-log > .cl-blank { margin: auto 0; }
 .ib-loading { margin: auto; padding: 40px; color: var(--cl-text-3); }
+/* conversation skeleton: shown until the first snapshot, then the whole log replaces it in one paint */
+.ib-sk { display: flex; flex-direction: column; gap: 3px; }
+.ib-sk .ib-b { max-width: none; width: 100%; }
+.ib-sk-b { display: block; height: 38px; border-radius: 16px; max-width: min(78%, 560px); }
+/* only messages that arrive while the conversation is open slide in */
+.ib-b.is-new { animation: ib-in .22s ease-out both; }
+@keyframes ib-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .ib-b.is-new { animation: none; } }
 .ib-hello { margin: auto; padding: var(--cl-sp-8) var(--cl-sp-4); text-align: center; }
 .ib-hello b { display: block; font-family: var(--serif); font-size: var(--cl-fs-lg); }
 .ib-hello p { margin-top: 4px; font-size: var(--cl-fs-sm); color: var(--cl-text-3); }
@@ -3958,7 +3971,7 @@ html[data-theme="dark"] .hm-x-n { background: #2d261e; }
    the same on the buttons, the little contours and the answer chart. Every rounded box has a border on all four sides or none. */
 :root { --gm-t1: #2f7fa8; --gm-t2: #2f8a58; --gm-t3: #c46a14; --gm-t4: #c73e2a; --gm-t5: #8a7e70; }
 html[data-theme="dark"] { --gm-t1: #7fbfe6; --gm-t2: #74c493; --gm-t3: #e9a35c; --gm-t4: #ff8a6e; --gm-t5: #a99c8a; }
-.gm-root { font-size: var(--cl-fs-md); max-width: 1080px; margin: 0 0 60px; }
+.gm-root { font-size: var(--cl-fs-md); margin: 0 0 60px; }   /* full width, like the other pages (no 1080px cap) */
 .gm-root .cl-h { font-family: var(--serif); font-size: var(--cl-fs-xl); font-weight: 700; line-height: 1.25; margin: 0; }
 .gm-root .cl-h .zh { font-size: .82em; margin-left: 6px; }
 .gm-root kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 5px;
@@ -3973,7 +3986,7 @@ html[data-theme="dark"] { --gm-t1: #7fbfe6; --gm-t2: #74c493; --gm-t3: #e9a35c; 
 .gm-mc-5 path { stroke-width: 5; }
 
 /* hub */
-.gm-hub { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cl-sp-4); max-width: 1080px; margin-bottom: var(--cl-sp-5); }
+.gm-hub { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cl-sp-4); margin-bottom: var(--cl-sp-5); }
 .gm-gcard { display: flex; flex-direction: column; min-width: 0; background: var(--cl-surface); border: 1px solid var(--cl-border); border-radius: 18px;
   overflow: hidden; color: var(--cl-text); box-shadow: var(--cl-sh-1); transition: transform .18s, box-shadow .18s, border-color .18s; }
 .gm-gcard:hover { transform: translateY(-2px); box-shadow: var(--cl-sh-2); border-color: var(--cl-border-2); }
@@ -4002,7 +4015,7 @@ html[data-theme="dark"] { --gm-t1: #7fbfe6; --gm-t2: #74c493; --gm-t3: #e9a35c; 
 .gm-gc-stat .ic { width: 16px; height: 16px; color: var(--gold); }
 .gm-gc-stat b { color: var(--cl-text); }
 .gm-gc-go .ic { width: 16px; height: 16px; }
-.gm-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cl-sp-3); max-width: 1080px; margin-bottom: 48px; }
+.gm-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cl-sp-3); margin-bottom: 48px; }
 .gm-how > div { display: flex; gap: var(--cl-sp-3); padding: var(--cl-sp-4); background: var(--cl-surface-2); border: 1px solid var(--cl-border); border-radius: var(--cl-r-lg); }
 .gm-how b { flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
   background: var(--cl-accent-bg); color: var(--cl-accent-ink); font-size: .85rem; font-weight: 800; }
@@ -4068,7 +4081,7 @@ html[data-theme="dark"] { --gm-t1: #7fbfe6; --gm-t2: #74c493; --gm-t3: #e9a35c; 
 .gm-note a { font-weight: 650; }
 
 /* round */
-.gm-play { max-width: 720px; margin: 0 auto; }
+.gm-play { max-width: 920px; margin: 0 auto; }   /* the round itself stays a comfortable card, centred */
 .gm-bar { display: flex; align-items: center; gap: var(--cl-sp-3); margin-bottom: var(--cl-sp-4); }
 .gm-exit { padding-left: 6px; }
 .gm-dots { flex: 1 1 auto; display: flex; gap: 5px; list-style: none; min-width: 0; }
@@ -4204,7 +4217,7 @@ html[data-theme="dark"] .gm-res-py { color: #ff9a7d; }
 .gm-from a { font-weight: 650; }
 
 /* summary */
-.gm-done { max-width: 880px; }
+.gm-done { max-width: none; }
 .gm-done-h { display: flex; align-items: center; gap: var(--cl-sp-5); margin: 2px 0 var(--cl-sp-5); }
 .gm-done-h h2 { font-family: var(--serif); font-size: 1.6rem; font-weight: 700; line-height: 1.25; }
 .gm-done-h h2 .zh { font-size: .8em; color: var(--red); margin-left: 4px; }

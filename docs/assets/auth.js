@@ -275,15 +275,74 @@ if (cfg && cfg.apiKey) {
     });
   }
 
-  // classroom pages (/homework, /teacher) set RCD_CONFIRM to their in-page dialog; elsewhere the browser's confirm()
-  const askSignOut = () => window.RCD_CONFIRM
-    ? window.RCD_CONFIRM({ title: "Sign out?", body: "Your data stays saved in the cloud.", ok: "Sign out" })
-    : Promise.resolve(confirm("Sign out? Your data stays saved in the cloud."));
+  /* ---------- the account's copy in this browser ----------
+   * Signed in, localStorage holds a working copy of the account (wordbook, progress, review cards, imported lesson
+   * words) plus the last badge count and name, so pages paint at once. rcd-uid says whose copy it is. Signing out
+   * (here, in another tab, or the session ending) drops all of it: a signed-out page shows no counts, and whoever
+   * signs in next on this browser starts from their own account instead of inheriting the last one's. */
+  const ACCOUNT_KEYS = ["rcd-words", "rcd-progress", "rcd-srs", "rcd-ln", "rcd-inbox", "rcd-teacher", "rcd-auth", "rcd-auth-photo", "rcd-uid"];
+  function forgetAccount() {
+    try { ACCOUNT_KEYS.forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+    try { sessionStorage.removeItem("rcd-rv-sess"); } catch (e) {}
+    paintInbox(0);
+    document.documentElement.removeAttribute("data-auth");
+    // the menu's review count and any "N due" on the page repaint from the (now empty) local stores
+    document.dispatchEvent(new CustomEvent("rcd-changed"));
+    document.dispatchEvent(new CustomEvent("rcd-srs-synced"));
+  }
+  /** Is what's in localStorage some account's copy (not work done signed out)? Older pages didn't write rcd-uid:
+   *  then a review-card copy stamped with a uid and nothing graded since, or a cached name, gives it away. */
+  function cachedOwner() {
+    try {
+      const id = localStorage.getItem("rcd-uid");
+      if (id) return id;
+      const s = localSrs();
+      if (s.uid && !s.dirty) return s.uid;
+      return localStorage.getItem("rcd-auth") ? "?" : "";   // "?" = someone's, can't tell whose
+    } catch (e) { return ""; }
+  }
+  /** Sign out: send what's still waiting to be saved, then sign out and drop the local copy right away. */
+  async function signOutNow() {
+    clearTimeout(pushTimer);
+    try { await Promise.race([Promise.all([pushState(), syncSrs(false)]), new Promise((r) => setTimeout(r, 3000))]); } catch (e) {}
+    await signOut(auth);
+    forgetAccount();
+  }
+
+  /* ---------- "Sign out?" ----------
+   * classroom / games pages set RCD_CONFIRM to their own in-page dialog; elsewhere a small one built here
+   * (same look as the sign-in box) — never the browser's confirm(). */
+  function confirmBox(o) {
+    return new Promise((resolve) => {
+      const m = document.createElement("div");
+      m.className = "am-ov";
+      m.innerHTML = '<div class="am-box am-ask" role="dialog" aria-modal="true" aria-labelledby="am-ask-t"><h3 id="am-ask-t"></h3>' +
+        '<p class="am-sub"></p><div class="am-ask-f"><button class="am-btn" type="button" data-v="0">Cancel</button>' +
+        '<button class="am-btn am-e" type="button" data-v="1"></button></div></div>';
+      m.querySelector("h3").textContent = o.title;
+      m.querySelector(".am-sub").textContent = o.body;
+      m.querySelector(".am-e").textContent = o.ok;
+      const done = (v) => { m.remove(); document.removeEventListener("keydown", key); resolve(v); };
+      const key = (e) => { if (e.key === "Escape") done(false); };
+      m.addEventListener("click", (e) => {
+        if (e.target === m) return done(false);
+        const b = e.target.closest("[data-v]");
+        if (b) done(b.getAttribute("data-v") === "1");
+      });
+      document.addEventListener("keydown", key);
+      document.body.appendChild(m);
+      m.querySelector(".am-e").focus();
+    });
+  }
+  const askSignOut = () => {
+    const o = { title: "Sign out?", body: "Your data stays saved in the cloud.", ok: "Sign out" };
+    return window.RCD_CONFIRM ? window.RCD_CONFIRM(o) : confirmBox(o);
+  };
   const navOut = document.getElementById("t-signout");
   if (navOut) {
     navOut.addEventListener("click", async () => {
       if (!(await askSignOut())) return;
-      await signOut(auth);
+      await signOutNow();
       location.reload();
     });
   }
@@ -292,7 +351,7 @@ if (cfg && cfg.apiKey) {
   const acctOut = document.getElementById("acct-signout");
   if (acctOut) {
     acctOut.addEventListener("click", async () => {
-      if (await askSignOut()) await signOut(auth);
+      if (await askSignOut()) await signOutNow();
     });
   }
 
@@ -348,10 +407,15 @@ if (cfg && cfg.apiKey) {
   let firstAuth = true;
   onAuthStateChanged(auth, async (u) => {
     user = u;
+    // signed out (or someone else signed in): the copy in localStorage belongs to another session — drop it
+    // before anything paints from it or merges it into this account
+    const owner = cachedOwner();
+    if (owner && (!u || (owner !== "?" && owner !== u.uid))) forgetAccount();
     // cache last-known auth state so the next page paints signed-in
     // immediately instead of flashing the logged-out UI
     try {
       if (u) {
+        localStorage.setItem("rcd-uid", u.uid);
         localStorage.setItem("rcd-auth", nameOf(u));
         if (photoOf(u)) localStorage.setItem("rcd-auth-photo", photoOf(u));
         else localStorage.removeItem("rcd-auth-photo");

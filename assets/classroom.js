@@ -3947,6 +3947,7 @@ const Inbox = {
           : '<p class="ib-closed">' + ic("info") + "<span>You can’t send messages here — " + esc(this.nameOfThread(th)) + " isn’t in your classes any more.</span></p>");
       this.bindCompose(th);
       this.msgs = th.exists ? null : [];
+      this.shown = null;   // ids already on screen in this conversation (null = nothing drawn yet)
       this.limitN = MSG_PAGE;
       this.drawLog(true);
     } else {
@@ -3990,7 +3991,12 @@ const Inbox = {
     if (!log) return;
     const conv = $("#ib-conv");
     const atBottom = conv && conv.getBoundingClientRect().bottom <= window.innerHeight + 160;
-    if (this.msgs === null) { log.innerHTML = '<div class="ib-loading">' + spinHtml() + "</div>"; return; }
+    // until the first snapshot: a skeleton of bubbles, so the whole conversation replaces it in one paint
+    if (this.msgs === null) {
+      log.innerHTML = '<div class="ib-sk" aria-hidden="true">' + [[0, 46], [0, 30], [1, 38], [0, 58], [1, 24], [1, 44], [0, 34]].map(([mine, w]) =>
+        '<div class="ib-b' + (mine ? " is-mine" : "") + ' is-first is-last"><span class="sk ib-sk-b" style="width:' + w + '%"></span></div>').join("") + "</div>";
+      return;
+    }
     const th = this.threads.find((t) => t.id === this.openTid);
     if (!this.msgs.length) {
       const nm = th ? this.nameOfThread(th) : (this.contactForTid(this.openTid) || {}).name || "them";
@@ -4000,35 +4006,48 @@ const Inbox = {
     }
     let h = this.more ? '<div class="ib-more"><button class="cl-btn cl-btn--sm" id="ib-more">Show earlier messages</button></div>' : "";
     let curDay = "", prev = null;
+    // the first draw shows the whole conversation at once with no animation; afterwards only messages that arrive
+    // below the last one already shown get .is-new (older ones loaded by "Show earlier messages" don't)
+    const first = this.shown === null, shown = this.shown || new Set();
+    let lastShown = -1;
+    if (!first) this.msgs.forEach((m, i) => { if (shown.has(m.id)) lastShown = i; });
     this.msgs.forEach((m, i) => {
       const d = tsDate(m.at), k = day(d);
       if (k !== curDay) { curDay = k; prev = null; h += '<div class="ib-sep"><span>' + dayLabel(d) + "</span></div>"; }
       const next = this.msgs[i + 1];
       const same = (a, b) => a && b && a.from === b.from && day(tsDate(a.at)) === day(tsDate(b.at)) && Math.abs(tsDate(b.at) - tsDate(a.at)) < 5 * 60e3;
       const mine = m.from === user.uid;
-      const first = !same(prev, m), lastOfGroup = !same(m, next);
-      h += '<div class="ib-b' + (mine ? " is-mine" : "") + (first ? " is-first" : "") + (lastOfGroup ? " is-last" : "") + (m.pending ? " is-pending" : "") + '">' +
+      const firstOfGroup = !same(prev, m), lastOfGroup = !same(m, next);
+      const fresh = !first && i > lastShown && !shown.has(m.id);
+      h += '<div class="ib-b' + (mine ? " is-mine" : "") + (firstOfGroup ? " is-first" : "") + (lastOfGroup ? " is-last" : "") + (m.pending ? " is-pending" : "") +
+        (fresh ? " is-new" : "") + '">' +
         '<div class="ib-bt">' + esc(m.text) + "</div>" +
         (lastOfGroup ? '<span class="ib-bm">' + (m.pending ? "Sending…" : '<time datetime="' + d.toISOString() + '">' + hm(d) + "</time>") + "</span>" : "") + "</div>";
       prev = m;
     });
     log.innerHTML = h;
+    this.shown = new Set(this.msgs.map((m) => m.id));
     const more = $("#ib-more", log);
     if (more) more.addEventListener("click", () => {
       const y = document.documentElement.scrollHeight - window.scrollY;
       this.limitN += MSG_PAGE; const tid = this.convTid; this.convTid = null; this.subscribe(tid);
       // keep the reader's place when older messages are added on top
-      requestAnimationFrame(() => setTimeout(() => window.scrollTo(0, document.documentElement.scrollHeight - y), 250));
+      requestAnimationFrame(() => setTimeout(() => window.scrollTo({ top: document.documentElement.scrollHeight - y, behavior: "instant" }), 250));
     });
-    if (toBottom || atBottom) requestAnimationFrame(() => this.toEnd());
+    // the first time, jump straight to the end before the browser paints (no smooth scroll through every message);
+    // later, a new message glides into view
+    if (first) { this.toEnd(true); requestAnimationFrame(() => this.toEnd(true)); }
+    else if (toBottom || atBottom) requestAnimationFrame(() => this.toEnd());
   },
   /** Scroll the page so the end of the conversation (the composer) sits at the bottom of the window —
    *  the page scrolls, not an inner box, so the header and the list stay in place above. */
-  toEnd() {
+  toEnd(instant) {
     const conv = $("#ib-conv");
     if (!conv) return;
     const y = window.scrollY + conv.getBoundingClientRect().bottom - window.innerHeight + 16;
-    if (y > window.scrollY || conv.getBoundingClientRect().bottom > window.innerHeight) window.scrollTo(0, Math.max(0, y));
+    // html has scroll-behavior: smooth; "instant" overrides it
+    if (y > window.scrollY || conv.getBoundingClientRect().bottom > window.innerHeight)
+      window.scrollTo({ top: Math.max(0, y), behavior: instant ? "instant" : "auto" });
   },
   bindCompose(th0) {
     const f = $("#ib-compose");
@@ -4064,7 +4083,8 @@ const Inbox = {
         toast("Couldn’t send your message — try again", true);
       } finally { btn.disabled = false; }
     });
-    if (window.matchMedia("(min-width: 720px)").matches) setTimeout(() => ta.focus(), 50);
+    // preventScroll: focusing the box mustn't scroll the page before the messages are in (drawLog scrolls to the end)
+    if (window.matchMedia("(min-width: 720px)").matches) setTimeout(() => ta.focus({ preventScroll: true }), 50);
   },
   async send(th, text) {
     const iT = th.t === user.uid;
