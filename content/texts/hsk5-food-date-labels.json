@@ -1,0 +1,64 @@
+{
+  "slug": "hsk5-food-date-labels",
+  "level": 5,
+  "title_zh": "食品上的日期",
+  "title_py": "Shípǐn shang de rìqī",
+  "title_en": "Reading Food Date Labels",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["过去","guòqù","in the past"],["在","zài","in"],["中国","Zhōngguó","China"],["买","mǎi","to buy"],["饮料","yǐnliào","drinks"],["，"],["很多","hěn duō","many"],["人","rén","people"],["习惯","xíguàn","to be used to"],["先","xiān","first"],["看","kàn","to look at"],["瓶子","píngzi","bottle"],["上","shàng","on"],["的","de","(particle)"],["生产","shēngchǎn","production"],["日期","rìqī","date"],["，"],["越","yuè","the more"],["新","xīn","recent"],["越","yuè","the more"],["放心","fàngxīn","at ease"],["。"]],
+      "en": "In the past, when buying a drink in China, many people would first check the production date on the bottle: the more recent, the better they felt."
+    },
+    {
+      "t": [["最近","zuìjìn","recently"],["，"],["一个","yí gè","a"],["饮料","yǐnliào","drinks"],["品牌","pǐnpái","brand"],["在","zài","on"],["新","xīn","new"],["产品","chǎnpǐn","products"],["上","shàng","on"],["改","gǎi","to change"],["成","chéng","to"],["了","le","(completed action)"],["直接","zhíjiē","directly"],["写","xiě","to write"],["过期","guòqī","expiry"],["日期","rìqī","date"],["，"],["在","zài","on"],["网上","wǎngshang","online"],["引起","yǐnqǐ","to cause"],["了","le","(completed action)"],["不少","bù shǎo","quite a lot of"],["讨论","tǎolùn","discussion"],["。"]],
+      "en": "Recently, a drinks brand switched to printing the expiry date directly on its new products, which set off a lot of discussion online."
+    },
+    {
+      "t": [["支持","zhīchí","to support"],["的","de","(those who)"],["人","rén","people"],["说","shuō","to say"],["，"],["这样","zhèyàng","this way"],["一","yì","one"],["眼","yǎn","glance"],["就","jiù","right away"],["能","néng","can"],["看","kàn","to see"],["出","chū","(out)"],["东西","dōngxi","a product"],["什么","shénme","what"],["时候","shíhou","time"],["过期","guòqī","to expire"],["，"],["不用","búyòng","no need"],["再","zài","anymore"],["自己","zìjǐ","oneself"],["算","suàn","to calculate"],["。"]],
+      "en": "Supporters say that this way you can tell at a glance when something expires, without having to work it out yourself."
+    },
+    {
+      "t": [["比如","bǐrú","for example"],["一","yì","one"],["瓶","píng","bottle"],["饮料","yǐnliào","drink"],["的","de","(possessive)"],["保质期","bǎozhìqī","shelf life"],["是","shì","is"],["一百","yìbǎi","one hundred"],["八十","bāshí","eighty"],["天","tiān","days"],["，"],["生产","shēngchǎn","production"],["日期","rìqī","date"],["是","shì","is"],["三月","sānyuè","March"],["五","wǔ","fifth"],["号","hào","(day of month)"],["，"],["很多","hěn duō","many"],["人","rén","people"],["根本","gēnběn","simply"],["算","suàn","to calculate"],["不","bù","not"],["清楚","qīngchu","clearly"],["它","tā","it"],["到底","dàodǐ","exactly"],["哪","nǎ","which"],["天","tiān","day"],["过期","guòqī","to expire"],["。"]],
+      "en": "For example, if a drink has a shelf life of 180 days and was made on March 5th, many people simply can't figure out exactly which day it expires."
+    },
+    {
+      "t": [["反对者","fǎnduìzhě","opponents"],["则","zé","on the other hand"],["担心","dānxīn","to worry"],["，"],["只","zhǐ","only"],["看","kàn","to look at"],["过期","guòqī","expiry"],["日期","rìqī","date"],["，"],["就","jiù","then"],["不","bù","not"],["知道","zhīdào","to know"],["这","zhè","this"],["瓶","píng","bottle"],["饮料","yǐnliào","drink"],["已经","yǐjīng","already"],["放","fàng","to sit; to be stored"],["了","le","(completed action)"],["多","duō","how"],["久","jiǔ","long"],["。"]],
+      "en": "Opponents, on the other hand, worry that if you only see the expiry date, you don't know how long the drink has already been sitting around."
+    },
+    {
+      "t": [["其实","qíshí","actually"],["，"],["按照","ànzhào","according to"],["新","xīn","new"],["的","de","(particle)"],["国家","guójiā","national"],["标准","biāozhǔn","standard"],["，"],["以后","yǐhòu","in the future"],["越来越","yuè lái yuè","more and more"],["多","duō","many"],["的","de","(particle)"],["食品","shípǐn","food products"],["都","dōu","all"],["会","huì","will"],["用","yòng","to use"],["这种","zhè zhǒng","this kind of"],["方法","fāngfǎ","method"],["。"]],
+      "en": "In fact, under the new national standard, more and more food products will use this method in the future."
+    },
+    {
+      "t": [["新","xīn","new"],["标准","biāozhǔn","standard"],["还","hái","also"],["允许","yǔnxǔ","to allow"],["保质期","bǎozhìqī","shelf life"],["在","zài","at"],["半年","bànnián","half a year"],["以上","yǐshàng","or more"],["的","de","(particle)"],["食品","shípǐn","food products"],["不再","bú zài","no longer"],["写","xiě","to write"],["生产","shēngchǎn","production"],["日期","rìqī","date"],["，"],["这","zhè","this"],["正是","zhèng shì","is exactly"],["很多","hěn duō","many"],["人","rén","people"],["最","zuì","most"],["关心","guānxīn","to be concerned about"],["的","de","(particle)"],["地方","dìfang","point"],["。"]],
+      "en": "The new standard also allows foods with a shelf life of six months or more to leave out the production date, which is exactly the point many people care about most."
+    },
+    {
+      "t": [["我","wǒ","I"],["自己","zìjǐ","myself"],["的","de","(possessive)"],["习惯","xíguàn","habit"],["是","shì","is"],["，"],["在","zài","in"],["超市","chāoshì","supermarket"],["拿","ná","to pick"],["起","qǐ","up"],["东西","dōngxi","something"],["，"],["先","xiān","first"],["看","kàn","to look at"],["日期","rìqī","date"],["，"],["再","zài","then"],["看","kàn","to look at"],["里面","lǐmiàn","inside"],["加","jiā","to add"],["了","le","(completed action)"],["什么","shénme","what"],["。"]],
+      "en": "My own habit is to pick something up in the supermarket, check the date first, and then see what has been added to it."
+    },
+    {
+      "t": [["不过","búguò","but"],["说实话","shuō shíhuà","to be honest"],["，"],["我","wǒ","my"],["家","jiā","home"],["厨房","chúfáng","kitchen"],["里","lǐ","in"],["过期","guòqī","expired"],["的","de","(particle)"],["东西","dōngxi","things"],["，"],["大多数","dà duōshù","most"],["不是","bú shì","is not"],["因为","yīnwèi","because"],["没","méi","not"],["看","kàn","to look"],["清楚","qīngchu","clearly"],["日期","rìqī","date"],["，"],["而是","érshì","but rather"],["买","mǎi","to buy"],["回来","huílai","back"],["就","jiù","then"],["忘","wàng","to forget"],["了","le","(completed action)"],["。"]],
+      "en": "But honestly, most of the expired things in my kitchen didn't expire because I misread the date. I just forgot about them as soon as I got them home."
+    }
+  ],
+  "vocab": [
+    ["日期","rìqī","date"],
+    ["过期","guòqī","to expire; expired"],
+    ["保质期","bǎozhìqī","shelf life"],
+    ["标准","biāozhǔn","standard"],
+    ["允许","yǔnxǔ","to allow; to permit"],
+    ["反对者","fǎnduìzhě","opponent; critic"]
+  ],
+  "quiz": [
+    {"q":"What did the drinks brand change on its new products?","a":["It printed the expiry date directly","It made the bottles smaller","It removed all dates from the label"],"c":0},
+    {"q":"What do opponents of the change worry about?","a":["Drinks will become more expensive","Shoppers won't know how long the drink has been stored","The new dates are too hard to read"],"c":1},
+    {"q":"Why do most things in the writer's kitchen go out of date?","a":["The writer can't read the labels","The shops sell old products","The writer forgets about them after buying them"],"c":2}
+  ],
+  "grammar": [
+    {"p":"越…越… — the more … the more …","e":"Two 越 phrases show that one quality changes together with another.","x":"越新越放心 — the newer it is, the more at ease people feel"},
+    {"p":"到底 — exactly; on earth","e":"In questions, 到底 presses for the precise answer and adds a sense of confusion or impatience.","x":"很多人根本算不清楚它到底哪天过期。 — Many people simply can't work out exactly which day it expires."},
+    {"p":"则 — whereas; on the other hand","e":"A written-style word placed after the subject of the second clause to contrast it with the first group or situation.","x":"反对者则担心…… — Opponents, on the other hand, worry that……"}
+  ]
+}

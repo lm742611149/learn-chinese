@@ -1,0 +1,64 @@
+{
+  "slug": "hsk5-smart-home",
+  "level": 5,
+  "title_zh": "智能家居",
+  "title_py": "Zhìnéng jiājū",
+  "title_en": "Life in a Smart Home",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["去年","qùnián","last year"],["搬进","bānjìn","to move into"],["新","xīn","new"],["房子","fángzi","house; apartment"],["的","de","(particle)"],["时候","shíhou","when"],["，"],["我","wǒ","I"],["把","bǎ","(object marker)"],["家","jiā","home"],["里","lǐ","in"],["的","de","(particle)"],["灯","dēng","lights"],["和","hé","and"],["空调","kōngtiáo","air conditioner"],["都","dōu","all"],["换","huàn","to change"],["成","chéng","into"],["了","le","(completed action)"],["智能","zhìnéng","smart"],["的","de","(ones)"],["。"]],
+      "en": "When I moved into my new apartment last year, I replaced all the lights and the air conditioner at home with smart ones."
+    },
+    {
+      "t": [["每天","měitiān","every day"],["早上","zǎoshang","morning"],["七点","qī diǎn","seven o'clock"],["，"],["灯","dēng","lights"],["会","huì","will"],["自己","zìjǐ","by themselves"],["慢慢","mànmàn","slowly"],["亮","liàng","to light up"],["起来","qǐlai","(start to)"],["，"],["还","hái","also"],["会","huì","will"],["有","yǒu","there is"],["声音","shēngyīn","a voice"],["告诉","gàosu","to tell"],["我","wǒ","me"],["今天","jīntiān","today"],["的","de","(possessive)"],["天气","tiānqì","weather"],["。"]],
+      "en": "At seven every morning the lights slowly come on by themselves, and a voice tells me the day's weather."
+    },
+    {
+      "t": [["下班","xiàbān","to get off work"],["路上","lùshang","on the way"],["，"],["我","wǒ","I"],["用","yòng","to use"],["手机","shǒujī","phone"],["提前","tíqián","in advance"],["打开","dǎkāi","to turn on"],["空调","kōngtiáo","air conditioner"],["，"],["一","yí","as soon as"],["进","jìn","to enter"],["门","mén","door"],["房间","fángjiān","room"],["里","lǐ","in"],["就","jiù","then"],["是","shì","is"],["暖和","nuǎnhuo","warm"],["的","de","(particle)"],["。"]],
+      "en": "On my way home from work, I turn on the air conditioner with my phone, so the room is already warm the moment I walk in."
+    },
+    {
+      "t": [["朋友","péngyou","friends"],["来","lái","to come"],["家","jiā","home"],["里","lǐ","in"],["做客","zuòkè","to be a guest"],["，"],["都","dōu","all"],["说","shuō","to say"],["我","wǒ","my"],["家","jiā","home"],["像","xiàng","to be like"],["电影","diànyǐng","movie"],["里","lǐ","in"],["未来","wèilái","future"],["的","de","(particle)"],["房子","fángzi","house"],["。"]],
+      "en": "Friends who come over all say my place looks like a house of the future from a movie."
+    },
+    {
+      "t": [["可是","kěshì","but"],["上","shàng","last"],["个","ge","(measure word)"],["月","yuè","month"],["的","de","(particle)"],["一","yì","one"],["天","tiān","day"],["晚上","wǎnshang","evening"],["，"],["我们","wǒmen","our"],["楼","lóu","building"],["里","lǐ","in"],["的","de","(particle)"],["网络","wǎngluò","internet"],["突然","tūrán","suddenly"],["出","chū","to occur"],["了","le","(completed action)"],["问题","wèntí","problem"],["。"]],
+      "en": "But one evening last month, the internet in our building suddenly went down."
+    },
+    {
+      "t": [["我","wǒ","I"],["大声","dàshēng","loudly"],["说","shuō","to say"],["了","le","(completed action)"],["好几","hǎojǐ","quite a few"],["遍","biàn","times"],["“"],["开","kāi","to turn on"],["灯","dēng","light"],["”"],["，"],["灯","dēng","light"],["一点","yìdiǎn","a bit"],["反应","fǎnyìng","response"],["也","yě","(not) even"],["没有","méiyǒu","not have"],["。"]],
+      "en": "I said \"lights on\" loudly several times, but the lights didn't respond at all."
+    },
+    {
+      "t": [["房间","fángjiān","room"],["里","lǐ","in"],["黑","hēi","dark"],["得","de","(complement marker)"],["什么","shénme","anything"],["都","dōu","at all"],["看","kàn","to see"],["不","bú","not"],["见","jiàn","(perceive)"],["，"],["我","wǒ","I"],["在","zài","on"],["墙","qiáng","wall"],["上","shàng","on"],["摸","mō","to feel; to grope"],["了","le","(completed action)"],["半天","bàntiān","a long while"],["，"],["才","cái","only then"],["想起来","xiǎng qǐlai","to remember"],["原来","yuánlái","original"],["的","de","(particle)"],["开关","kāiguān","switch"],["早就","zǎojiù","long ago"],["被","bèi","(passive marker)"],["我","wǒ","me"],["换","huàn","to replace"],["掉","diào","(away)"],["了","le","(completed action)"],["。"]],
+      "en": "The room was so dark I couldn't see a thing. I felt along the wall for ages before remembering that I had removed the old switch long ago."
+    },
+    {
+      "t": [["那天","nà tiān","that day"],["晚上","wǎnshang","evening"],["，"],["我","wǒ","I"],["只好","zhǐhǎo","had no choice but to"],["打开","dǎkāi","to turn on"],["手机","shǒujī","phone"],["上","shàng","on"],["的","de","(particle)"],["小","xiǎo","small"],["灯","dēng","light"],["，"],["在","zài","on"],["沙发","shāfā","sofa"],["上","shàng","on"],["坐","zuò","to sit"],["了","le","(completed action)"],["两","liǎng","two"],["个","ge","(measure word)"],["小时","xiǎoshí","hours"],["，"],["等","děng","to wait for"],["网络","wǎngluò","internet"],["恢复","huīfù","to be restored"],["。"]],
+      "en": "That night I had no choice but to turn on my phone's flashlight and sit on the sofa for two hours, waiting for the internet to come back."
+    },
+    {
+      "t": [["第二天","dì-èr tiān","the next day"],["早上","zǎoshang","morning"],["，"],["我","wǒ","I"],["就","jiù","right away"],["请","qǐng","to ask"],["师傅","shīfu","a repairman"],["来","lái","to come"],["，"],["在","zài","at"],["门口","ménkǒu","doorway"],["重新","chóngxīn","again"],["加","jiā","to add"],["了","le","(completed action)"],["一个","yí gè","one"],["最","zuì","most"],["普通","pǔtōng","ordinary"],["的","de","(particle)"],["开关","kāiguān","switch"],["。"]],
+      "en": "The next morning I had a repairman come over and put a plain, ordinary switch back by the door."
+    }
+  ],
+  "vocab": [
+    ["智能","zhìnéng","smart; intelligent"],
+    ["开关","kāiguān","switch"],
+    ["提前","tíqián","in advance; ahead of time"],
+    ["网络","wǎngluò","network; internet"],
+    ["反应","fǎnyìng","response; reaction"],
+    ["恢复","huīfù","to recover; to be restored"]
+  ],
+  "quiz": [
+    {"q":"What happens at seven every morning in the writer's home?","a":["The air conditioner turns off","The lights slowly come on and a voice gives the weather","The front door unlocks by itself"],"c":1},
+    {"q":"Why didn't the lights respond that evening?","a":["The building's internet was down","There was a power cut in the city","The writer's phone was broken"],"c":0},
+    {"q":"What did the writer do the next morning?","a":["Moved out of the apartment","Bought a better phone","Had an ordinary switch put back by the door"],"c":2}
+  ],
+  "grammar": [
+    {"p":"一…就… — as soon as … then …","e":"The second action happens immediately after the first. 一 goes before the first verb, 就 before the second.","x":"一进门房间里就是暖和的。 — As soon as I walk in, the room is already warm."},
+    {"p":"一点…也没有 — not … at all","e":"一点 + noun + 也/都 + 没(有) is an emphatic negative: not even a little.","x":"灯一点反应也没有。 — The lights didn't respond at all."},
+    {"p":"才 — only then; not until","e":"才 shows that something happened later or with more difficulty than expected.","x":"我在墙上摸了半天，才想起来原来的开关早就被我换掉了。 — Only after feeling along the wall for ages did I remember I had removed the old switch."}
+  ]
+}

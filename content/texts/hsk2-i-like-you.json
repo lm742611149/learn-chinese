@@ -1,0 +1,52 @@
+{
+  "slug": "hsk2-i-like-you",
+  "level": 2,
+  "title_zh": "我喜欢你",
+  "title_py": "Wǒ xǐhuan nǐ",
+  "title_en": "I Like You in Chinese",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["我", "wǒ", "I"],["女儿", "nǚ'ér", "daughter"],["今年", "jīnnián", "this year"],["五", "wǔ", "five"],["岁", "suì", "years old"],["，"],["每天", "měi tiān", "every day"],["下午", "xiàwǔ", "afternoon"],["我", "wǒ", "I"],["去", "qù", "to go"],["学校", "xuéxiào", "school"],["接", "jiē", "to pick up"],["她", "tā", "her"],["。"]],
+      "en": "My daughter is five this year, and every afternoon I go to her school to pick her up."
+    },
+    {
+      "t": [["今天", "jīntiān", "today"],["在", "zài", "on"],["回家", "huíjiā", "to go home"],["的", "de", "(particle)"],["路上", "lùshang", "on the way"],["，"],["她", "tā", "she"],["告诉", "gàosu", "to tell"],["我", "wǒ", "me"],["："],["“"],["有", "yǒu", "there is"],["一个", "yí ge", "one (+ measure word)"],["同学", "tóngxué", "classmate"],["对", "duì", "to (someone)"],["我", "wǒ", "me"],["说", "shuō", "to say"],["‘"],["我", "wǒ", "I"],["喜欢", "xǐhuan", "to like"],["你", "nǐ", "you"],["’"],["。"],["”"]],
+      "en": "Today on the way home, she told me: \"A classmate said 'I like you' to me.\""
+    },
+    {
+      "t": [["我", "wǒ", "I"],["问", "wèn", "to ask"],["她", "tā", "her"],["："],["“"],["那", "nà", "then"],["你", "nǐ", "you"],["是", "shì", "(emphasis)"],["怎么", "zěnme", "how"],["说", "shuō", "to say"],["的", "de", "(emphasis)"],["？"],["”"]],
+      "en": "I asked her: \"So what did you say?\""
+    },
+    {
+      "t": [["她", "tā", "she"],["想", "xiǎng", "to think"],["了", "le", "(completed action)"],["想", "xiǎng", "to think"],["，"],["说", "shuō", "to say"],["："],["“"],["我", "wǒ", "I"],["说", "shuō", "to say"],["："],["‘"],["谢谢", "xièxie", "thank you"],["你", "nǐ", "you"],["，"],["可是", "kěshì", "but"],["我", "wǒ", "I"],["更", "gèng", "even more"],["喜欢", "xǐhuan", "to like"],["小狗", "xiǎogǒu", "puppy"],["。"],["’"],["”"]],
+      "en": "She thought for a moment and said: \"I said: 'Thank you, but I like puppies more.'\""
+    },
+    {
+      "t": [["我", "wǒ", "I"],["问", "wèn", "to ask"],["："],["“"],["他", "tā", "he"],["听", "tīng", "to hear"],["了", "le", "(completed action)"],["以后", "yǐhòu", "after"],["，"],["说", "shuō", "to say"],["什么", "shénme", "what"],["了", "le", "(completed action)"],["？"],["”"]],
+      "en": "I asked: \"What did he say after he heard that?\""
+    },
+    {
+      "t": [["女儿", "nǚ'ér", "daughter"],["说", "shuō", "to say"],["："],["“"],["他", "tā", "he"],["说", "shuō", "to say"],["明天", "míngtiān", "tomorrow"],["带", "dài", "to bring"],["他", "tā", "his"],["家", "jiā", "home; family"],["的", "de", "(possessive particle)"],["小狗", "xiǎogǒu", "puppy"],["来", "lái", "to come"],["学校", "xuéxiào", "school"],["。"],["”"]],
+      "en": "My daughter said: \"He said tomorrow he'll bring his family's puppy to school.\""
+    }
+  ],
+  "vocab": [
+    ["喜欢", "xǐhuan", "to like"],
+    ["接", "jiē", "to pick up (someone)"],
+    ["女儿", "nǚ'ér", "daughter"],
+    ["路上", "lùshang", "on the way"],
+    ["更", "gèng", "even more"],
+    ["带", "dài", "to bring"]
+  ],
+  "quiz": [
+    {"q": "How old is the writer's daughter?", "a": ["Three", "Four", "Five"], "c": 2},
+    {"q": "How did the daughter answer her classmate?", "a": ["\"I like you too\"", "\"Thank you, but I like puppies more\"", "She didn't say anything"], "c": 1},
+    {"q": "What is the classmate planning to do tomorrow?", "a": ["Bring his puppy to school", "Bring her a present", "Stay at home"], "c": 0}
+  ],
+  "grammar": [
+    {"p": "A 对 B 说（A says to B）", "e": "对 marks the person you are speaking to. It comes before 说, not after it.", "x": "有一个同学对我说'我喜欢你'。— A classmate said 'I like you' to me."},
+    {"p": "更 + verb/adjective（even more）", "e": "更 compares two things and says the second one wins. It goes right before the verb or adjective.", "x": "我更喜欢小狗。— I like puppies more."},
+    {"p": "是…的（asking how a past action happened）", "e": "When an action already happened and you ask about the how, when or where, put 是 before the question part and 的 at the end.", "x": "你是怎么说的？— How did you say it? / What did you say?"}
+  ]
+}

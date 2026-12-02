@@ -1,0 +1,64 @@
+{
+  "slug": "hsk5-loanwords-in-chinese",
+  "level": 5,
+  "title_zh": "汉语里的外来词",
+  "title_py": "Hànyǔ li de wàiláicí",
+  "title_en": "Loanwords in Chinese",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["有","yǒu","there is"],["一","yí","one"],["件","jiàn","(measure word for matters)"],["事","shì","thing"],["常常","chángcháng","often"],["让","ràng","to make"],["学","xué","to study"],["汉语","Hànyǔ","Chinese"],["的","de","(particle)"],["外国人","wàiguórén","foreigners"],["很","hěn","very"],["意外","yìwài","surprised"],["："],["有些","yǒuxiē","some"],["词","cí","words"],["一","yì","as soon as"],["听","tīng","to hear"],["就","jiù","then"],["懂","dǒng","to understand"],["。"]],
+      "en": "One thing often surprises foreigners learning Chinese: some words they understand the moment they hear them."
+    },
+    {
+      "t": [["比如","bǐrú","for example"],["“"],["咖啡","kāfēi","coffee"],["”"],["和","hé","and"],["“"],["汉堡","hànbǎo","hamburger"],["”"],["，"],["发音","fāyīn","pronunciation"],["跟","gēn","with"],["英语","Yīngyǔ","English"],["差不多","chàbuduō","about the same"],["，"],["这","zhè","this"],["类","lèi","kind"],["词","cí","words"],["叫","jiào","to be called"],["外来词","wàiláicí","loanwords"],["。"]],
+      "en": "For example, \"kafei\" (coffee) and \"hanbao\" (hamburger) sound about the same as in English. Words like these are called loanwords."
+    },
+    {
+      "t": [["不过","búguò","however"],["，"],["汉语","Hànyǔ","Chinese"],["更","gèng","more"],["喜欢","xǐhuan","to like"],["的","de","(particle)"],["办法","bànfǎ","method"],["是","shì","is"],["根据","gēnjù","based on"],["意思","yìsi","meaning"],["重新","chóngxīn","anew"],["起","qǐ","to give (a name)"],["一个","yí gè","a"],["名字","míngzi","name"],["。"]],
+      "en": "However, the method Chinese prefers is to create a new name based on the meaning."
+    },
+    {
+      "t": [["“"],["电脑","diànnǎo","computer"],["”"],["就","jiù","precisely"],["是","shì","is"],["一个","yí gè","an"],["例子","lìzi","example"],["："],["它","tā","it"],["不是","bú shì","is not"],["按照","ànzhào","according to"],["英语","Yīngyǔ","English"],["的","de","(possessive)"],["发音","fāyīn","pronunciation"],["来","lái","to come"],["的","de","(particle)"],["，"],["而是","érshì","but rather"],["说","shuō","to say"],["这种","zhè zhǒng","this kind of"],["机器","jīqì","machine"],["用","yòng","to use"],["电","diàn","electricity"],["，"],["而且","érqiě","and also"],["像","xiàng","like"],["人","rén","a person"],["一样","yíyàng","the same"],["会","huì","can"],["思考","sīkǎo","to think"],["。"]],
+      "en": "\"Diannao\" (computer, literally \"electric brain\") is one example: it doesn't come from the English sound, but says this machine runs on electricity and can think like a person."
+    },
+    {
+      "t": [["还有","hái yǒu","there are also"],["一些","yìxiē","some"],["词","cí","words"],["一半","yíbàn","half"],["是","shì","is"],["声音","shēngyīn","sound"],["，"],["一半","yíbàn","half"],["是","shì","is"],["意思","yìsi","meaning"],["，"],["比如","bǐrú","for example"],["“"],["啤酒","píjiǔ","beer"],["”"],["，"],["前","qián","front"],["一半","yíbàn","half"],["来自","láizì","to come from"],["英语","Yīngyǔ","English"],["的","de","(possessive)"],["发音","fāyīn","pronunciation"],["，"],["后","hòu","back"],["一半","yíbàn","half"],["告诉","gàosu","to tell"],["你","nǐ","you"],["这","zhè","this"],["是","shì","is"],["一种","yì zhǒng","a kind of"],["酒","jiǔ","alcoholic drink"],["。"]],
+      "en": "Some words are half sound and half meaning. Take \"pijiu\" (beer): the first half comes from the English sound, and the second half tells you it's a kind of alcoholic drink."
+    },
+    {
+      "t": [["有趣","yǒuqù","interesting"],["的","de","(particle)"],["是","shì","is"],["，"],["外来词","wàiláicí","loanwords"],["并","bìng","(emphatic)"],["不","bù","not"],["都","dōu","all"],["来自","láizì","to come from"],["西方","xīfāng","the West"],["，"],["像","xiàng","such as"],["“"],["经济","jīngjì","economy"],["”"],["“"],["哲学","zhéxué","philosophy"],["”"],["这样","zhèyàng","like this"],["的","de","(particle)"],["词","cí","words"],["，"],["是","shì","(emphasis)"],["一百","yìbǎi","one hundred"],["多","duō","more than"],["年","nián","years"],["前","qián","ago"],["从","cóng","from"],["日语","Rìyǔ","Japanese"],["进入","jìnrù","to enter"],["汉语","Hànyǔ","Chinese"],["的","de","(emphasis)"],["。"]],
+      "en": "Interestingly, loanwords don't all come from the West. Words like \"jingji\" (economy) and \"zhexue\" (philosophy) entered Chinese from Japanese more than a hundred years ago."
+    },
+    {
+      "t": [["这些","zhèxiē","these"],["词","cí","words"],["今天","jīntiān","today"],["用","yòng","to use"],["得","de","(complement marker)"],["太","tài","too"],["普遍","pǔbiàn","common"],["了","le","(particle)"],["，"],["大部分","dà bùfen","most"],["中国人","Zhōngguórén","Chinese people"],["根本","gēnběn","at all"],["不","bù","not"],["知道","zhīdào","to know"],["它们","tāmen","they"],["曾经","céngjīng","once"],["也","yě","also"],["是","shì","were"],["“"],["外国人","wàiguórén","foreigners"],["”"],["。"]],
+      "en": "These words are so common today that most Chinese people have no idea they were once \"foreigners\" too."
+    },
+    {
+      "t": [["现在","xiànzài","now"],["每年","měinián","every year"],["都","dōu","all"],["有","yǒu","there are"],["新","xīn","new"],["的","de","(particle)"],["外来词","wàiláicí","loanwords"],["出现","chūxiàn","to appear"],["，"],["有的","yǒude","some"],["留","liú","to stay"],["了","le","(completed action)"],["下来","xiàlai","(remain)"],["，"],["有的","yǒude","others"],["很快","hěn kuài","very soon"],["就","jiù","then"],["被","bèi","(passive marker)"],["人们","rénmen","people"],["忘","wàng","to forget"],["了","le","(completed action)"],["。"]],
+      "en": "New loanwords appear every year. Some stick around, while others are soon forgotten."
+    },
+    {
+      "t": [["就","jiù","even"],["连","lián","even"],["天天","tiāntiān","every day"],["用","yòng","to use"],["的","de","(particle)"],["“"],["卡","kǎ","card"],["”"],["，"],["比如","bǐrú","for example"],["银行卡","yínháng kǎ","bank card"],["，"],["发音","fāyīn","pronunciation"],["也","yě","also"],["来自","láizì","to come from"],["英语","Yīngyǔ","English"],["。"]],
+      "en": "Even \"ka\" (card), which we use every day, as in a bank card, takes its sound from English."
+    }
+  ],
+  "vocab": [
+    ["外来词","wàiláicí","loanword"],
+    ["日语","Rìyǔ","Japanese (language)"],
+    ["发音","fāyīn","pronunciation"],
+    ["根据","gēnjù","according to; based on"],
+    ["普遍","pǔbiàn","common; widespread"],
+    ["曾经","céngjīng","once; at one time"]
+  ],
+  "quiz": [
+    {"q":"What method does Chinese usually prefer for new foreign words?","a":["Copying the English spelling","Creating a new word based on the meaning","Borrowing words from Japanese"],"c":1},
+    {"q":"Which word is described as half sound and half meaning?","a":["啤酒 (beer)","电脑 (computer)","咖啡 (coffee)"],"c":0},
+    {"q":"According to the text, where did words like 经济 and 哲学 come from?","a":["English, about fifty years ago","Ancient Chinese poetry","Japanese, over a hundred years ago"],"c":2}
+  ],
+  "grammar": [
+    {"p":"根据… — based on; according to","e":"根据 introduces the basis or source for an action or judgment.","x":"根据意思重新起一个名字。 — Create a new name based on the meaning."},
+    {"p":"并不… — not at all; actually not","e":"并 placed before 不 or 没 strengthens the negation, often correcting an assumption the listener might have.","x":"外来词并不都来自西方。 — Loanwords don't actually all come from the West."},
+    {"p":"就连…也… — even …","e":"连…也/都… stresses an extreme or unexpected case; 就 adds extra emphasis.","x":"就连天天用的“卡”，发音也来自英语。 — Even \"ka,\" which we use every day, takes its sound from English."}
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "slug": "hsk1-are-you-free",
+  "level": 1,
+  "title_zh": "你有时间吗",
+  "title_py": "Nǐ yǒu shíjiān ma",
+  "title_en": "Are You Free in Chinese",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["今天","jīntiān","today"],["下午","xiàwǔ","afternoon"],["，"],["同学","tóngxué","classmate"],["大明","Dàmíng","Daming (name)"],["给","gěi","to"],["我","wǒ","I; me"],["打电话","dǎ diànhuà","to make a phone call"],["。"]],
+      "en": "This afternoon, my classmate Daming calls me."
+    },
+    {
+      "t": [["他","tā","he; him"],["说","shuō","to say"],["："],["“"],["喂","wèi","hello (on the phone)"],["，"],["你","nǐ","you"],["明天","míngtiān","tomorrow"],["中午","zhōngwǔ","noon"],["有","yǒu","to have"],["时间","shíjiān","time"],["吗","ma","(question particle)"],["？"],["”"]],
+      "en": "He says, \"Hello, are you free tomorrow at noon?\""
+    },
+    {
+      "t": [["我","wǒ","I; me"],["说","shuō","to say"],["："],["“"],["有","yǒu","to have"],["时间","shíjiān","time"],["。"],["你","nǐ","you"],["想","xiǎng","to want"],["做","zuò","to do"],["什么","shénme","what"],["？"],["”"]],
+      "en": "I say, \"I'm free. What do you want to do?\""
+    },
+    {
+      "t": [["大明","Dàmíng","Daming"],["说","shuō","to say"],["："],["“"],["我","wǒ","I; me"],["想","xiǎng","to want"],["请","qǐng","to treat; to invite"],["你","nǐ","you"],["吃饭","chī fàn","to eat (a meal)"],["，"],["在","zài","at"],["学校","xuéxiào","school"],["前面","qiánmiàn","in front of"],["的","de","(structural particle)"],["饭馆","fànguǎn","restaurant"],["。"],["”"]],
+      "en": "Daming says, \"I want to treat you to lunch, at the restaurant in front of the school.\""
+    },
+    {
+      "t": [["吃饭","chī fàn","to eat (a meal)"],["的时候","de shíhou","when; while"],["，"],["他","tā","he; him"],["给","gěi","to give"],["我","wǒ","I; me"],["一本","yì běn","one (book)"],["书","shū","book; notebook"],["，"],["里面","lǐmiàn","inside"],["都","dōu","all"],["是","shì","to be"],["他","tā","he; him"],["写","xiě","to write"],["的","de","(structural particle)"],["汉字","Hànzì","Chinese characters"],["。"],["他","tā","he; him"],["说","shuō","to say"],["："],["“"],["你","nǐ","you"],["能","néng","can"],["看看","kànkan","to take a look"],["吗","ma","(question particle)"],["？"],["”"]],
+      "en": "While we eat, he gives me a notebook full of Chinese characters he wrote. He says, \"Can you take a look?\""
+    },
+    {
+      "t": [["我","wǒ","I; me"],["看了看","kàn le kàn","to take a look"],["，"],["说","shuō","to say"],["："],["“"],["这个","zhège","this"],["饭馆","fànguǎn","restaurant"],["的","de","(structural particle)"],["菜","cài","food; dishes"],["很","hěn","very"],["好吃","hǎochī","tasty"],["，"],["你","nǐ","your"],["的","de","(possessive particle)"],["字","zì","handwriting; characters"],["……"],["不太","bú tài","not very"],["好看","hǎokàn","good-looking"],["。"],["”"]],
+      "en": "I take a look and say, \"The food at this restaurant is very good. Your handwriting... isn't very nice.\""
+    }
+  ],
+  "vocab": [
+    ["时间","shíjiān","time"],
+    ["有时间","yǒu shíjiān","to be free; to have time"],
+    ["喂","wèi","hello (on the phone)"],
+    ["请","qǐng","to treat; to invite"],
+    ["前面","qiánmiàn","in front of"],
+    ["不太","bú tài","not very"]
+  ],
+  "quiz": [
+    {"q":"How does Daming ask if the narrator is free?","a":["你忙吗？","你有时间吗？","你去哪儿？"],"c":1},
+    {"q":"What does Daming really want?","a":["Someone to look at his Chinese characters","To borrow money","Help cooking lunch"],"c":0},
+    {"q":"What does the narrator think of Daming's handwriting?","a":["It's beautiful","It's the same as the teacher's","It's not very nice"],"c":2}
+  ],
+  "grammar": [
+    {"p":"你有时间吗？— are you free?","e":"Literally \"do you have time?\". It's the usual way to ask if someone is free; put the time first: 你明天中午有时间吗？ Answer 有时间 (I'm free) or 没有时间 (I'm not).","x":"你明天有时间吗？— Are you free tomorrow?"},
+    {"p":"请 + person + verb — to treat someone","e":"请 can mean \"to invite / to treat\". 我请你吃饭 means \"I'm treating you to a meal\" — the speaker pays.","x":"我想请你吃饭。— I'd like to treat you to a meal."},
+    {"p":"不太 + adjective — a softer \"not\"","e":"不太 means \"not very\" and sounds gentler than plain 不. It's a polite way to give bad news.","x":"你的字不太好看。— Your handwriting isn't very nice."}
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "slug": "hsk5-single-economy",
+  "level": 5,
+  "title_zh": "单身经济",
+  "title_py": "Dānshēn jīngjì",
+  "title_en": "The Single Economy",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["我","wǒ","I"],["的","de","(possessive)"],["表姐","biǎojiě","older female cousin"],["今年","jīnnián","this year"],["三十","sānshí","thirty"],["二","èr","two"],["岁","suì","years old"],["，"],["一个人","yí gè rén","alone; by oneself"],["住","zhù","to live"],["在","zài","in"],["上海","Shànghǎi","Shanghai"],["，"],["工作","gōngzuò","work"],["和","hé","and"],["生活","shēnghuó","life"],["都","dōu","both"],["安排","ānpái","to arrange"],["得","de","(complement marker)"],["很","hěn","very"],["好","hǎo","well"],["。"]],
+      "en": "My older cousin is thirty-two this year. She lives alone in Shanghai and has both her work and her life well organized."
+    },
+    {
+      "t": [["她","tā","she"],["常","cháng","often"],["说","shuō","to say"],["，"],["一个人","yí gè rén","alone"],["过","guò","to live (a life)"],["日子","rìzi","days; life"],["最","zuì","most"],["麻烦","máfan","troublesome"],["的","de","(particle)"],["不是","bú shì","is not"],["孤单","gūdān","loneliness"],["，"],["而是","érshì","but rather"],["买","mǎi","to buy"],["菜","cài","groceries; vegetables"],["总是","zǒngshì","always"],["买","mǎi","to buy"],["多","duō","too much"],["了","le","(change of state)"],["。"]],
+      "en": "She often says that the most annoying part of living alone isn't loneliness, but always buying too much food."
+    },
+    {
+      "t": [["不过","búguò","however"],["现在","xiànzài","now"],["，"],["超市","chāoshì","supermarket"],["里","lǐ","in"],["有","yǒu","there are"],["小","xiǎo","small"],["包","bāo","pack"],["的","de","(particle)"],["水果","shuǐguǒ","fruit"],["和","hé","and"],["菜","cài","vegetables"],["，"],["很多","hěn duō","many"],["饭馆","fànguǎn","restaurant"],["也","yě","also"],["开始","kāishǐ","to start"],["卖","mài","to sell"],["一个人","yí gè rén","one person"],["吃","chī","to eat"],["得","de","(potential marker)"],["完","wán","to finish"],["的","de","(particle)"],["小","xiǎo","small"],["份","fèn","portion"],["菜","cài","dish"],["。"]],
+      "en": "Nowadays, though, supermarkets sell fruit and vegetables in small packs, and many restaurants have started selling small portions that one person can finish."
+    },
+    {
+      "t": [["据说","jùshuō","it is said"],["中国","Zhōngguó","China"],["的","de","(possessive)"],["单身","dānshēn","single (unmarried)"],["人口","rénkǒu","population"],["已经","yǐjīng","already"],["超过","chāoguò","to exceed"],["两","liǎng","two"],["亿","yì","hundred million"],["，"],["企业","qǐyè","companies"],["当然","dāngrán","of course"],["也","yě","also"],["看","kàn","to see"],["到","dào","(result complement)"],["了","le","(completed action)"],["这么","zhème","so"],["大","dà","big"],["的","de","(particle)"],["市场","shìchǎng","market"],["。"]],
+      "en": "China's single population is said to have passed two hundred million, and of course companies have noticed such a big market too."
+    },
+    {
+      "t": [["于是","yúshì","so; as a result"],["，"],["小","xiǎo","small"],["锅","guō","pot"],["、"],["小","xiǎo","small"],["冰箱","bīngxiāng","refrigerator"],["、"],["一个人","yí gè rén","one person"],["也","yě","also"],["能","néng","can"],["唱歌","chànggē","to sing"],["的","de","(particle)"],["小","xiǎo","small"],["房间","fángjiān","room"],["，"],["都","dōu","all"],["成","chéng","to become"],["了","le","(completed action)"],["受欢迎","shòu huānyíng","popular"],["的","de","(particle)"],["商品","shāngpǐn","products"],["。"]],
+      "en": "So small pots, small fridges, and little karaoke rooms where you can sing on your own have all become popular products."
+    },
+    {
+      "t": [["有人","yǒu rén","some people"],["认为","rènwéi","to believe"],["，"],["这","zhè","this"],["说明","shuōmíng","to show"],["年轻人","niánqīngrén","young people"],["越来越","yuè lái yuè","more and more"],["重视","zhòngshì","to value"],["自己","zìjǐ","one's own"],["的","de","(possessive)"],["生活","shēnghuó","life"],["质量","zhìliàng","quality"],["，"],["不再","bú zài","no longer"],["把","bǎ","(object marker)"],["结婚","jiéhūn","getting married"],["当成","dàngchéng","to treat as"],["唯一","wéiyī","only"],["的","de","(particle)"],["选择","xuǎnzé","choice"],["。"]],
+      "en": "Some people think this shows that young people care more and more about their own quality of life and no longer see marriage as the only option."
+    },
+    {
+      "t": [["也","yě","also"],["有人","yǒu rén","some people"],["担心","dānxīn","to worry"],["，"],["一个人","yí gè rén","alone"],["的","de","(particle)"],["日子","rìzi","life"],["过","guò","to live"],["得","de","(complement marker)"],["太","tài","too"],["舒服","shūfu","comfortable"],["，"],["人们","rénmen","people"],["就","jiù","then"],["更","gèng","even more"],["不","bù","not"],["愿意","yuànyì","willing"],["出门","chūmén","to go out"],["交","jiāo","to make (friends)"],["朋友","péngyou","friends"],["了","le","(change of state)"],["。"]],
+      "en": "Others worry that if living alone becomes too comfortable, people will be even less willing to go out and make friends."
+    },
+    {
+      "t": [["表姐","biǎojiě","older female cousin"],["对","duì","toward"],["这","zhè","these"],["两","liǎng","two"],["种","zhǒng","kinds"],["看法","kànfǎ","views"],["都","dōu","both"],["不","bú","not"],["太","tài","very"],["同意","tóngyì","to agree"],["。"]],
+      "en": "My cousin doesn't really agree with either view."
+    },
+    {
+      "t": [["她","tā","she"],["说","shuō","to say"],["她","tā","she"],["买","mǎi","to buy"],["小","xiǎo","small"],["锅","guō","pot"],["，"],["不是","bú shì","is not"],["因为","yīnwèi","because"],["不想","bù xiǎng","not want"],["结婚","jiéhūn","to get married"],["，"],["只是","zhǐshì","merely"],["不想","bù xiǎng","not want"],["每天","měitiān","every day"],["都","dōu","all"],["吃","chī","to eat"],["前","qián","previous"],["一","yì","one"],["天","tiān","day"],["剩下","shèngxià","left over"],["的","de","(particle)"],["饭","fàn","food"],["。"]],
+      "en": "She says she bought a small pot not because she doesn't want to get married, but simply because she doesn't want to eat the previous day's leftovers every day."
+    }
+  ],
+  "vocab": [
+    ["单身","dānshēn","single; unmarried"],
+    ["冰箱","bīngxiāng","refrigerator"],
+    ["人口","rénkǒu","population"],
+    ["企业","qǐyè","company; enterprise"],
+    ["重视","zhòngshì","to value; to attach importance to"],
+    ["质量","zhìliàng","quality"]
+  ],
+  "quiz": [
+    {"q":"What does the cousin say is the most annoying part of living alone?","a":["Feeling lonely at night","Always buying too much food","Paying high rent in Shanghai"],"c":1},
+    {"q":"Which product is NOT mentioned as popular with single people?","a":["Small fridges","Small pots","Large dining tables"],"c":2},
+    {"q":"Why did the cousin buy a small pot?","a":["She didn't want to eat leftovers every day","She has decided never to marry","Her old pot was broken"],"c":0}
+  ],
+  "grammar": [
+    {"p":"不是…，而是… — not X, but rather Y","e":"Use this to reject one explanation and give the correct one. Both halves usually have the same grammatical shape.","x":"最麻烦的不是孤单，而是买菜总是买多了。 — The most annoying thing isn't loneliness, but always buying too much."},
+    {"p":"把…当成… — to treat X as Y","e":"把 brings the object forward, and 当成 says what it is regarded as, often a view the speaker questions.","x":"不再把结婚当成唯一的选择。 — No longer treating marriage as the only option."},
+    {"p":"Verb + 得完 — able to finish","e":"A potential complement: 得 between the verb and the result says whether the action can be completed; the negative is Verb + 不完.","x":"一个人吃得完的小份菜 — a small dish one person can finish"}
+  ]
+}

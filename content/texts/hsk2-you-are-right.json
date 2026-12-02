@@ -1,0 +1,52 @@
+{
+  "slug": "hsk2-you-are-right",
+  "level": 2,
+  "title_zh": "你说得对",
+  "title_py": "Nǐ shuō de duì",
+  "title_en": "You Are Right in Chinese",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["早上", "zǎoshang", "morning"],["出门", "chūmén", "to go out"],["的时候", "de shíhou", "when"],["，"],["爷爷", "yéye", "grandpa"],["说", "shuō", "to say"],["："],["“"],["今天", "jīntiān", "today"],["下午", "xiàwǔ", "afternoon"],["会", "huì", "will"],["下雨", "xiàyǔ", "to rain"],["，"],["你", "nǐ", "you"],["带", "dài", "to bring"],["上", "shang", "(result: along)"],["伞", "sǎn", "umbrella"],["吧", "ba", "(suggestion particle)"],["。"],["”"]],
+      "en": "As I was going out in the morning, Grandpa said: \"It's going to rain this afternoon. Take an umbrella.\""
+    },
+    {
+      "t": [["我", "wǒ", "I"],["看", "kàn", "to look"],["了", "le", "(completed action)"],["看", "kàn", "to look"],["手机", "shǒujī", "mobile phone"],["，"],["说", "shuō", "to say"],["："],["“"],["爷爷", "yéye", "grandpa"],["，"],["手机", "shǒujī", "mobile phone"],["上", "shang", "on"],["说", "shuō", "to say"],["今天", "jīntiān", "today"],["天气", "tiānqì", "weather"],["很", "hěn", "very"],["好", "hǎo", "good"],["，"],["不", "bú", "not"],["会", "huì", "will"],["下雨", "xiàyǔ", "to rain"],["。"],["”"]],
+      "en": "I looked at my phone and said: \"Grandpa, my phone says the weather's fine today. It won't rain.\""
+    },
+    {
+      "t": [["爷爷", "yéye", "grandpa"],["说", "shuō", "to say"],["："],["“"],["我", "wǒ", "I"],["觉得", "juéde", "to think"],["会", "huì", "will"],["下", "xià", "to fall (rain)"],["，"],["你", "nǐ", "you"],["还是", "háishi", "had better"],["带", "dài", "to bring"],["上", "shang", "(result: along)"],["吧", "ba", "(suggestion particle)"],["。"],["”"],["可是", "kěshì", "but"],["我", "wǒ", "I"],["没有", "méiyǒu", "did not"],["带", "dài", "to bring"],["。"]],
+      "en": "Grandpa said: \"I think it will. You'd better take one.\" But I didn't."
+    },
+    {
+      "t": [["下午", "xiàwǔ", "afternoon"],["四", "sì", "four"],["点", "diǎn", "o'clock"],["，"],["真的", "zhēn de", "really"],["下雨", "xiàyǔ", "to rain"],["了", "le", "(change of state)"],["，"],["我", "wǒ", "I"],["在", "zài", "at"],["公司", "gōngsī", "company"],["门口", "ménkǒu", "doorway"],["等", "děng", "to wait"],["了", "le", "(completed action)"],["一个", "yí ge", "one (+ measure word)"],["小时", "xiǎoshí", "hour"],["。"]],
+      "en": "At four in the afternoon, it really did rain, and I waited at the office door for an hour."
+    },
+    {
+      "t": [["回家", "huíjiā", "to go home"],["以后", "yǐhòu", "after"],["，"],["我", "wǒ", "I"],["对", "duì", "to (someone)"],["爷爷", "yéye", "grandpa"],["说", "shuō", "to say"],["："],["“"],["爷爷", "yéye", "grandpa"],["，"],["你", "nǐ", "you"],["说", "shuō", "to say"],["得", "de", "(complement particle)"],["对", "duì", "right; correct"],["。"],["”"]],
+      "en": "When I got home, I said to Grandpa: \"Grandpa, you were right.\""
+    },
+    {
+      "t": [["爷爷", "yéye", "grandpa"],["说", "shuō", "to say"],["："],["“"],["不", "bú", "not"],["是", "shì", "to be"],["我", "wǒ", "I"],["说", "shuō", "to say"],["得", "de", "(complement particle)"],["对", "duì", "right; correct"],["，"],["是", "shì", "to be"],["我", "wǒ", "my"],["的", "de", "(possessive particle)"],["腿", "tuǐ", "leg"],["说", "shuō", "to say"],["得", "de", "(complement particle)"],["对", "duì", "right; correct"],["。"],["”"]],
+      "en": "Grandpa said: \"It's not me who was right — it was my legs.\""
+    }
+  ],
+  "vocab": [
+    ["说得对", "shuō de duì", "to be right (in what one says)"],
+    ["对", "duì", "right; correct"],
+    ["腿", "tuǐ", "leg"],
+    ["还是", "háishi", "had better"],
+    ["伞", "sǎn", "umbrella"],
+    ["下雨", "xiàyǔ", "to rain"]
+  ],
+  "quiz": [
+    {"q": "Why doesn't the writer take an umbrella?", "a": ["Grandpa says it won't rain", "The phone says the weather will be fine", "The writer can't find one"], "c": 1},
+    {"q": "What happens in the afternoon?", "a": ["The sun comes out", "Grandpa brings an umbrella to the office", "It rains and the writer waits for an hour"], "c": 2},
+    {"q": "How did Grandpa know it would rain?", "a": ["His legs told him", "He watched the news", "He looked at the sky"], "c": 0}
+  ],
+  "grammar": [
+    {"p": "你说得对（you're right）", "e": "说得对 literally means \"said it correctly\". 得 links a verb to a comment on how it was done, so 你说得对 = what you said is right.", "x": "爷爷，你说得对。— Grandpa, you were right."},
+    {"p": "还是 + verb + 吧（you'd better…）", "e": "还是 before a verb, with 吧 at the end, gives gentle advice: after thinking it over, this is the better choice.", "x": "你还是带上吧。— You'd better take it with you."},
+    {"p": "不是 A，是 B（it's not A, it's B）", "e": "This pattern corrects what someone said by swapping in the right answer.", "x": "不是我说得对，是我的腿说得对。— It's not me who was right, it was my legs."}
+  ]
+}

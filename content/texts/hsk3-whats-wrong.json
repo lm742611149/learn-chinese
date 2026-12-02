@@ -1,0 +1,60 @@
+{
+  "slug": "hsk3-whats-wrong",
+  "level": 3,
+  "title_zh": "你怎么了",
+  "title_py": "Nǐ zěnme le",
+  "title_en": "What's Wrong in Chinese",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["星期一","xīngqīyī","Monday"],["早上","zǎoshang","morning"],["，"],["小李","Xiǎo Lǐ","Xiao Li"],["戴","dài","to wear (a hat, glasses)"],["着","zhe","(continuous aspect)"],["帽子","màozi","hat"],["来","lái","to come"],["上班","shàngbān","to go to work"],["。"]],
+      "en": "On Monday morning, Xiao Li came to work wearing a hat."
+    },
+    {
+      "t": [["他","tā","he"],["一直","yìzhí","always"],["很","hěn","very"],["爱","ài","to love"],["说话","shuōhuà","to talk"],["，"],["可是","kěshì","but"],["那天","nà tiān","that day"],["坐","zuò","to sit"],["在","zài","at"],["电脑","diànnǎo","computer"],["前","qián","in front of"],["，"],["一个","yí ge","one; a single"],["字","zì","word; character"],["也","yě","(not) even"],["没","méi","not"],["说","shuō","to say"],["。"]],
+      "en": "He's always been a big talker, but that day he sat at his computer without saying a single word."
+    },
+    {
+      "t": [["我","wǒ","I"],["走","zǒu","to walk"],["过去","guòqu","over"],["问","wèn","to ask"],["他","tā","him"],["："],["“"],["你","nǐ","you"],["怎么","zěnme","how; what"],["了","le","(change of state)"],["？"],["是不是","shì bu shì","is it that...?"],["不","bù","not"],["舒服","shūfu","well; comfortable"],["？"],["”"]],
+      "en": "I went over and asked him: \"What's wrong? Are you not feeling well?\""
+    },
+    {
+      "t": [["他","tā","he"],["说","shuō","to say"],["："],["“"],["没","méi","nothing"],["什么","shénme","what"],["。"],["”"],["然后","ránhòu","then"],["继续","jìxù","to continue"],["看","kàn","to look at"],["电脑","diànnǎo","computer"],["。"]],
+      "en": "He said, \"Nothing,\" and went back to staring at his computer."
+    },
+    {
+      "t": [["中午","zhōngwǔ","noon"],["，"],["大家","dàjiā","everyone"],["都","dōu","all"],["来","lái","to come"],["问","wèn","to ask"],["他","tā","him"],["怎么","zěnme","how; what"],["了","le","(change of state)"],["，"],["他","tā","he"],["还是","háishi","still"],["只","zhǐ","only"],["说","shuō","to say"],["“"],["没","méi","nothing"],["什么","shénme","what"],["”"],["。"]],
+      "en": "At lunch, everyone came to ask him what was wrong, and he still only said, \"Nothing.\""
+    },
+    {
+      "t": [["下午","xiàwǔ","afternoon"],["他","tā","he"],["从","cóng","from"],["洗手间","xǐshǒujiān","restroom"],["回来","huílai","to come back"],["，"],["忘","wàng","to forget"],["了","le","(completed action)"],["戴","dài","to wear"],["帽子","màozi","hat"],["。"]],
+      "en": "In the afternoon he came back from the restroom and forgot to put his hat back on."
+    },
+    {
+      "t": [["大家","dàjiā","everyone"],["才","cái","only then"],["看见","kànjiàn","to see"],["，"],["他","tā","his"],["的","de","(possessive particle)"],["头发","tóufa","hair"],["短","duǎn","short"],["得","de","(complement particle)"],["差不多","chàbuduō","almost"],["没有","méiyǒu","to not have"],["了","le","(change of state)"],["——"],["周末","zhōumò","weekend"],["理发","lǐfà","to get a haircut"],["的","de","(particle)"],["时候","shíhou","when"],["，"],["师傅","shīfu","master (barber)"],["剪","jiǎn","to cut"],["得","de","(complement particle)"],["太","tài","too"],["短","duǎn","short"],["了","le","(particle)"],["。"]],
+      "en": "Only then did everyone see that his hair was so short it was almost gone — when he got his haircut on the weekend, the barber had cut it far too short."
+    },
+    {
+      "t": [["第二天","dì-èr tiān","the next day"],["，"],["经理","jīnglǐ","manager"],["也","yě","also"],["戴","dài","to wear"],["着","zhe","(continuous aspect)"],["帽子","màozi","hat"],["来","lái","to come"],["上班","shàngbān","to go to work"],["了","le","(completed action)"],["，"],["那","nà","that"],["家","jiā","(measure word for shops)"],["理发店","lǐfàdiàn","barbershop"],["就是","jiùshì","is exactly"],["小李","Xiǎo Lǐ","Xiao Li"],["介绍","jièshào","to recommend; to introduce"],["给","gěi","to"],["他","tā","him"],["的","de","(particle)"],["。"]],
+      "en": "The next day, the manager came to work in a hat too: that barbershop was the very one Xiao Li had recommended to him."
+    }
+  ],
+  "vocab": [
+    ["怎么了","zěnme le","what's wrong? what happened?"],
+    ["戴","dài","to wear (a hat, glasses)"],
+    ["帽子","màozi","hat"],
+    ["理发","lǐfà","to get a haircut"],
+    ["师傅","shīfu","master (polite address for a skilled worker)"],
+    ["继续","jìxù","to continue"]
+  ],
+  "quiz": [
+    {"q":"What was unusual about Xiao Li on Monday?","a":["He came in very late","He wore a hat and hardly spoke","He brought lunch for everyone"],"c":1},
+    {"q":"How did everyone finally find out what happened?","a":["He forgot to put his hat back on","He told them at lunch","The manager told them"],"c":0},
+    {"q":"Why did the manager come to work in a hat the next day?","a":["It was cold outside","He wanted to cheer Xiao Li up","He had gone to the barbershop Xiao Li recommended"],"c":2}
+  ],
+  "grammar": [
+    {"p":"你怎么了? (What's wrong?)","e":"怎么了 asks what happened or what's wrong when someone seems off. 没什么 ('nothing') is the usual brush-off answer.","x":"你怎么了？— 没什么。— What's wrong? — Nothing."},
+    {"p":"一 + measure + N + 也没 + V (not even one)","e":"This pattern makes a strong negative: not even a single one.","x":"他一个字也没说。— He didn't say a single word."},
+    {"p":"V + 得 + 太 + Adj + 了 (too much)","e":"得 links an action to how it turned out; 太……了 says it went too far.","x":"师傅剪得太短了。— The barber cut it too short."}
+  ]
+}

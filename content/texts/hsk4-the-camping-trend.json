@@ -1,0 +1,60 @@
+{
+  "slug": "hsk4-the-camping-trend",
+  "level": 4,
+  "title_zh": "露营热",
+  "title_py": "Lùyíng rè",
+  "title_en": "The Camping Trend",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["这","zhè","these"],["几","jǐ","few"],["年","nián","years"],["，"],["周末","zhōumò","weekend"],["去","qù","to go"],["城市","chéngshì","city"],["附近","fùjìn","nearby"],["露营","lùyíng","to go camping"],["的","de","(particle)"],["年轻人","niánqīngrén","young people"],["越来越","yuè lái yuè","more and more"],["多","duō","many"],["。"]],
+      "en": "In the last few years, more and more young people go camping near the city on weekends."
+    },
+    {
+      "t": [["他们","tāmen","they"],["开","kāi","to drive"],["两个","liǎng ge","two"],["小时","xiǎoshí","hours"],["的","de","(particle)"],["车","chē","car"],["，"],["找","zhǎo","to find"],["一个","yí ge","a"],["安静","ānjìng","quiet"],["的","de","(particle)"],["地方","dìfang","place"],["，"],["在","zài","in"],["帐篷","zhàngpeng","tent"],["里","lǐ","inside"],["住","zhù","to stay"],["一","yì","one"],["晚","wǎn","night"],["，"],["做饭","zuòfàn","to cook"],["、"],["聊天","liáotiān","to chat"],["、"],["看","kàn","to look at"],["月亮","yuèliang","the moon"],["。"]],
+      "en": "They drive for two hours, find a quiet place, and spend a night in a tent, cooking, chatting and looking at the moon."
+    },
+    {
+      "t": [["和","hé","with"],["去","qù","to go"],["国外","guówài","abroad"],["旅行","lǚxíng","to travel"],["比","bǐ","to compare"],["起来","qǐlai","(when …)"],["，"],["露营","lùyíng","camping"],["花","huā","to spend"],["钱","qián","money"],["少","shǎo","little"],["，"],["时间","shíjiān","time"],["也","yě","also"],["短","duǎn","short"],["，"],["星期五","xīngqīwǔ","Friday"],["下班","xiàbān","to get off work"],["就","jiù","right away"],["能","néng","can"],["出发","chūfā","to set off"],["。"]],
+      "en": "Compared with traveling abroad, camping costs less and takes less time — you can set off right after work on Friday."
+    },
+    {
+      "t": [["不过","búguò","however"],["，"],["第一次","dì-yī cì","first time"],["露营","lùyíng","to go camping"],["的","de","(particle)"],["人","rén","people"],["常常","chángcháng","often"],["会","huì","will; tend to"],["买","mǎi","to buy"],["很多","hěn duō","many"],["东西","dōngxi","things"],["，"],["结果","jiéguǒ","as a result"],["不少","bù shǎo","quite a few"],["只","zhǐ","only"],["用","yòng","to use"],["过","guo","(experience marker)"],["一次","yí cì","once"],["。"]],
+      "en": "However, first-time campers often buy lots of gear, and in the end quite a bit of it gets used only once."
+    },
+    {
+      "t": [["我","wǒ","my"],["的","de","(possessive)"],["同事","tóngshì","colleague"],["就是","jiùshì","is exactly"],["这样","zhèyàng","like this"],["："],["椅子","yǐzi","chair"],["、"],["桌子","zhuōzi","table"],["、"],["灯","dēng","lamp"],["买","mǎi","to buy"],["了","le","(completed action)"],["很多","hěn duō","many"],["，"],["到了","dàole","upon arriving"],["那里","nàli","there"],["才","cái","only then"],["发现","fāxiàn","to discover"],["衣服","yīfu","clothes"],["没","méi","not"],["带","dài","to bring"],["够","gòu","enough"],["，"],["冷","lěng","cold"],["得","de","(degree complement)"],["整","zhěng","whole"],["晚","wǎn","night"],["没","méi","not"],["睡","shuì","to sleep"],["着","zháo","(succeed in)"],["。"]],
+      "en": "My colleague was exactly like this: he bought plenty of chairs, tables and lamps, only to discover when he got there that he hadn't brought enough clothes, and he was too cold to sleep all night."
+    },
+    {
+      "t": [["现在","xiànzài","now"],["他","tā","he"],["学","xué","to learn"],["聪明","cōngming","clever"],["了","le","(change of state)"],["，"],["先","xiān","first"],["跟","gēn","with"],["去","qù","to go"],["过","guo","(experience marker)"],["很多","hěn duō","many"],["次","cì","times"],["的","de","(particle)"],["朋友","péngyou","friend"],["一起","yìqǐ","together"],["去","qù","to go"],["，"],["少","shǎo","to lack"],["什么","shénme","whatever"],["再","zài","then"],["买","mǎi","to buy"],["什么","shénme","whatever"],["。"]],
+      "en": "Now he's wised up: he first goes with a friend who has been many times, and only buys whatever he turns out to be missing."
+    },
+    {
+      "t": [["他","tā","he"],["说","shuō","to say"],["，"],["露营","lùyíng","camping"],["最大","zuì dà","biggest"],["的","de","(particle)"],["好处","hǎochù","benefit"],["不是","bú shì","is not"],["风景","fēngjǐng","scenery"],["，"],["而是","ér shì","but rather"],["老板","lǎobǎn","boss"],["的","de","(possessive)"],["电话","diànhuà","phone call"],["打","dǎ","to make (a call)"],["不","bù","not (potential complement)"],["进来","jìnlai","to come in"],["。"]],
+      "en": "He says the biggest benefit of camping isn't the scenery, but that his boss's calls can't get through."
+    },
+    {
+      "t": [["星期一","xīngqīyī","Monday"],["上班","shàngbān","to go to work"],["的","de","(particle)"],["时候","shíhou","time"],["，"],["他","tā","he"],["总是","zǒngshì","always"],["办公室","bàngōngshì","office"],["里","lǐ","in"],["精神","jīngshen","energetic"],["最","zuì","most"],["好","hǎo","good"],["的","de","(the one who)"],["那个","nàge","that one"],["。"]],
+      "en": "When he comes to work on Monday, he's always the most energetic person in the office."
+    }
+  ],
+  "vocab": [
+    ["露营", "lùyíng", "to camp; camping"],
+    ["帐篷", "zhàngpeng", "tent"],
+    ["国外", "guówài", "abroad; overseas"],
+    ["出发", "chūfā", "to set off; to depart"],
+    ["好处", "hǎochù", "benefit; advantage"],
+    ["精神", "jīngshen", "lively; full of energy"]
+  ],
+  "quiz": [
+    {"q": "Why is camping more convenient than traveling abroad, according to the text?", "a": ["It costs less and takes less time", "It is safer", "Friends can join more easily"], "c": 0},
+    {"q": "What went wrong on the colleague's first camping trip?", "a": ["He got lost on the way", "He didn't bring enough clothes and couldn't sleep from the cold", "His tent was broken"], "c": 1},
+    {"q": "What does the colleague see as the biggest benefit of camping?", "a": ["The beautiful scenery", "Cooking outdoors", "His boss can't reach him by phone"], "c": 2}
+  ],
+  "grammar": [
+    {"p": "和……比起来", "e": "\"Compared with …\" — sets up a comparison before the main comment: 和去国外旅行比起来，露营花钱少，时间也短。", "x": "和北京比起来，这里的冬天暖和多了。— Compared with Beijing, winter here is much warmer."},
+    {"p": "V + 得 + result (degree complement)", "e": "得 links an adjective to the result it caused: 冷得整晚没睡着 \"so cold that (he) didn't sleep all night\".", "x": "她高兴得跳了起来。— She was so happy that she jumped up."},
+    {"p": "少/缺 + 什么 + 再 + 买 + 什么", "e": "The same question word used twice means \"whatever …\": 少什么再买什么 \"buy whatever you are missing\".", "x": "你想吃什么就点什么。— Order whatever you want to eat."}
+  ]
+}

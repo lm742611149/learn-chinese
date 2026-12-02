@@ -1,0 +1,52 @@
+{
+  "slug": "hsk1-im-busy",
+  "level": 1,
+  "title_zh": "我很忙",
+  "title_py": "Wǒ hěn máng",
+  "title_en": "I Am Busy in Chinese",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["我","wǒ","my"],["的","de","(possessive particle)"],["朋友","péngyou","friend"],["明月","Míngyuè","Mingyue (name)"],["在","zài","at; in"],["医院","yīyuàn","hospital"],["工作","gōngzuò","to work"],["，"],["她","tā","she; her"],["每天","měitiān","every day"],["都","dōu","all; always"],["很","hěn","very"],["忙","máng","busy"],["。"]],
+      "en": "My friend Mingyue works at a hospital, and she is busy every day."
+    },
+    {
+      "t": [["星期六","xīngqīliù","Saturday"],["，"],["我","wǒ","I; me"],["打电话","dǎ diànhuà","to make a phone call"],["问","wèn","to ask"],["她","tā","she; her"],["："],["“"],["我们","wǒmen","we"],["去","qù","to go"],["看","kàn","to watch"],["电影","diànyǐng","movie"],["，"],["怎么样","zěnmeyàng","how about it"],["？"],["”"]],
+      "en": "On Saturday, I call her and ask, \"Let's go see a movie. How about it?\""
+    },
+    {
+      "t": [["她","tā","she; her"],["说","shuō","to say"],["："],["“"],["对不起","duìbuqǐ","sorry"],["，"],["我","wǒ","I; me"],["很","hěn","very"],["忙","máng","busy"],["，"],["今天","jīntiān","today"],["我","wǒ","I; me"],["要","yào","to have to"],["学习","xuéxí","to study"],["英语","Yīngyǔ","English"],["。"],["”"]],
+      "en": "She says, \"Sorry, I'm busy. Today I have to study English.\""
+    },
+    {
+      "t": [["星期天","xīngqītiān","Sunday"],["上午","shàngwǔ","morning"],["，"],["我","wǒ","I; me"],["问","wèn","to ask"],["她","tā","she; her"],["："],["“"],["今天","jīntiān","today"],["呢","ne","what about"],["？"],["”"],["她","tā","she; her"],["说","shuō","to say"],["："],["“"],["今天","jīntiān","today"],["我","wǒ","I; me"],["要","yào","to have to"],["做菜","zuò cài","to cook"],["、"],["看书","kàn shū","to read"],["、"],["去","qù","to go to"],["商店","shāngdiàn","the shop"],["，"],["太","tài","too"],["忙","máng","busy"],["了","le","(completed action)"],["。"],["”"]],
+      "en": "On Sunday morning, I ask her, \"What about today?\" She says, \"Today I have to cook, read, and go to the shop. I'm way too busy.\""
+    },
+    {
+      "t": [["我","wǒ","I; me"],["问","wèn","to ask"],["："],["“"],["那","nà","then"],["你","nǐ","you"],["什么","shénme","what"],["时候","shíhou","time"],["不","bù","not"],["忙","máng","busy"],["？"],["”"]],
+      "en": "I ask, \"Then when are you not busy?\""
+    },
+    {
+      "t": [["明月","Míngyuè","Mingyue"],["想","xiǎng","to think"],["了","le","(completed action)"],["想","xiǎng","to think"],["，"],["说","shuō","to say"],["："],["“"],["睡觉","shuìjiào","to sleep"],["的时候","de shíhou","when; while"],["。"],["”"]],
+      "en": "Mingyue thinks for a moment and says, \"When I'm asleep.\""
+    }
+  ],
+  "vocab": [
+    ["忙","máng","busy"],
+    ["每天","měitiān","every day"],
+    ["怎么样","zěnmeyàng","how about it; how is it"],
+    ["要","yào","to have to; to need to"],
+    ["什么时候","shénme shíhou","when"],
+    ["的时候","de shíhou","when; while"]
+  ],
+  "quiz": [
+    {"q":"Where does Mingyue work?","a":["At a school","At a shop","At a hospital"],"c":2},
+    {"q":"Why can't Mingyue see a movie on Saturday?","a":["She has to study English","She is sick","She has to work at the hospital"],"c":0},
+    {"q":"According to Mingyue, when is she not busy?","a":["On Sunday afternoon","When she is asleep","In the evening"],"c":1}
+  ],
+  "grammar": [
+    {"p":"很 + adjective — the everyday way to describe","e":"Chinese adjectives don't use 是. Put 很 in front: 我很忙 = I'm busy. 很 here is light and doesn't always mean \"very.\"","x":"我很忙。— I'm busy."},
+    {"p":"太 + adjective + 了 — too much","e":"太……了 says something goes past the comfortable level: 太忙了 = way too busy.","x":"今天太忙了。— Today is way too busy."},
+    {"p":"什么时候 and ……的时候","e":"什么时候 asks \"when?\". To answer with an action, put the action before 的时候: 睡觉的时候 = when (I'm) sleeping.","x":"你什么时候不忙？睡觉的时候。— When aren't you busy? When I'm asleep."}
+  ]
+}

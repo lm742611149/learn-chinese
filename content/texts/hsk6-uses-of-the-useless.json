@@ -1,0 +1,64 @@
+{
+  "slug": "hsk6-uses-of-the-useless",
+  "level": 6,
+  "title_zh": "无用之用",
+  "title_py": "Wúyòng zhī yòng",
+  "title_en": "The Usefulness of the Useless",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["庄子","Zhuāngzǐ","Zhuangzi (Daoist philosopher)"],["讲","jiǎng","to tell"],["过","guo","(past experience)"],["一","yí","one"],["个","ge","(measure word)"],["故事","gùshi","story"],["："],["山","shān","mountain"],["里","lǐ","in"],["有","yǒu","there is"],["一","yì","one"],["棵","kē","(measure word for trees)"],["大","dà","big"],["树","shù","tree"],["，"],["长","zhǎng","to grow"],["得","de","(complement particle)"],["很","hěn","very"],["丑","chǒu","ugly"],["，"],["树枝","shùzhī","branch"],["乱","luàn","every which way"],["长","zhǎng","to grow"],["，"],["木匠","mùjiàng","carpenter"],["只","zhǐ","only"],["看","kàn","to look"],["了","le","(completed action)"],["一","yì","one"],["眼","yǎn","glance"],["就","jiù","then"],["走","zǒu","to leave"],["了","le","(completed action)"],["，"],["说","shuō","to say"],["它","tā","it"],["什么","shénme","anything"],["也","yě","(not) even"],["做","zuò","to make"],["不","bù","not"],["成","chéng","to succeed in becoming"],["。"]],
+      "en": "Zhuangzi once told a story: on a mountain there grew a big tree, ugly, its branches sprawling every which way; a carpenter took one look and walked off, saying it could not be made into anything."
+    },
+    {
+      "t": [["正","zhèng","precisely"],["因为","yīnwèi","because"],["用不上","yòng bu shàng","of no use"],["，"],["它","tā","it"],["才","cái","only then; that is why"],["没有","méiyǒu","did not"],["被","bèi","(passive marker)"],["人","rén","people"],["拿","ná","to take"],["去","qù","(away to)"],["做","zuò","to make"],["家具","jiājù","furniture"],["，"],["一","yì","once (it began)"],["活","huó","to live"],["就是","jiù shì","(it was) all of"],["几","jǐ","several"],["百","bǎi","hundred"],["年","nián","years"],["，"],["成","chéng","to become"],["了","le","(completed action)"],["人们","rénmen","people"],["休息","xiūxi","to rest"],["、"],["躲","duǒ","to hide from"],["太阳","tàiyáng","the sun"],["的","de","(attributive particle)"],["地方","dìfang","place"],["。"]],
+      "en": "Precisely because it was of no use, nobody took it away to make furniture; it lived for several hundred years and became a place where people rested and escaped the sun."
+    },
+    {
+      "t": [["两千","liǎngqiān","two thousand"],["多","duō","more than"],["年","nián","years"],["后","hòu","later"],["的","de","(attributive particle)"],["今天","jīntiān","today"],["，"],["这个","zhège","this"],["故事","gùshi","story"],["读","dú","to read"],["起来","qǐlai","(when one does it)"],["反而","fǎn'ér","instead; if anything"],["更","gèng","even more"],["像","xiàng","to seem like"],["是","shì","(emphasis)"],["在","zài","(in the middle of)"],["说","shuō","to talk about"],["我们","wǒmen","we; us"],["自己","zìjǐ","ourselves"],["。"]],
+      "en": "Today, more than two thousand years later, the story reads, if anything, even more like it is talking about us."
+    },
+    {
+      "t": [["在","zài","in"],["一","yí","one"],["个","ge","(measure word)"],["什么","shénme","any"],["事","shì","thing"],["都","dōu","all"],["要","yào","have to"],["问","wèn","to ask"],["“"],["有","yǒu","to have"],["什么","shénme","what"],["用","yòng","use"],["”"],["的","de","(attributive particle)"],["时代","shídài","age; era"],["，"],["读","dú","to read"],["小说","xiǎoshuō","novel"],["被","bèi","(passive marker)"],["当作","dàngzuò","to regard as"],["浪费","làngfèi","to waste"],["时间","shíjiān","time"],["，"],["学","xué","to learn"],["画画","huà huà","to paint; to draw"],["要","yào","has to"],["看","kàn","to depend on"],["考试","kǎoshì","exam"],["能","néng","can"],["不能","bù néng","cannot"],["加","jiā","to add"],["分","fēn","points"],["，"],["连","lián","even"],["散步","sànbù","to take a walk"],["都","dōu","(even…)"],["要","yào","have to"],["记录","jìlù","to record"],["走","zǒu","to walk"],["了","le","(completed action)"],["多少","duōshao","how many"],["步","bù","steps"],["。"]],
+      "en": "In an age when we have to ask \"what's the use?\" about everything, reading novels is seen as a waste of time, learning to paint depends on whether it earns extra exam points, and even a walk has to be logged by step count."
+    },
+    {
+      "t": [["久而久之","jiǔ ér jiǔ zhī","over time (idiom)"],["，"],["我们","wǒmen","we"],["习惯","xíguàn","to be used to"],["了","le","(change of state)"],["把","bǎ","(object marker)"],["每","měi","every"],["一","yí","one"],["个","ge","(measure word)"],["小时","xiǎoshí","hour"],["都","dōu","all"],["换成","huànchéng","to convert into"],["收入","shōurù","income"],["或者","huòzhě","or"],["技能","jìnéng","skill"],["，"],["一旦","yídàn","once; as soon as"],["做","zuò","to do"],["了","le","(completed action)"],["“"],["没","méi","without"],["用","yòng","use"],["”"],["的","de","(attributive particle)"],["事","shì","thing"],["，"],["心里","xīnli","in one's heart"],["就","jiù","then"],["觉得","juéde","to feel"],["好像","hǎoxiàng","as if"],["浪费","làngfèi","to waste"],["了","le","(completed action)"],["什么","shénme","something"],["。"]],
+      "en": "Over time we have grown used to converting every hour into income or skills, and the moment we do something \"useless,\" we feel as if we have wasted something."
+    },
+    {
+      "t": [["然而","rán'ér","however"],["，"],["许多","xǔduō","many"],["后来","hòulái","later"],["改变","gǎibiàn","to change"],["世界","shìjiè","world"],["的","de","(attributive particle)"],["东西","dōngxi","things"],["，"],["起初","qǐchū","at first"],["恰恰","qiàqià","precisely"],["被","bèi","(passive marker)"],["视为","shìwéi","to be regarded as"],["无用","wúyòng","useless"],["："],["当年","dāngnián","back then"],["研究","yánjiū","to study"],["数字","shùzì","numbers"],["的","de","(attributive particle)"],["学者","xuézhě","scholar"],["不会","bú huì","would not"],["想到","xiǎngdào","to imagine"],["，"],["他们","tāmen","they"],["的","de","'s"],["发现","fāxiàn","discovery"],["有一天","yǒu yì tiān","one day"],["会","huì","would"],["保护","bǎohù","to protect"],["网上","wǎngshàng","online"],["的","de","(attributive particle)"],["每","měi","every"],["一","yì","one"],["笔","bǐ","(measure word for sums of money)"],["交易","jiāoyì","transaction"],["。"]],
+      "en": "Yet many things that later changed the world were at first considered useless: the scholars who studied numbers back then could not have imagined that their discoveries would one day protect every transaction made online."
+    },
+    {
+      "t": [["对","duì","for"],["个人","gèrén","the individual"],["而言","éryán","as far as … is concerned"],["也","yě","also"],["是","shì","to be"],["如此","rúcǐ","so; like this"],["，"],["一段","yí duàn","a stretch of"],["没有","méiyǒu","without"],["目的","mùdì","purpose"],["的","de","(attributive particle)"],["旅行","lǚxíng","trip"],["、"],["一","yí","one"],["个","ge","(measure word)"],["与","yǔ","with"],["工作","gōngzuò","work"],["没有","méiyǒu","to have no"],["关系","guānxi","connection"],["的","de","(attributive particle)"],["爱好","àihào","hobby"],["，"],["往往","wǎngwǎng","often"],["会","huì","will"],["在","zài","at"],["多年","duōnián","many years"],["以后","yǐhòu","later"],["，"],["以","yǐ","in (a way)"],["谁","shéi","anyone"],["也","yě","(not) even"],["没想到","méi xiǎngdào","to not expect"],["的","de","(attributive particle)"],["方式","fāngshì","way; manner"],["派上用场","pàishàng yòngchǎng","to come in handy"],["。"]],
+      "en": "The same goes for individuals: an aimless trip, or a hobby that has nothing to do with work, often comes in handy many years later in ways nobody saw coming."
+    },
+    {
+      "t": [["更","gèng","more"],["重要","zhòngyào","important"],["的","de","(nominalizer)"],["是","shì","to be"],["，"],["有些","yǒuxiē","some"],["事情","shìqing","things"],["本来","běnlái","in the first place"],["就","jiù","simply"],["不","bù","not"],["需要","xūyào","to need"],["用","yòng","to use"],["“"],["有用","yǒuyòng","useful"],["”"],["来","lái","(in order) to"],["证明","zhèngmíng","to prove"],["自己","zìjǐ","oneself"],["的","de","'s"],["价值","jiàzhí","value"],["，"],["看","kàn","to look at"],["一","yí","one"],["次","cì","time"],["星空","xīngkōng","starry sky"],["的","de","(attributive particle)"],["意义","yìyì","meaning"],["，"],["正","zhèng","precisely"],["在于","zàiyú","to lie in"],["星空","xīngkōng","starry sky"],["本身","běnshēn","itself"],["。"]],
+      "en": "More importantly, some things simply do not need \"usefulness\" to prove their worth: the point of looking up at a starry sky lies in the starry sky itself."
+    },
+    {
+      "t": [["下次","xiàcì","next time"],["再","zài","again"],["有人","yǒurén","someone"],["问","wèn","to ask"],["你","nǐ","you"],["“"],["这","zhè","this"],["有","yǒu","to have"],["什么","shénme","what"],["用","yòng","use"],["”"],["，"],["也许","yěxǔ","perhaps"],["可以","kěyǐ","can"],["学学","xuéxue","to take a leaf from"],["那","nà","that"],["棵","kē","(measure word for trees)"],["树","shù","tree"],["，"],["不","bù","not"],["急着","jízhe","to be in a hurry to"],["回答","huídá","to answer"],["。"]],
+      "en": "The next time someone asks you \"what's the use of this?\", perhaps you can take a leaf from that tree and not rush to answer."
+    }
+  ],
+  "vocab": [
+    ["庄子","Zhuāngzǐ","Zhuangzi, Daoist philosopher (4th c. BC)"],
+    ["派上用场","pàishàng yòngchǎng","to come in handy"],
+    ["无用","wúyòng","useless"],
+    ["久而久之","jiǔ ér jiǔ zhī","over time (idiom)"],
+    ["视为","shìwéi","to regard as"],
+    ["而言","éryán","as far as … is concerned (对…而言)"]
+  ],
+  "quiz": [
+    {"q":"Why did the big tree in Zhuangzi's story survive for hundreds of years?","a":["Because the carpenter was too busy to cut it down","Because it grew on a mountain no one could reach","Because its wood was considered useless, so no one took it to make furniture"],"c":2},
+    {"q":"What example does the passage give of something once seen as useless that later changed the world?","a":["Research on numbers that now protects online transactions","A novel that became a best-seller","A painting that won a prize"],"c":0},
+    {"q":"What does the author suggest doing the next time someone asks \"what's the use?\"","a":["Explain how the activity will increase your income","Take a leaf from the tree and not rush to answer","Stop doing the activity immediately"],"c":1}
+  ],
+  "grammar": [
+    {"p":"正因为……才……","e":"'It is precisely because… that…'. 正 stresses that the reason is surprising or the opposite of what one might expect. E.g. 正因为失败过，他才更懂得珍惜 (it is precisely because he has failed that he values things more).","x":"正因为用不上，它才没有被人拿去做家具。"},
+    {"p":"对……而言","e":"'As far as … is concerned; for …'. A formal way to state from whose point of view something is true; 对…来说 is the everyday equivalent. E.g. 对孩子而言，玩也是学习 (for children, play is also learning).","x":"对个人而言也是如此。"},
+    {"p":"一旦……就……","e":"'Once…, then…'. Marks a condition that, as soon as it happens, triggers a result. E.g. 一旦养成习惯，就很难改 (once a habit forms, it's hard to change).","x":"一旦做了“没用”的事，心里就觉得好像浪费了什么。"}
+  ]
+}

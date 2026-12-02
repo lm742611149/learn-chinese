@@ -1,0 +1,52 @@
+{
+  "slug": "hsk2-me-too",
+  "level": 2,
+  "title_zh": "我也是",
+  "title_py": "Wǒ yě shì",
+  "title_en": "Me Too in Chinese",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["我", "wǒ", "I"],["在", "zài", "in"],["北京", "Běijīng", "Beijing"],["学", "xué", "to study"],["汉语", "Hànyǔ", "Chinese"],["，"],["今天", "jīntiān", "today"],["是", "shì", "to be"],["第一次", "dì-yī cì", "the first time"],["上课", "shàngkè", "to attend class"],["，"],["我", "wǒ", "I"],["旁边", "pángbiān", "next to"],["坐", "zuò", "to sit"],["着", "zhe", "(ongoing particle)"],["一个", "yí ge", "one (+ measure word)"],["新", "xīn", "new"],["同学", "tóngxué", "classmate"],["。"]],
+      "en": "I'm studying Chinese in Beijing. Today is my first class, and a new classmate is sitting next to me."
+    },
+    {
+      "t": [["她", "tā", "she"],["说", "shuō", "to say"],["："],["“"],["我", "wǒ", "I"],["是", "shì", "to be"],["美国人", "Měiguórén", "American"],["，"],["我", "wǒ", "I"],["来", "lái", "to come"],["中国", "Zhōngguó", "China"],["一个", "yí ge", "one (+ measure word)"],["月", "yuè", "month"],["了", "le", "(so far)"],["。"],["”"],["我", "wǒ", "I"],["说", "shuō", "to say"],["："],["“"],["我", "wǒ", "I"],["也", "yě", "also"],["是", "shì", "to be"],["！"],["”"]],
+      "en": "She says: \"I'm American, and I've been in China for a month.\" I say: \"Me too!\""
+    },
+    {
+      "t": [["她", "tā", "she"],["又", "yòu", "again"],["说", "shuō", "to say"],["："],["“"],["我", "wǒ", "I"],["喜欢", "xǐhuan", "to like"],["喝", "hē", "to drink"],["咖啡", "kāfēi", "coffee"],["，"],["不", "bù", "not"],["喜欢", "xǐhuan", "to like"],["喝", "hē", "to drink"],["茶", "chá", "tea"],["。"],["”"],["我", "wǒ", "I"],["马上", "mǎshàng", "right away"],["说", "shuō", "to say"],["："],["“"],["我", "wǒ", "I"],["也", "yě", "also"],["是", "shì", "to be"],["！"],["”"]],
+      "en": "Then she says: \"I like coffee, not tea.\" I say right away: \"Me too!\""
+    },
+    {
+      "t": [["老师", "lǎoshī", "teacher"],["看", "kàn", "to look at"],["着", "zhe", "(ongoing particle)"],["我们", "wǒmen", "us"],["，"],["问", "wèn", "to ask"],["："],["“"],["你们", "nǐmen", "you (plural)"],["两", "liǎng", "two"],["个", "ge", "(measure word)"],["以前", "yǐqián", "before"],["就", "jiù", "already"],["认识", "rènshi", "to know (someone)"],["吗", "ma", "(question particle)"],["？"],["”"]],
+      "en": "The teacher looks at us and asks: \"Did you two already know each other?\""
+    },
+    {
+      "t": [["下课", "xiàkè", "to finish class"],["以后", "yǐhòu", "after"],["，"],["她", "tā", "she"],["问", "wèn", "to ask"],["我", "wǒ", "me"],["："],["“"],["你", "nǐ", "you"],["住", "zhù", "to live"],["在", "zài", "in"],["哪儿", "nǎr", "where"],["？"],["”"],["我", "wǒ", "I"],["说", "shuō", "to say"],["："],["“"],["学校", "xuéxiào", "school"],["后面", "hòumiàn", "behind"],["，"],["走", "zǒu", "to walk"],["五", "wǔ", "five"],["分钟", "fēnzhōng", "minute"],["就", "jiù", "then"],["到", "dào", "to arrive"],["。"],["”"]],
+      "en": "After class, she asks me: \"Where do you live?\" I say: \"Behind the school, five minutes' walk.\""
+    },
+    {
+      "t": [["这", "zhè", "this"],["一", "yí", "one"],["次", "cì", "time"],["，"],["是", "shì", "to be"],["她", "tā", "she"],["看", "kàn", "to look at"],["着", "zhe", "(ongoing particle)"],["我", "wǒ", "me"],["说", "shuō", "to say"],["："],["“"],["我", "wǒ", "I"],["也", "yě", "also"],["是", "shì", "to be"],["！"],["”"]],
+      "en": "This time, she's the one who looks at me and says: \"Me too!\""
+    }
+  ],
+  "vocab": [
+    ["我也是", "wǒ yě shì", "me too"],
+    ["也", "yě", "also; too"],
+    ["旁边", "pángbiān", "next to; beside"],
+    ["认识", "rènshi", "to know (someone)"],
+    ["以前", "yǐqián", "before; in the past"],
+    ["下课", "xiàkè", "to finish class"]
+  ],
+  "quiz": [
+    {"q": "Where are the writer and the new classmate from?", "a": ["China", "America", "England"], "c": 1},
+    {"q": "Why does the teacher ask if they already knew each other?", "a": ["They keep saying they're the same", "They arrived together", "They sit at the same desk every day"], "c": 0},
+    {"q": "What does the writer find out after class?", "a": ["The classmate lives far away", "The classmate is moving to a hotel", "The classmate also lives behind the school"], "c": 2}
+  ],
+  "grammar": [
+    {"p": "我也是（me too）", "e": "我也是 agrees with what someone just said about themselves. With a verb you can also say 我也 + verb (我也喜欢). To agree with a negative, say 我也不 + verb — not 我也是.", "x": "A: 我不喜欢喝茶。B: 我也不喜欢。— A: I don't like tea. B: Me neither."},
+    {"p": "Place + V着 + person/thing（something is there, in a state）", "e": "V着 describes an ongoing state. Starting the sentence with a place and then V着 tells you who or what is in that spot.", "x": "我旁边坐着一个新同学。— A new classmate is sitting next to me."},
+    {"p": "两个（two of something）", "e": "Before a measure word, \"two\" is 两, not 二. So it's 两个人, 你们两个, never 二个.", "x": "你们两个以前就认识吗？— Did you two already know each other?"}
+  ]
+}

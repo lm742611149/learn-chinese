@@ -1,0 +1,52 @@
+{
+  "slug": "hsk1-where-are-you-going",
+  "level": 1,
+  "title_zh": "你去哪儿",
+  "title_py": "Nǐ qù nǎr",
+  "title_en": "Where Are You Going in Chinese",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["星期六","xīngqīliù","Saturday"],["下午","xiàwǔ","afternoon"],["，"],["我","wǒ","I; me"],["在","zài","at"],["商店","shāngdiàn","shop"],["外面","wàimiàn","outside"],["看见","kànjiàn","to see"],["朋友","péngyou","friend"],["小美","Xiǎoměi","Xiaomei (name)"],["。"]],
+      "en": "On Saturday afternoon, I see my friend Xiaomei outside a shop."
+    },
+    {
+      "t": [["她","tā","she; her"],["有","yǒu","to have"],["一个","yí ge","a; one"],["大","dà","big"],["蛋糕","dàngāo","cake"],["。"]],
+      "en": "She has a big cake."
+    },
+    {
+      "t": [["我","wǒ","I; me"],["问","wèn","to ask"],["她","tā","she; her"],["："],["“"],["小美","Xiǎoměi","Xiaomei"],["，"],["你","nǐ","you"],["去","qù","to go"],["哪儿","nǎr","where"],["？"],["”"]],
+      "en": "I ask her, \"Xiaomei, where are you going?\""
+    },
+    {
+      "t": [["她","tā","she; her"],["说","shuō","to say"],["："],["“"],["我","wǒ","I; me"],["去","qù","to go"],["李月","Lǐ Yuè","Li Yue (name)"],["家","jiā","home"],["，"],["今天","jīntiān","today"],["是","shì","to be"],["她","tā","her"],["的","de","(possessive particle)"],["生日","shēngrì","birthday"],["。"],["”"]],
+      "en": "She says, \"I'm going to Li Yue's place. Today is her birthday.\""
+    },
+    {
+      "t": [["我","wǒ","I; me"],["说","shuō","to say"],["："],["“"],["我","wǒ","I"],["也","yě","also"],["去","qù","to go"],["李月","Lǐ Yuè","Li Yue"],["家","jiā","home"],["！"],["这","zhè","this"],["本","běn","(measure word for books)"],["书","shū","book"],["是","shì","to be"],["我","wǒ","I; me"],["给","gěi","for; to"],["她","tā","she; her"],["买","mǎi","to buy"],["的","de","(structural particle)"],["。"],["”"]],
+      "en": "I say, \"I'm going to Li Yue's place too! I bought this book for her.\""
+    },
+    {
+      "t": [["小美","Xiǎoměi","Xiaomei"],["说","shuō","to say"],["："],["“"],["好","hǎo","great; OK"],["，"],["我们","wǒmen","we"],["一起","yìqǐ","together"],["去","qù","to go"],["！"],["书","shū","book"],["给","gěi","to give"],["她","tā","she; her"],["，"],["蛋糕","dàngāo","cake"],["……"],["我们","wǒmen","we"],["一起","yìqǐ","together"],["吃","chī","to eat"],["。"],["”"]],
+      "en": "Xiaomei says, \"Great, let's go together! The book is for her, and the cake... we all eat together.\""
+    }
+  ],
+  "vocab": [
+    ["哪儿","nǎr","where"],
+    ["去","qù","to go"],
+    ["蛋糕","dàngāo","cake"],
+    ["生日","shēngrì","birthday"],
+    ["给","gěi","for; to give"],
+    ["一起","yìqǐ","together"]
+  ],
+  "quiz": [
+    {"q":"What is Xiaomei carrying?","a":["A book","A big cake","A bag of fruit"],"c":1},
+    {"q":"Why is Xiaomei going to Li Yue's place?","a":["It's Li Yue's birthday","Li Yue is sick","They are studying together"],"c":0},
+    {"q":"What surprise comes up in the conversation?","a":["Li Yue is not at home","Xiaomei forgot the cake","The narrator is going to the same place"],"c":2}
+  ],
+  "grammar": [
+    {"p":"你去哪儿？— where are you going?","e":"In Chinese the question word stays where the answer goes: 我去北京 → 你去哪儿？ Friends and neighbours also use it as a casual greeting, much like \"Off somewhere?\"; a vague answer is fine.","x":"你去哪儿？我去李月家。— Where are you going? To Li Yue's place."},
+    {"p":"去 + place — no extra word for \"to\"","e":"去 takes the place directly after it. Don't add a word for \"to\": 去李月家, not 去到李月家.","x":"我也去李月家。— I'm going to Li Yue's place too."},
+    {"p":"是……的 — stressing a detail of a past action","e":"Wrap 是 and 的 around the detail you want to highlight, such as who something was for. 这本书是我给她买的 stresses that it was bought for her.","x":"这本书是我给她买的。— I bought this book for her."}
+  ]
+}

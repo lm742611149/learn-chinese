@@ -1,0 +1,64 @@
+{
+  "slug": "hsk6-art-of-blank-space",
+  "level": 6,
+  "title_zh": "留白的艺术",
+  "title_py": "Liúbái de yìshù",
+  "title_en": "The Art of Leaving Blank Space",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["看","kàn","to look at"],["中国画","Zhōngguó huà","Chinese painting"],["的","de","(attributive particle)"],["时候","shíhou","time; (…的时候) when"],["，"],["人们","rénmen","people"],["常常","chángcháng","often"],["会","huì","will"],["注意","zhùyì","to notice"],["到","dào","(resultative complement)"],["，"],["纸","zhǐ","paper"],["上","shang","on"],["有","yǒu","there is"],["很","hěn","very"],["大","dà","large"],["一","yí","one"],["部分","bùfen","part"],["什么","shénme","anything"],["也","yě","(not) at all"],["没","méi","not"],["画","huà","to paint"],["。"]],
+      "en": "When looking at Chinese paintings, people often notice that a large part of the paper has nothing painted on it at all."
+    },
+    {
+      "t": [["这些","zhèxiē","these"],["空白","kòngbái","blank spaces"],["并","bìng","(emphatic) actually"],["不是","bú shì","not"],["画家","huàjiā","painter"],["懒","lǎn","lazy"],["，"],["而是","ér shì","but rather"],["故意","gùyì","deliberately"],["留下","liúxià","to leave behind"],["的","de","(emphasis)"],["："],["它","tā","it"],["可以","kěyǐ","can"],["是","shì","to be"],["水","shuǐ","water"],["，"],["可以","kěyǐ","can"],["是","shì","to be"],["云","yún","clouds"],["，"],["也","yě","also"],["可以","kěyǐ","can"],["是","shì","to be"],["看","kàn","to see"],["不","bú","not"],["到","dào","(resultative complement)"],["尽头","jìntóu","end"],["的","de","(attributive particle)"],["远方","yuǎnfāng","distant place"],["。"]],
+      "en": "These blanks are not the painter being lazy but were left on purpose: they can be water, clouds, or a distance with no end in sight."
+    },
+    {
+      "t": [["这种","zhè zhǒng","this kind of"],["技巧","jìqiǎo","technique"],["叫做","jiàozuò","to be called"],["“"],["留白","liúbái","leaving blank space"],["”"],["，"],["它","tā","it"],["的","de","'s"],["精彩","jīngcǎi","brilliant"],["之处","zhī chù","point; place where"],["在于","zàiyú","to lie in"],["把","bǎ","(object marker)"],["一部分","yí bùfen","a part"],["想象","xiǎngxiàng","imagination"],["的","de","(attributive particle)"],["空间","kōngjiān","space"],["留给","liúgěi","to leave to"],["了","le","(completed action)"],["看","kàn","to look at"],["画","huà","painting"],["的","de","(attributive particle)"],["人","rén","person"],["。"]],
+      "en": "This technique is called \"liubai,\" leaving blank space, and its brilliance lies in handing part of the room for imagination over to the viewer."
+    },
+    {
+      "t": [["不","bù","not"],["只是","zhǐshì","only"],["画画","huà huà","painting"],["，"],["中国","Zhōngguó","China"],["的","de","'s"],["诗","shī","poetry"],["也","yě","also"],["讲究","jiǎngjiu","to value; to stress"],["话","huà","words"],["只","zhǐ","only"],["说","shuō","to say"],["一半","yíbàn","half"],["，"],["剩下","shèngxià","remaining"],["的","de","(nominalizer) the rest"],["让","ràng","to let"],["读者","dúzhě","reader"],["自己","zìjǐ","oneself"],["去","qù","to go and"],["体会","tǐhuì","to sense; to feel out"],["；"],["音乐","yīnyuè","music"],["里","lǐ","in"],["一","yí","one"],["个","ge","(measure word)"],["恰到好处","qiàdào hǎochù","just right"],["的","de","(attributive particle)"],["停顿","tíngdùn","pause"],["，"],["有时候","yǒu shíhou","sometimes"],["比","bǐ","than"],["连续","liánxù","continuous"],["不断","búduàn","unceasing"],["的","de","(attributive particle)"],["声音","shēngyīn","sound"],["更","gèng","more"],["打动","dǎdòng","to move; to touch"],["人","rén","people"],["。"]],
+      "en": "It is not only painting: Chinese poetry also prizes saying only half of what one means and letting readers feel out the rest themselves, and in music a well-placed pause can sometimes move people more than an unbroken stream of sound."
+    },
+    {
+      "t": [["遗憾","yíhàn","regrettable"],["的","de","(nominalizer)"],["是","shì","to be"],["，"],["现代人","xiàndàirén","modern people"],["的","de","'s"],["生活","shēnghuó","life"],["似乎","sìhū","seemingly"],["越来越","yuèláiyuè","more and more"],["害怕","hàipà","to fear"],["空白","kòngbái","blank space"],["："],["日程","rìchéng","schedule"],["被","bèi","(passive marker)"],["安排","ānpái","to arrange"],["得","de","(complement particle)"],["很","hěn","very"],["紧","jǐn","tight"],["，"],["连","lián","even"],["排队","páiduì","to wait in line"],["的","de","(attributive particle)"],["几","jǐ","a few"],["分钟","fēnzhōng","minutes"],["也","yě","(even…) also"],["要","yào","have to"],["拿出","náchū","to take out"],["手机","shǒujī","phone"],["刷","shuā","to scroll"],["一","yi","(briefly)"],["刷","shuā","to scroll"],["。"]],
+      "en": "Unfortunately, modern life seems more and more afraid of blank space: schedules are packed tight, and even a few minutes in a queue mean pulling out the phone for a quick scroll."
+    },
+    {
+      "t": [["我们","wǒmen","we"],["以为","yǐwéi","to assume (wrongly)"],["塞满","sāimǎn","to cram full"],["就是","jiù shì","is exactly"],["丰富","fēngfù","rich; full"],["，"],["结果","jiéguǒ","as a result"],["却","què","however"],["常常","chángcháng","often"],["是","shì","to be"],["忙","máng","busy"],["了","le","(completed action)"],["一","yì","one"],["整天","zhěngtiān","whole day"],["，"],["回想","huíxiǎng","to think back"],["起来","qǐlai","(when one does it)"],["什么","shénme","anything"],["也","yě","(not) at all"],["没","méi","not"],["留下","liúxià","to leave behind"],["。"]],
+      "en": "We think that filling every gap means a full life, yet often we are busy all day and, looking back, find that nothing remains."
+    },
+    {
+      "t": [["心理学","xīnlǐxué","psychology"],["研究","yánjiū","research"],["发现","fāxiàn","to find"],["，"],["人","rén","a person"],["在","zài","at"],["看似","kànsì","seemingly"],["什么","shénme","anything"],["也","yě","(not) at all"],["不","bù","not"],["想","xiǎng","to think"],["的","de","(attributive particle)"],["时候","shíhou","time"],["，"],["大脑","dànǎo","brain"],["并","bìng","(emphatic) actually"],["没有","méiyǒu","not"],["停止","tíngzhǐ","to stop"],["工作","gōngzuò","to work"],["，"],["不少","bù shǎo","quite a few"],["好","hǎo","good"],["主意","zhǔyi","idea"],["恰恰","qiàqià","precisely"],["是","shì","(emphasis)"],["在","zài","at"],["这种","zhè zhǒng","this kind of"],["时候","shíhou","time"],["出现","chūxiàn","to appear"],["的","de","(emphasis)"],["。"]],
+      "en": "Psychological research has found that when we seem to be thinking about nothing, the brain does not actually stop working, and many good ideas turn up precisely at such moments."
+    },
+    {
+      "t": [["人际","rénjì","interpersonal"],["关系","guānxi","relationships"],["中","zhōng","in"],["也","yě","also"],["需要","xūyào","to need"],["留白","liúbái","leaving blank space"],["："],["话","huà","words"],["不必","búbì","need not"],["说","shuō","to say"],["满","mǎn","to the full"],["，"],["也","yě","nor"],["不必","búbì","need not"],["每件事","měi jiàn shì","every matter"],["都","dōu","all"],["争论","zhēnglùn","to argue"],["出","chū","(resultative: out)"],["个","ge","(measure word)"],["对错","duìcuò","right and wrong"],["，"],["给","gěi","to give"],["彼此","bǐcǐ","each other"],["留","liú","to leave"],["一点","yìdiǎn","a little"],["余地","yúdì","room; leeway"],["，"],["关系","guānxi","relationship"],["反而","fǎn'ér","on the contrary"],["更","gèng","more"],["长久","chángjiǔ","lasting"],["。"]],
+      "en": "Relationships need blank space too: you don't have to say everything, nor argue every matter until someone is proven right, and leaving each other a little room can actually make a relationship last longer."
+    },
+    {
+      "t": [["所以","suǒyǐ","so"],["这个","zhège","this"],["周末","zhōumò","weekend"],["，"],["我","wǒ","I"],["打算","dǎsuàn","to plan"],["在","zài","on"],["日历","rìlì","calendar"],["上","shang","on"],["留出","liúchū","to set aside"],["半天","bàntiān","half a day"],["，"],["什么","shénme","anything"],["也","yě","(not) at all"],["不","bù","not"],["安排","ānpái","to schedule"],["——"],["就","jiù","simply"],["当","dàng","to treat as"],["是","shì","to be"],["给","gěi","for"],["自己","zìjǐ","oneself"],["的","de","'s"],["生活","shēnghuó","life"],["留","liú","to leave"],["一块","yí kuài","a patch of"],["白","bái","blank"],["。"]],
+      "en": "So this weekend I plan to set aside half a day on my calendar and schedule nothing at all, as if leaving a patch of blank space in my own life."
+    }
+  ],
+  "vocab": [
+    ["留白","liúbái","leaving blank space (in art); leaving room"],
+    ["停顿","tíngdùn","pause"],
+    ["恰到好处","qiàdào hǎochù","just right"],
+    ["余地","yúdì","room; leeway"],
+    ["讲究","jiǎngjiu","to pay attention to; to value"],
+    ["彼此","bǐcǐ","each other"]
+  ],
+  "quiz": [
+    {"q":"According to the passage, what can the blank areas in a Chinese painting represent?","a":["Mistakes the painter could not fix","Water, clouds or a distant place without end","Space reserved for the buyer's signature"],"c":1},
+    {"q":"What does the passage say modern people often do with even a few spare minutes?","a":["Read a few pages of poetry","Plan the next weekend in detail","Take out their phones and scroll"],"c":2},
+    {"q":"What does the author plan to do this weekend?","a":["Set aside half a day on the calendar with nothing scheduled","Visit an exhibition of Chinese paintings","Fill every hour with useful activities"],"c":0}
+  ],
+  "grammar": [
+    {"p":"并不是……，而是……","e":"'It is not (as you might think)… but rather…'. 并 strengthens the denial of a possible assumption, and 而是 gives the real situation. E.g. 他并不是不想来，而是太忙了 (it's not that he didn't want to come; he was simply too busy).","x":"这些空白并不是画家懒，而是故意留下的。"},
+    {"p":"……在于……","e":"'… lies in …'. A formal pattern that names where the essence or key of something is. E.g. 学习的关键在于坚持 (the key to learning lies in persistence).","x":"它的精彩之处在于把一部分想象的空间留给了看画的人。"},
+    {"p":"以为……","e":"以为 means 'to (mistakenly) think'. Unlike 认为, it usually implies that the belief turns out to be wrong. E.g. 我以为他走了，原来他还在 (I thought he'd left, but he was still here).","x":"我们以为塞满就是丰富，结果却常常是忙了一整天，回想起来什么也没留下。"}
+  ]
+}

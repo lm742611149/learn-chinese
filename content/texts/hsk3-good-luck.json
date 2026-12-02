@@ -1,0 +1,60 @@
+{
+  "slug": "hsk3-good-luck",
+  "level": 3,
+  "title_zh": "祝你好运",
+  "title_py": "Zhù nǐ hǎoyùn",
+  "title_en": "Good Luck in Chinese",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["我","wǒ","my"],["朋友","péngyou","friend"],["的","de","(possessive particle)"],["女儿","nǚ'ér","daughter"],["明天","míngtiān","tomorrow"],["要","yào","to be going to"],["考试","kǎoshì","to take an exam"],["，"],["这","zhè","this"],["是","shì","to be"],["她","tā","her"],["今年","jīnnián","this year"],["最","zuì","most"],["大","dà","big"],["的","de","(particle)"],["一次","yí cì","one time"],["考试","kǎoshì","exam"],["。"]],
+      "en": "My friend's daughter has an exam tomorrow — the biggest one she has this year."
+    },
+    {
+      "t": [["晚上","wǎnshang","evening"],["我","wǒ","I"],["去","qù","to go"],["朋友","péngyou","friend"],["家","jiā","home"],["看","kàn","to visit"],["她","tā","her"],["，"],["还","hái","also"],["带","dài","to bring"],["了","le","(completed action)"],["一","yì","one"],["盒","hé","box"],["鸡蛋","jīdàn","eggs"],["，"],["说","shuō","to say"],["明天","míngtiān","tomorrow"],["早上","zǎoshang","morning"],["吃","chī","to eat"],["两","liǎng","two"],["个","gè","(measure word)"],["，"],["对","duì","for; to"],["身体","shēntǐ","body; health"],["好","hǎo","good"],["。"]],
+      "en": "In the evening I went over to see her and brought a box of eggs, saying two for breakfast tomorrow would be good for her."
+    },
+    {
+      "t": [["没想到","méi xiǎngdào","unexpectedly"],["朋友","péngyou","friend"],["马上","mǎshàng","right away"],["把","bǎ","(object marker)"],["鸡蛋","jīdàn","eggs"],["放","fàng","to put"],["到","dào","to"],["了","le","(completed action)"],["一边","yìbiān","one side; aside"],["："],["“"],["考试","kǎoshì","exam"],["前","qián","before"],["不","bù","not"],["能","néng","can"],["吃","chī","to eat"],["鸡蛋","jīdàn","eggs"],["！"],["”"]],
+      "en": "To my surprise, my friend immediately put the eggs aside: \"No eggs before an exam!\""
+    },
+    {
+      "t": [["我","wǒ","I"],["问","wèn","to ask"],["为什么","wèishénme","why"],["，"],["她","tā","she"],["告诉","gàosu","to tell"],["我","wǒ","me"],["："],["鸡蛋","jīdàn","egg"],["是","shì","to be"],["圆","yuán","round"],["的","de","(particle)"],["，"],["像","xiàng","to look like"],["一个","yí ge","a; one"],["零","líng","zero"],["，"],["考试","kǎoshì","exam"],["前","qián","before"],["吃","chī","to eat"],["了","le","(completed action)"],["，"],["怕","pà","to be afraid"],["得","dé","to get"],["零","líng","zero"],["分","fēn","point; mark"],["。"]],
+      "en": "I asked why, and she told me: an egg is round, like a zero — eat one before an exam and you might get a zero."
+    },
+    {
+      "t": [["她","tā","her"],["女儿","nǚ'ér","daughter"],["在","zài","at"],["旁边","pángbiān","beside"],["说","shuō","to say"],["："],["“"],["妈妈","māma","mom"],["，"],["现在","xiànzài","now; these days"],["谁","shéi","who"],["还","hái","still"],["怕","pà","to be afraid of"],["这个","zhège","this"],["啊","a","(exclamation particle)"],["！"],["”"]],
+      "en": "Her daughter, standing nearby, said: \"Mom, who still worries about that these days!\""
+    },
+    {
+      "t": [["走","zǒu","to leave"],["的","de","(particle)"],["时候","shíhou","when"],["，"],["我","wǒ","I"],["对","duì","to"],["她","tā","her"],["女儿","nǚ'ér","daughter"],["说","shuō","to say"],["："],["“"],["祝","zhù","to wish"],["你","nǐ","you"],["好运","hǎoyùn","good luck"],["！"],["明天","míngtiān","tomorrow"],["一定","yídìng","surely"],["没问题","méi wèntí","no problem"],["！"],["”"]],
+      "en": "When I left, I said to the daughter: \"Good luck! You'll do fine tomorrow!\""
+    },
+    {
+      "t": [["可是","kěshì","but"],["第二天","dì-èr tiān","the next day"],["早上","zǎoshang","morning"],["，"],["她","tā","she"],["还是","háishi","still"],["没","méi","not"],["吃","chī","to eat"],["鸡蛋","jīdàn","eggs"],["，"],["只","zhǐ","only"],["喝","hē","to drink"],["了","le","(completed action)"],["一","yì","one"],["杯","bēi","glass; cup"],["牛奶","niúnǎi","milk"],["。"]],
+      "en": "But the next morning she still didn't eat any eggs — she only drank a glass of milk."
+    },
+    {
+      "t": [["晚上","wǎnshang","evening"],["她","tā","she"],["给","gěi","to"],["我","wǒ","me"],["打电话","dǎ diànhuà","to make a phone call"],["："],["“"],["考","kǎo","to take (an exam)"],["得","de","(complement particle)"],["不错","búcuò","pretty good"],["！"],["现在","xiànzài","now"],["我","wǒ","I"],["可以","kěyǐ","can"],["吃","chī","to eat"],["鸡蛋","jīdàn","eggs"],["了","le","(change of state)"],["吧","ba","(particle: right?)"],["？"],["”"]],
+      "en": "That evening she called me: \"It went pretty well! I can eat eggs now, right?\""
+    }
+  ],
+  "vocab": [
+    ["祝","zhù","to wish"],
+    ["好运","hǎoyùn","good luck"],
+    ["零","líng","zero"],
+    ["怕","pà","to be afraid; to worry"],
+    ["一边","yìbiān","one side; aside"],
+    ["没想到","méi xiǎngdào","unexpectedly"]
+  ],
+  "quiz": [
+    {"q":"Why did the friend take the eggs away?","a":["Eating eggs before an exam is thought to bring a zero","Her daughter doesn't like eggs","The eggs were not fresh"],"c":0},
+    {"q":"What did the daughter think of the egg rule?","a":["She was scared of it","She had never heard of it","She thought nobody worries about it anymore"],"c":2},
+    {"q":"What did the daughter have the next morning?","a":["Two eggs","A glass of milk","Nothing at all"],"c":1}
+  ],
+  "grammar": [
+    {"p":"祝你 + wish (I wish you…)","e":"祝 is used to wish someone well; the wish comes right after 祝你.","x":"祝你好运！— Good luck!"},
+    {"p":"V + 得 + 不错 / 很好 (how well something went)","e":"得 after a verb introduces how the action turned out.","x":"考得不错！— The exam went pretty well!"},
+    {"p":"谁还……啊 (who still…?)","e":"A rhetorical question meaning 'nobody does that anymore'.","x":"现在谁还怕这个啊！— Who still worries about that these days!"}
+  ]
+}

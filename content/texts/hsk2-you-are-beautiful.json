@@ -1,0 +1,52 @@
+{
+  "slug": "hsk2-you-are-beautiful",
+  "level": 2,
+  "title_zh": "你真漂亮",
+  "title_py": "Nǐ zhēn piàoliang",
+  "title_en": "You Are Beautiful in Chinese",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["今天", "jīntiān", "today"],["是", "shì", "to be"],["妻子", "qīzi", "wife"],["的", "de", "(possessive particle)"],["生日", "shēngrì", "birthday"],["，"],["我", "wǒ", "I"],["送", "sòng", "to give (as a gift)"],["了", "le", "(completed action)"],["她", "tā", "her"],["一", "yí", "one"],["件", "jiàn", "(measure word for clothes)"],["红色", "hóngsè", "red"],["的", "de", "(particle)"],["裙子", "qúnzi", "skirt; dress"],["。"]],
+      "en": "Today is my wife's birthday, and I gave her a red dress."
+    },
+    {
+      "t": [["她", "tā", "she"],["穿", "chuān", "to put on"],["上", "shang", "(result: on)"],["以后", "yǐhòu", "after"],["，"],["问", "wèn", "to ask"],["我", "wǒ", "me"],["："],["“"],["怎么样", "zěnmeyàng", "how is it"],["？"],["好看", "hǎokàn", "good-looking"],["吗", "ma", "(question particle)"],["？"],["”"]],
+      "en": "After she put it on, she asked me: \"What do you think? Does it look good?\""
+    },
+    {
+      "t": [["我", "wǒ", "I"],["说", "shuō", "to say"],["："],["“"],["这", "zhè", "this"],["件", "jiàn", "(measure word for clothes)"],["裙子", "qúnzi", "skirt; dress"],["真", "zhēn", "really"],["漂亮", "piàoliang", "beautiful"],["！"],["”"]],
+      "en": "I said: \"This dress is really beautiful!\""
+    },
+    {
+      "t": [["她", "tā", "she"],["看", "kàn", "to look"],["了", "le", "(completed action)"],["看", "kàn", "to look"],["我", "wǒ", "me"],["，"],["问", "wèn", "to ask"],["："],["“"],["是", "shì", "to be"],["裙子", "qúnzi", "skirt; dress"],["漂亮", "piàoliang", "beautiful"],["，"],["还是", "háishi", "or"],["我", "wǒ", "I"],["漂亮", "piàoliang", "beautiful"],["？"],["”"]],
+      "en": "She looked at me and asked: \"Is it the dress that's beautiful, or me?\""
+    },
+    {
+      "t": [["我", "wǒ", "I"],["马上", "mǎshàng", "right away"],["说", "shuō", "to say"],["："],["“"],["你", "nǐ", "you"],["真", "zhēn", "really"],["漂亮", "piàoliang", "beautiful"],["！"],["你", "nǐ", "you"],["穿", "chuān", "to wear"],["什么", "shénme", "what; anything"],["都", "dōu", "all"],["漂亮", "piàoliang", "beautiful"],["。"],["”"]],
+      "en": "I said right away: \"You're beautiful! You look beautiful in anything.\""
+    },
+    {
+      "t": [["她", "tā", "she"],["说", "shuō", "to say"],["："],["“"],["那", "nà", "then"],["明天", "míngtiān", "tomorrow"],["你", "nǐ", "you"],["再", "zài", "again"],["给", "gěi", "for"],["我", "wǒ", "me"],["买", "mǎi", "to buy"],["一", "yí", "one"],["件", "jiàn", "(measure word for clothes)"],["黑色", "hēisè", "black"],["的", "de", "(one)"],["，"],["我", "wǒ", "I"],["穿", "chuān", "to wear"],["也", "yě", "also"],["会", "huì", "will"],["很", "hěn", "very"],["漂亮", "piàoliang", "beautiful"],["。"],["”"]],
+      "en": "She said: \"Then tomorrow buy me a black one too — I'll look beautiful in that as well.\""
+    }
+  ],
+  "vocab": [
+    ["漂亮", "piàoliang", "beautiful; pretty"],
+    ["真", "zhēn", "really; truly"],
+    ["裙子", "qúnzi", "skirt; dress"],
+    ["件", "jiàn", "(measure word for clothes)"],
+    ["还是", "háishi", "or (in questions)"],
+    ["好看", "hǎokàn", "good-looking"]
+  ],
+  "quiz": [
+    {"q": "Why does the writer give his wife a dress?", "a": ["It is her birthday", "It is New Year", "She asked for one"], "c": 0},
+    {"q": "What question does the wife ask after he praises the dress?", "a": ["How much it cost", "Whether the dress or she is the beautiful one", "Where he bought it"], "c": 1},
+    {"q": "What does the wife want at the end?", "a": ["To return the dress", "To go out for dinner", "A black dress as well"], "c": 2}
+  ],
+  "grammar": [
+    {"p": "真 + adjective（really…）", "e": "真 before an adjective makes an exclamation. 你真漂亮 is the most natural way to say \"you're beautiful\" — stronger and warmer than 你很漂亮.", "x": "这件裙子真漂亮！— This dress is really beautiful!"},
+    {"p": "是 A，还是 B？（is it A or B?）", "e": "还是 links two choices in a question. Putting 是 in front of the first choice makes the contrast sharper.", "x": "是裙子漂亮，还是我漂亮？— Is it the dress that's beautiful, or me?"},
+    {"p": "什么 + 都（anything / everything）", "e": "A question word followed by 都 means \"no matter what\". 穿什么都漂亮 = beautiful whatever you wear.", "x": "你穿什么都漂亮。— You look beautiful in anything."}
+  ]
+}

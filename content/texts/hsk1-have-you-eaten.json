@@ -1,0 +1,52 @@
+{
+  "slug": "hsk1-have-you-eaten",
+  "level": 1,
+  "title_zh": "你吃饭了吗",
+  "title_py": "Nǐ chī fàn le ma",
+  "title_en": "Have You Eaten in Chinese",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["中午","zhōngwǔ","noon"],["十二","shí'èr","twelve"],["点","diǎn","o'clock"],["，"],["我","wǒ","I; me"],["在","zài","at"],["学校","xuéxiào","school"],["外面","wàimiàn","outside"],["看见","kànjiàn","to see"],["李老师","Lǐ lǎoshī","Teacher Li"],["。"]],
+      "en": "At twelve noon, I see Teacher Li outside the school."
+    },
+    {
+      "t": [["李老师","Lǐ lǎoshī","Teacher Li"],["说","shuō","to say"],["："],["“"],["你","nǐ","you"],["吃饭","chī fàn","to eat (a meal)"],["了","le","(completed action)"],["吗","ma","(question particle)"],["？"],["”"]],
+      "en": "Teacher Li says, \"Have you eaten?\""
+    },
+    {
+      "t": [["我","wǒ","I; me"],["说","shuō","to say"],["："],["“"],["没有","méiyǒu","not yet; haven't"],["。"],["”"],["我","wǒ","I; me"],["想","xiǎng","to think"],["："],["老师","lǎoshī","teacher"],["要","yào","to be going to"],["请","qǐng","to treat; to invite"],["我","wǒ","I; me"],["吃饭","chī fàn","to eat (a meal)"],["吗","ma","(question particle)"],["？"]],
+      "en": "I say, \"Not yet.\" I think: is the teacher going to treat me to lunch?"
+    },
+    {
+      "t": [["李老师","Lǐ lǎoshī","Teacher Li"],["说","shuō","to say"],["："],["“"],["好","hǎo","OK"],["，"],["再见","zàijiàn","goodbye"],["！"],["”"],["她","tā","she; her"],["回家","huí jiā","to go home"],["了","le","(completed action)"],["。"]],
+      "en": "Teacher Li says, \"OK, goodbye!\" and goes home."
+    },
+    {
+      "t": [["我","wǒ","my"],["的","de","(possessive particle)"],["中国","Zhōngguó","China"],["朋友","péngyou","friend"],["小美","Xiǎoměi","Xiaomei (name)"],["说","shuō","to say"],["："],["“"],["老师","lǎoshī","teacher"],["不","bú","not"],["是","shì","to be"],["请","qǐng","to treat; to invite"],["你","nǐ","you"],["吃饭","chī fàn","to eat (a meal)"],["，"],["‘"],["你","nǐ","you"],["吃饭","chī fàn","to eat (a meal)"],["了","le","(completed action)"],["吗","ma","(question particle)"],["’"],["是","shì","to be"],["中国人","Zhōngguórén","Chinese people"],["的","de","(possessive particle)"],["‘"],["你好","nǐ hǎo","hello"],["’"],["。"],["”"]],
+      "en": "My Chinese friend Xiaomei says, \"The teacher wasn't inviting you to eat. 'Have you eaten?' is how Chinese people say 'hello.'\""
+    },
+    {
+      "t": [["下午","xiàwǔ","afternoon"],["一","yī","one"],["点","diǎn","o'clock"],["，"],["我","wǒ","I; me"],["在","zài","in; at"],["商店","shāngdiàn","shop"],["看见","kànjiàn","to see"],["同学","tóngxué","classmate"],["王明","Wáng Míng","Wang Ming (name)"],["，"],["我","wǒ","I; me"],["说","shuō","to say"],["："],["“"],["王明","Wáng Míng","Wang Ming"],["，"],["你","nǐ","you"],["吃饭","chī fàn","to eat (a meal)"],["了","le","(completed action)"],["吗","ma","(question particle)"],["？"],["”"]],
+      "en": "At one in the afternoon, I see my classmate Wang Ming in a shop, and I say, \"Wang Ming, have you eaten?\""
+    }
+  ],
+  "vocab": [
+    ["吃饭","chī fàn","to eat (a meal)"],
+    ["没有","méiyǒu","not yet; haven't"],
+    ["请","qǐng","to treat; to invite"],
+    ["中午","zhōngwǔ","noon"],
+    ["外面","wàimiàn","outside"],
+    ["中国人","Zhōngguórén","Chinese people"]
+  ],
+  "quiz": [
+    {"q":"Where does the narrator meet Teacher Li?","a":["In a shop","Outside the school","At the teacher's home"],"c":1},
+    {"q":"What does the narrator think Teacher Li's question means?","a":["An invitation to lunch","A question about homework","A way to say goodbye"],"c":0},
+    {"q":"What does the narrator do at the end?","a":["Invites Wang Ming to lunch","Goes home to eat","Greets Wang Ming with \"Have you eaten?\""],"c":2}
+  ],
+  "grammar": [
+    {"p":"你吃饭了吗？— a greeting, not an invitation","e":"Chinese people often greet friends and neighbours around mealtimes with 你吃饭了吗? (\"Have you eaten?\"). It works like \"hello\" or \"how's it going\"; a short answer like 吃了 or 没有 is enough, and nobody expects to buy you lunch.","x":"你吃饭了吗？— Have you eaten? (Hi!)"},
+    {"p":"verb + 了 + 吗 — has it happened yet?","e":"了 after a verb shows the action is done; adding 吗 turns it into a yes/no question about whether it has happened.","x":"你吃饭了吗？— Have you eaten?"},
+    {"p":"没有 — \"not yet\" as a short answer","e":"To say an action has not happened, answer with 没有 (not 不). 不 is for habits and wishes; 没有 is for things that haven't happened.","x":"你吃饭了吗？没有。— Have you eaten? Not yet."}
+  ]
+}

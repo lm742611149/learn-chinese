@@ -1,0 +1,56 @@
+{
+  "slug": "hsk2-dont-cry",
+  "level": 2,
+  "title_zh": "别哭",
+  "title_py": "Bié kū",
+  "title_en": "Don't Cry in Chinese",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["儿子", "érzi", "son"],["今年", "jīnnián", "this year"],["三", "sān", "three"],["岁", "suì", "years old"],["，"],["上个月", "shàng ge yuè", "last month"],["他", "tā", "he"],["第一次", "dì-yī cì", "for the first time"],["去", "qù", "to go"],["上学", "shàngxué", "to go to school"],["。"]],
+      "en": "My son is three this year, and last month he went to school for the first time."
+    },
+    {
+      "t": [["到", "dào", "to arrive"],["了", "le", "(completed action)"],["学校", "xuéxiào", "school"],["门口", "ménkǒu", "doorway"],["，"],["他", "tā", "he"],["不", "bù", "not"],["想", "xiǎng", "to want"],["进", "jìn", "to enter"],["去", "qù", "(direction: in)"],["，"],["哭", "kū", "to cry"],["了", "le", "(change of state)"],["。"]],
+      "en": "When we got to the school gate, he didn't want to go in and started crying."
+    },
+    {
+      "t": [["我", "wǒ", "I"],["说", "shuō", "to say"],["："],["“"],["别", "bié", "don't"],["哭", "kū", "to cry"],["，"],["别", "bié", "don't"],["哭", "kū", "to cry"],["，"],["下午", "xiàwǔ", "afternoon"],["妈妈", "māma", "mom"],["就", "jiù", "then"],["来", "lái", "to come"],["接", "jiē", "to pick up"],["你", "nǐ", "you"],["。"],["”"]],
+      "en": "I said: \"Don't cry, don't cry. Mom will come pick you up this afternoon.\""
+    },
+    {
+      "t": [["老师", "lǎoshī", "teacher"],["告诉", "gàosu", "to tell"],["我", "wǒ", "me"],["，"],["很多", "hěn duō", "many"],["孩子", "háizi", "child"],["第一次", "dì-yī cì", "the first time"],["来", "lái", "to come"],["都", "dōu", "all"],["会", "huì", "will"],["哭", "kū", "to cry"],["。"]],
+      "en": "The teacher told me that lots of kids cry the first time they come."
+    },
+    {
+      "t": [["一个", "yí ge", "one (+ measure word)"],["星期", "xīngqī", "week"],["以后", "yǐhòu", "after"],["，"],["他", "tā", "he"],["已经", "yǐjīng", "already"],["不", "bù", "not"],["哭", "kū", "to cry"],["了", "le", "(change of state)"],["，"],["还", "hái", "also"],["认识", "rènshi", "to get to know"],["了", "le", "(completed action)"],["很多", "hěn duō", "many"],["新", "xīn", "new"],["朋友", "péngyou", "friend"],["。"]],
+      "en": "A week later, he'd stopped crying and had made lots of new friends."
+    },
+    {
+      "t": [["今天", "jīntiān", "today"],["早上", "zǎoshang", "morning"],["，"],["我", "wǒ", "I"],["在", "zài", "at"],["门口", "ménkǒu", "doorway"],["看", "kàn", "to watch"],["他", "tā", "him"],["走", "zǒu", "to walk"],["进", "jìn", "(direction: into)"],["教室", "jiàoshì", "classroom"],["，"],["有点儿", "yǒudiǎnr", "a little"],["不", "bù", "not"],["想", "xiǎng", "to want"],["走", "zǒu", "to leave"],["。"]],
+      "en": "This morning, I stood at the gate watching him walk into the classroom, and I didn't really want to leave."
+    },
+    {
+      "t": [["他", "tā", "he"],["回头", "huítóu", "to turn around"],["看", "kàn", "to look"],["了", "le", "(completed action)"],["看", "kàn", "to look"],["我", "wǒ", "me"],["，"],["说", "shuō", "to say"],["："],["“"],["妈妈", "māma", "mom"],["，"],["别", "bié", "don't"],["哭", "kū", "to cry"],["，"],["下午", "xiàwǔ", "afternoon"],["见", "jiàn", "to see"],["！"],["”"]],
+      "en": "He turned around, looked at me and said: \"Mom, don't cry. See you this afternoon!\""
+    }
+  ],
+  "vocab": [
+    ["别", "bié", "don't"],
+    ["哭", "kū", "to cry"],
+    ["接", "jiē", "to pick up (someone)"],
+    ["上学", "shàngxué", "to go to school"],
+    ["孩子", "háizi", "child"],
+    ["回头", "huítóu", "to turn around"]
+  ],
+  "quiz": [
+    {"q": "Why does the son cry at the school gate?", "a": ["He is hungry", "He lost his toy", "He doesn't want to go in"], "c": 2},
+    {"q": "What does the teacher say?", "a": ["Lots of kids cry the first time", "The son should stay home", "Mom should stay in the classroom"], "c": 0},
+    {"q": "Who says \"别哭\" at the end of the story?", "a": ["The teacher", "The son", "The mom"], "c": 1}
+  ],
+  "grammar": [
+    {"p": "别 + verb（don't…）", "e": "别 tells someone not to do something. Saying it twice — 别哭，别哭 — sounds softer and more comforting, the way you'd talk to a child.", "x": "别哭，别哭。— Don't cry, don't cry."},
+    {"p": "不 + verb + 了（not anymore）", "e": "了 at the end of a negative sentence shows a change: something that used to happen has stopped.", "x": "他已经不哭了。— He doesn't cry anymore."},
+    {"p": "verb + 进 / 进去（moving in）", "e": "进 after a verb of movement shows going into a place. 去 adds that the movement is away from the speaker.", "x": "他不想进去。— He didn't want to go in."}
+  ]
+}

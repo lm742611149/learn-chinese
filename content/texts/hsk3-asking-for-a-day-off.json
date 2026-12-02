@@ -1,0 +1,60 @@
+{
+  "slug": "hsk3-asking-for-a-day-off",
+  "level": 3,
+  "title_zh": "请假",
+  "title_py": "Qǐngjià",
+  "title_en": "Asking for a Day Off in Chinese",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["我","wǒ","my"],["的","de","(possessive particle)"],["猫","māo","cat"],["生病","shēngbìng","to be sick"],["了","le","(change of state)"],["，"],["两","liǎng","two"],["天","tiān","day"],["没","méi","not"],["吃","chī","to eat"],["东西","dōngxi","things; food"],["，"],["明天","míngtiān","tomorrow"],["上午","shàngwǔ","morning"],["我","wǒ","I"],["得","děi","to have to"],["带","dài","to take"],["它","tā","it"],["去","qù","to go"],["动物","dòngwù","animal"],["医院","yīyuàn","hospital"],["。"]],
+      "en": "My cat is sick and hasn't eaten for two days, so tomorrow morning I have to take it to the animal hospital."
+    },
+    {
+      "t": [["这","zhè","this"],["是","shì","to be"],["我","wǒ","my"],["第一次","dì-yī cì","first time"],["在","zài","at"],["中国","Zhōngguó","China"],["公司","gōngsī","company"],["请假","qǐngjià","to ask for leave"],["，"],["所以","suǒyǐ","so"],["我","wǒ","I"],["给","gěi","to; for"],["经理","jīnglǐ","manager"],["写","xiě","to write"],["了","le","(completed action)"],["一","yì","one"],["条","tiáo","(measure word for messages)"],["很","hěn","very"],["长","cháng","long"],["的","de","(particle)"],["微信","Wēixìn","WeChat message"],["。"]],
+      "en": "It was my first time asking for leave at a Chinese company, so I wrote my manager a very long WeChat message."
+    },
+    {
+      "t": [["我","wǒ","I"],["把","bǎ","(object marker)"],["猫","māo","cat"],["哪儿","nǎr","where"],["不","bù","not"],["舒服","shūfu","comfortable; well"],["、"],["什么时候","shénme shíhou","when"],["开始","kāishǐ","to start"],["不","bù","not"],["吃","chī","to eat"],["东西","dōngxi","food"],["，"],["都","dōu","all"],["写","xiě","to write"],["得","de","(complement particle)"],["很","hěn","very"],["清楚","qīngchu","clear"],["。"]],
+      "en": "I explained it all very clearly — where the cat felt unwell and when it stopped eating."
+    },
+    {
+      "t": [["同事","tóngshì","colleague"],["小王","Xiǎo Wáng","Xiao Wang"],["看","kàn","to look; to read"],["了","le","(completed action)"],["，"],["笑","xiào","to laugh"],["着","zhe","(continuous aspect)"],["说","shuō","to say"],["："],["“"],["不用","búyòng","no need"],["写","xiě","to write"],["这么","zhème","so"],["多","duō","much"],["。"],["”"]],
+      "en": "My colleague Xiao Wang read it and laughed: \"You don't need to write so much.\""
+    },
+    {
+      "t": [["“"],["你","nǐ","you"],["写","xiě","to write"],["‘"],["经理","jīnglǐ","manager"],["，"],["明天","míngtiān","tomorrow"],["上午","shàngwǔ","morning"],["我","wǒ","I"],["家里","jiāli","at home; family"],["有","yǒu","to have"],["点儿","diǎnr","a bit"],["事","shì","matter; thing"],["，"],["想","xiǎng","to want"],["请","qǐng","to ask for"],["半天","bàntiān","half a day"],["假","jià","leave; time off"],["’"],["，"],["这样","zhèyàng","like this"],["就","jiù","then"],["行","xíng","OK; fine"],["了","le","(particle)"],["。"],["”"]],
+      "en": "\"Just write: 'Manager, I have something to take care of at home tomorrow morning, and I'd like to take half a day off.' That's enough.\""
+    },
+    {
+      "t": [["我","wǒ","I"],["照","zhào","according to"],["他","tā","he"],["说","shuō","to say"],["的","de","(particle)"],["发","fā","to send"],["了","le","(completed action)"],["过去","guòqu","over (to someone)"],["，"],["一","yì","one"],["分钟","fēnzhōng","minute"],["以后","yǐhòu","after"],["，"],["经理","jīnglǐ","manager"],["只","zhǐ","only"],["回","huí","to reply"],["了","le","(completed action)"],["两","liǎng","two"],["个","gè","(measure word)"],["字","zì","character"],["："],["“"],["好的","hǎo de","OK"],["。"],["”"]],
+      "en": "I sent it the way he said, and a minute later my manager replied with just two characters: \"OK.\""
+    },
+    {
+      "t": [["第二天","dì-èr tiān","the next day"],["上午","shàngwǔ","morning"],["，"],["我","wǒ","I"],["带","dài","to take"],["猫","māo","cat"],["到","dào","to arrive at"],["了","le","(completed action)"],["动物","dòngwù","animal"],["医院","yīyuàn","hospital"],["，"],["发现","fāxiàn","to find"],["经理","jīnglǐ","manager"],["也","yě","also"],["在","zài","at"],["那儿","nàr","there"],["排队","páiduì","to wait in line"],["，"],["旁边","pángbiān","beside"],["还","hái","also"],["坐","zuò","to sit"],["着","zhe","(continuous aspect)"],["他","tā","his"],["的","de","(possessive particle)"],["小狗","xiǎo gǒu","little dog"],["。"]],
+      "en": "The next morning I took my cat to the animal hospital — and found my manager waiting in line there too, with his little dog sitting beside him."
+    },
+    {
+      "t": [["他","tā","he"],["看","kàn","to look"],["了","le","(completed action)"],["看","kàn","to look"],["我","wǒ","me"],["，"],["问","wèn","to ask"],["："],["“"],["你","nǐ","you"],["家里","jiāli","at home; family"],["也","yě","also"],["有","yǒu","to have"],["点儿","diǎnr","a bit"],["事","shì","matter; thing"],["？"],["”"]],
+      "en": "He looked at me and asked: \"Something to take care of at home, too?\""
+    }
+  ],
+  "vocab": [
+    ["请假","qǐngjià","to ask for leave; to take time off"],
+    ["经理","jīnglǐ","manager"],
+    ["假","jià","leave; time off"],
+    ["清楚","qīngchu","clear"],
+    ["排队","páiduì","to wait in line"],
+    ["动物","dòngwù","animal"]
+  ],
+  "quiz": [
+    {"q":"Why did the narrator need time off?","a":["To move house","To see a doctor","To take a sick cat to the animal hospital"],"c":2},
+    {"q":"What was Xiao Wang's advice?","a":["Keep the message short and just say there's something at home","Call the manager instead of writing","Ask for a whole week off"],"c":0},
+    {"q":"Who did the narrator run into at the animal hospital?","a":["Xiao Wang","The manager, with his dog","An old classmate"],"c":1}
+  ],
+  "grammar": [
+    {"p":"请 + (time) + 假 (to ask for time off)","e":"请假 is a separable verb: the length of time goes between 请 and 假.","x":"我想请半天假。— I'd like to take half a day off."},
+    {"p":"把 + O + V + 得 + description","e":"把 brings the object forward; V + 得 then describes how the action was done.","x":"我把这些都写得很清楚。— I wrote all of this very clearly."},
+    {"p":"家里有点儿事 (something came up at home)","e":"A polite, vague reason people commonly give when asking for leave — no further details are expected.","x":"明天上午我家里有点儿事。— I have something to take care of at home tomorrow morning."}
+  ]
+}

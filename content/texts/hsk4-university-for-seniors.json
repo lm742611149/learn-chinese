@@ -1,0 +1,60 @@
+{
+  "slug": "hsk4-university-for-seniors",
+  "level": 4,
+  "title_zh": "老年大学",
+  "title_py": "Lǎonián dàxué",
+  "title_en": "University for Seniors",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["我","wǒ","my"],["妈妈","māma","mom"],["退休","tuìxiū","to retire"],["以后","yǐhòu","after"],["，"],["报名","bàomíng","to sign up"],["上","shàng","to attend"],["了","le","(completed action)"],["老年大学","lǎonián dàxué","university for seniors"],["。"]],
+      "en": "After my mom retired, she signed up for a university for seniors."
+    },
+    {
+      "t": [["老年大学","lǎonián dàxué","university for seniors"],["的","de","(possessive)"],["课","kè","class"],["很","hěn","very"],["便宜","piányi","cheap"],["，"],["一","yì","one"],["门","mén","(measure word for courses)"],["课","kè","course"],["一年","yì nián","a year"],["只要","zhǐyào","only costs"],["几","jǐ","a few"],["百","bǎi","hundred"],["块","kuài","yuan"],["钱","qián","money"],["，"],["可是","kěshì","but"],["想","xiǎng","to want"],["上","shàng","to attend"],["的","de","(the ones who)"],["人","rén","people"],["特别","tèbié","especially"],["多","duō","many"],["。"]],
+      "en": "Classes at the seniors' university are cheap — a course costs only a few hundred yuan a year — but a huge number of people want to attend."
+    },
+    {
+      "t": [["受欢迎","shòu huānyíng","popular"],["的","de","(particle)"],["课","kè","class"],["，"],["比如","bǐrú","for example"],["唱歌","chànggē","singing"],["、"],["跳舞","tiàowǔ","dancing"],["和","hé","and"],["用","yòng","to use"],["手机","shǒujī","phone"],["拍照","pāizhào","to take photos"],["，"],["网上","wǎngshàng","online"],["一","yī","as soon as"],["开始","kāishǐ","to start"],["报名","bàomíng","registration"],["，"],["几","jǐ","a few"],["分钟","fēnzhōng","minutes"],["就","jiù","then"],["没有","méiyǒu","there are no"],["位置","wèizhi","places; seats"],["了","le","(change of state)"],["。"]],
+      "en": "For popular classes like singing, dancing and phone photography, all the places are gone within a few minutes of online registration opening."
+    },
+    {
+      "t": [["我","wǒ","my"],["妈妈","māma","mom"],["选","xuǎn","to choose"],["了","le","(completed action)"],["书法","shūfǎ","calligraphy"],["课","kè","class"],["和","hé","and"],["英语","Yīngyǔ","English"],["课","kè","class"],["，"],["一个","yí ge","one"],["星期","xīngqī","week"],["去","qù","to go"],["三","sān","three"],["次","cì","times"],["，"],["比","bǐ","than"],["上班","shàngbān","working"],["的","de","(particle)"],["时候","shíhou","time"],["还","hái","even"],["忙","máng","busy"],["。"]],
+      "en": "My mom chose calligraphy and English, goes three times a week, and is even busier than when she was working."
+    },
+    {
+      "t": [["她","tā","she"],["说","shuō","to say"],["，"],["在","zài","at"],["那里","nàli","there"],["最","zuì","most"],["开心","kāixīn","happy"],["的","de","(the thing that)"],["不是","bú shì","is not"],["学会","xuéhuì","to learn"],["了","le","(completed action)"],["什么","shénme","what"],["，"],["而是","ér shì","but rather"],["认识","rènshi","to get to know"],["了","le","(completed action)"],["一","yì","a"],["群","qún","group"],["跟","gēn","with"],["她","tā","her"],["差不多","chàbuduō","about the same"],["大","dà","age"],["的","de","(particle)"],["新","xīn","new"],["朋友","péngyou","friends"],["。"]],
+      "en": "She says the best part isn't what she has learned there, but getting to know a group of new friends about her age."
+    },
+    {
+      "t": [["她们","tāmen","they"],["下课","xiàkè","to finish class"],["以后","yǐhòu","after"],["常常","chángcháng","often"],["一起","yìqǐ","together"],["去","qù","to go"],["喝茶","hē chá","to drink tea"],["，"],["周末","zhōumò","weekend"],["还","hái","also"],["约","yuē","to arrange"],["好","hǎo","(done)"],["去","qù","to go"],["公园","gōngyuán","park"],["拍照","pāizhào","to take photos"],["。"]],
+      "en": "After class they often go for tea together, and on weekends they even arrange to take photos in the park."
+    },
+    {
+      "t": [["以前","yǐqián","before"],["她","tā","she"],["总","zǒng","always"],["给","gěi","to"],["我","wǒ","me"],["打电话","dǎ diànhuà","to phone"],["，"],["问","wèn","to ask"],["我","wǒ","me"],["什么时候","shénme shíhou","when"],["回家","huíjiā","to come home"],["；"],["现在","xiànzài","now"],["我","wǒ","I"],["给","gěi","to"],["她","tā","her"],["打电话","dǎ diànhuà","to phone"],["，"],["她","tā","she"],["常常","chángcháng","often"],["说","shuō","to say"],["："],["“"],["忙","máng","busy"],["着","zhe","(ongoing)"],["呢","ne","(particle)"],["，"],["在","zài","(in the middle of)"],["上课","shàngkè","having class"],["。"],["”"]],
+      "en": "She used to call me all the time to ask when I was coming home; now when I call her, she often says, \"I'm busy, I'm in class.\""
+    },
+    {
+      "t": [["上个月","shàng ge yuè","last month"],["我","wǒ","I"],["过","guò","to celebrate"],["生日","shēngrì","birthday"],["，"],["她","tā","she"],["用","yòng","to use"],["刚","gāng","just"],["学","xué","to learn"],["的","de","(particle)"],["英语","Yīngyǔ","English"],["给","gěi","to"],["我","wǒ","me"],["发","fā","to send"],["了","le","(completed action)"],["一","yì","one"],["条","tiáo","(measure word for messages)"],["短信","duǎnxìn","text message"],["，"],["虽然","suīrán","although"],["里面","lǐmiàn","inside"],["有","yǒu","there are"],["两个","liǎng ge","two"],["词","cí","words"],["写","xiě","to write"],["错","cuò","wrong"],["了","le","(particle)"],["。"]],
+      "en": "Last month on my birthday, she sent me a text in the English she had just learned — even though two of the words were misspelled."
+    }
+  ],
+  "vocab": [
+    ["老年大学", "lǎonián dàxué", "university for seniors"],
+    ["退休", "tuìxiū", "to retire"],
+    ["报名", "bàomíng", "to sign up; to register"],
+    ["受欢迎", "shòu huānyíng", "popular; well received"],
+    ["书法", "shūfǎ", "calligraphy"],
+    ["短信", "duǎnxìn", "text message"]
+  ],
+  "quiz": [
+    {"q": "What happens when registration opens for the popular classes?", "a": ["The price goes up", "Classes are moved to weekends", "All the places are gone within minutes"], "c": 2},
+    {"q": "What does the mother enjoy most about the university?", "a": ["Making new friends of her own age", "Getting good grades", "Learning to use her phone"], "c": 0},
+    {"q": "How has the mother changed?", "a": ["She calls her child more often", "She is now busy and often in class when her child calls", "She wants to go back to work"], "c": 1}
+  ],
+  "grammar": [
+    {"p": "一……就……", "e": "\"As soon as … (then) …\" — the second event follows immediately after the first: 网上一开始报名，几分钟就没有位置了。", "x": "他一到家就睡觉了。— He went to sleep as soon as he got home."},
+    {"p": "A 比 B 还 + adj.", "e": "还 in a 比 comparison means \"even more\", often with a sense of surprise: 比上班的时候还忙 \"even busier than when she was working\".", "x": "这里的冬天比北京还冷。— Winter here is even colder than in Beijing."},
+    {"p": "V + 着 + 呢", "e": "着呢 after a verb or adjective stresses that a state is ongoing right now, common in speech: 忙着呢 \"I'm busy (right now)\".", "x": "别叫他，他睡着呢。— Don't call him, he's asleep."}
+  ]
+}

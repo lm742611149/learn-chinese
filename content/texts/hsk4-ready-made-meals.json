@@ -1,0 +1,60 @@
+{
+  "slug": "hsk4-ready-made-meals",
+  "level": 4,
+  "title_zh": "预制菜",
+  "title_py": "Yùzhìcài",
+  "title_en": "Ready-Made Restaurant Meals",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["最近","zuìjìn","recently"],["，"],["“"],["预制菜","yùzhìcài","pre-made dishes"],["”"],["成","chéng","to become"],["了","le","(change of state)"],["一个","yí ge","a"],["很","hěn","very"],["热","rè","hot"],["的","de","(particle)"],["话题","huàtí","topic"],["。"]],
+      "en": "Recently, \"pre-made dishes\" have become a hot topic."
+    },
+    {
+      "t": [["预制菜","yùzhìcài","pre-made dishes"],["就是","jiùshì","is simply"],["在","zài","in"],["工厂","gōngchǎng","factory"],["里","lǐ","inside"],["提前","tíqián","in advance"],["做好","zuòhǎo","to finish making"],["的","de","(particle)"],["菜","cài","dish"],["，"],["饭店","fàndiàn","restaurant"],["拿到","nádào","to receive"],["以后","yǐhòu","after"],["只要","zhǐyào","only need to"],["热","rè","to heat"],["一下","yíxià","briefly"],["，"],["几","jǐ","a few"],["分钟","fēnzhōng","minutes"],["就","jiù","then"],["能","néng","can"],["送到","sòngdào","to bring to"],["客人","kèrén","customer; guest"],["面前","miànqián","in front of"],["。"]],
+      "en": "Pre-made dishes are cooked in a factory in advance; once a restaurant gets them, it only has to heat them up, and a few minutes later they are on the customer's table."
+    },
+    {
+      "t": [["对","duì","for"],["饭店","fàndiàn","restaurant"],["来说","láishuō","as far as … is concerned"],["，"],["这样","zhèyàng","this way"],["既","jì","both"],["能","néng","can"],["省钱","shěngqián","to save money"],["，"],["又","yòu","and also"],["不用","búyòng","need not"],["请","qǐng","to hire"],["那么","nàme","so"],["多","duō","many"],["做菜","zuòcài","to cook"],["的","de","(particle)"],["师傅","shīfu","master; chef"],["。"]],
+      "en": "For a restaurant, this both saves money and means it doesn't need to hire so many cooks."
+    },
+    {
+      "t": [["可是","kěshì","but"],["很多","hěn duō","many"],["客人","kèrén","customer"],["知道","zhīdào","to know"],["以后","yǐhòu","after"],["很","hěn","very"],["不","bù","not"],["高兴","gāoxìng","happy"],["："],["花","huā","to spend"],["了","le","(completed action)"],["那么","nàme","so"],["多","duō","much"],["钱","qián","money"],["，"],["吃","chī","to eat"],["到","dào","(result complement)"],["的","de","(particle)"],["却","què","yet"],["和","hé","with"],["超市","chāoshì","supermarket"],["里","lǐ","in"],["卖","mài","to sell"],["的","de","(particle)"],["差不多","chàbuduō","about the same"],["。"]],
+      "en": "But many customers are unhappy once they find out: they paid so much, yet what they got was about the same as what the supermarket sells."
+    },
+    {
+      "t": [["于是","yúshì","so; thereupon"],["有人","yǒu rén","some people"],["在","zài","on"],["网上","wǎngshàng","online"],["说","shuō","to say"],["，"],["饭店","fàndiàn","restaurant"],["应该","yīnggāi","should"],["在","zài","on"],["菜单","càidān","menu"],["上","shang","on"],["写","xiě","to write"],["清楚","qīngchu","clearly"],["："],["哪","nǎ","which"],["道","dào","(measure word for dishes)"],["菜","cài","dish"],["是","shì","is"],["自己","zìjǐ","oneself"],["厨房","chúfáng","kitchen"],["做","zuò","to make"],["的","de","(particle)"],["，"],["哪","nǎ","which"],["道","dào","(measure word for dishes)"],["菜","cài","dish"],["是","shì","is"],["工厂","gōngchǎng","factory"],["做","zuò","to make"],["的","de","(particle)"],["。"]],
+      "en": "So some people said online that restaurants should state clearly on the menu which dishes are made in their own kitchen and which are made in a factory."
+    },
+    {
+      "t": [["也","yě","also"],["有人","yǒu rén","some people"],["觉得","juéde","to think"],["，"],["只要","zhǐyào","as long as"],["干净","gānjìng","clean"],["、"],["好吃","hǎochī","tasty"],["，"],["在","zài","at"],["哪儿","nǎr","where"],["做","zuò","to make"],["的","de","(particle)"],["并","bìng","(emphasizes negation)"],["不","bù","not"],["那么","nàme","that"],["重要","zhòngyào","important"],["。"]],
+      "en": "Others feel that as long as the food is clean and tasty, where it was made isn't really that important."
+    },
+    {
+      "t": [["其实","qíshí","actually"],["，"],["很多","hěn duō","many"],["上班","shàngbān","to go to work"],["的","de","(particle)"],["人","rén","people"],["在家","zài jiā","at home"],["也","yě","also"],["常常","chángcháng","often"],["吃","chī","to eat"],["从","cóng","from"],["超市","chāoshì","supermarket"],["买","mǎi","to buy"],["回来","huílai","back"],["的","de","(particle)"],["饺子","jiǎozi","dumplings"],["。"]],
+      "en": "Actually, many working people often eat supermarket dumplings at home too."
+    },
+    {
+      "t": [["这么","zhème","this way"],["看","kàn","to look at"],["，"],["大家","dàjiā","everyone"],["真正","zhēnzhèng","really"],["不","bù","not"],["喜欢","xǐhuan","to like"],["的","de","(the thing that)"],["不是","bú shì","is not"],["预制菜","yùzhìcài","pre-made dishes"],["，"],["而是","ér shì","but rather"],["花","huā","to spend"],["了","le","(completed action)"],["钱","qián","money"],["，"],["却","què","yet"],["不","bù","not"],["知道","zhīdào","to know"],["自己","zìjǐ","oneself"],["吃","chī","to eat"],["的","de","(the thing that)"],["是","shì","is"],["什么","shénme","what"],["。"]],
+      "en": "Seen this way, what people really dislike isn't pre-made food itself, but paying money without knowing what they are eating."
+    }
+  ],
+  "vocab": [
+    ["预制菜", "yùzhìcài", "pre-made dishes (cooked in a factory, reheated before serving)"],
+    ["工厂", "gōngchǎng", "factory"],
+    ["提前", "tíqián", "in advance; ahead of time"],
+    ["省钱", "shěngqián", "to save money"],
+    ["师傅", "shīfu", "master; skilled worker (here: cook)"],
+    ["菜单", "càidān", "menu"]
+  ],
+  "quiz": [
+    {"q": "Why do restaurants like using pre-made dishes?", "a": ["Customers ask for them", "They save money and need fewer cooks", "They taste better than fresh food"], "c": 1},
+    {"q": "What do some people online want restaurants to do?", "a": ["Stop selling dumplings", "Lower their prices", "Mark on the menu which dishes are made in their own kitchen"], "c": 2},
+    {"q": "According to the last sentence, what do people really dislike?", "a": ["Paying without knowing what they are eating", "Food from supermarkets", "Waiting a long time for their food"], "c": 0}
+  ],
+  "grammar": [
+    {"p": "对……来说", "e": "\"For …; as far as … is concerned\" — introduces whose point of view is being described: 对饭店来说，这样既能省钱……", "x": "对我来说，周末睡个好觉最重要。— For me, a good sleep on the weekend matters most."},
+    {"p": "既……又……", "e": "\"Both … and …\" — joins two qualities or effects that apply at the same time: 既能省钱，又不用请那么多做菜的师傅。", "x": "这家店的菜既便宜又好吃。— This restaurant's food is both cheap and tasty."},
+    {"p": "不是……而是……", "e": "\"Not … but rather …\" — rejects one idea and puts the correct one in its place: 大家真正不喜欢的不是预制菜，而是……", "x": "他迟到不是因为堵车，而是因为起晚了。— He was late not because of traffic, but because he got up late."}
+  ]
+}

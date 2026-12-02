@@ -1,0 +1,64 @@
+{
+  "slug": "hsk6-sense-of-boundaries",
+  "level": 6,
+  "title_zh": "边界感",
+  "title_py": "Biānjiègǎn",
+  "title_en": "A Sense of Boundaries",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["近","jìn","recent"],["几","jǐ","a few"],["年","nián","years"],["，"],["“"],["边界感","biānjiègǎn","sense of boundaries"],["”"],["成","chéng","to become"],["了","le","(completed action)"],["中文","Zhōngwén","Chinese-language"],["网络","wǎngluò","internet"],["上","shang","on"],["的","de","(attributive particle)"],["一","yí","one"],["个","ge","(measure word)"],["热","rè","hot"],["词","cí","word"],["，"],["常","cháng","often"],["被","bèi","(passive marker)"],["用来","yònglái","to be used to"],["描述","miáoshù","to describe"],["一","yí","one"],["个","ge","(measure word)"],["人","rén","person"],["是否","shìfǒu","whether"],["懂得","dǒngde","to know how to"],["和","hé","with"],["别人","biérén","others"],["保持","bǎochí","to keep"],["适当","shìdàng","appropriate"],["的","de","(attributive particle)"],["距离","jùlí","distance"],["。"]],
+      "en": "In recent years, \"a sense of boundaries\" has become a buzzword on the Chinese internet, often used to describe whether someone knows how to keep an appropriate distance from others."
+    },
+    {
+      "t": [["春节","Chūn Jié","Spring Festival"],["回家","huíjiā","to go home"],["，"],["亲戚","qīnqi","relatives"],["在","zài","in"],["一","yì","one"],["桌子","zhuōzi","table; (一桌子人) a whole table of people"],["人","rén","people"],["面前","miànqián","in front of"],["追问","zhuīwèn","to press with questions"],["你","nǐ","you"],["工资","gōngzī","salary"],["多少","duōshao","how much"],["、"],["什么","shénme","what"],["时候","shíhou","time"],["结婚","jiéhūn","to get married"],["；"],["同事","tóngshì","colleague"],["不","bù","without"],["说","shuō","to say"],["一声","yì shēng","a word"],["就","jiù","(right away)"],["拿起","náqǐ","to pick up"],["你","nǐ","your"],["的","de","'s"],["手机","shǒujī","phone"],["看","kàn","to look at"],["照片","zhàopiàn","photos"],["——"],["这些","zhèxiē","these"],["都","dōu","all"],["是","shì","to be"],["典型","diǎnxíng","typical"],["的","de","(attributive particle)"],["“"],["没有","méiyǒu","to lack"],["边界感","biānjiègǎn","sense of boundaries"],["”"],["。"]],
+      "en": "Relatives at the Spring Festival dinner grilling you about how much you earn and when you're getting married in front of the whole table; a colleague picking up your phone to look at your photos without a word: these are classic examples of \"having no sense of boundaries.\""
+    },
+    {
+      "t": [["有意思","yǒu yìsi","interesting"],["的","de","(nominalizer)"],["是","shì","to be"],["，"],["做","zuò","to do"],["这些","zhèxiē","these"],["事","shì","things"],["的","de","(nominalizer)"],["人","rén","people"],["大多","dàduō","mostly"],["并","bìng","(emphatic) actually"],["没有","méiyǒu","not have"],["坏","huài","bad"],["心","xīn","intention; (坏心) ill will"],["，"],["在","zài","in"],["他们","tāmen","they"],["看来","kànlái","in one's view"],["，"],["这","zhè","this"],["恰恰","qiàqià","precisely"],["是","shì","to be"],["关心","guānxīn","to care about"],["你","nǐ","you"],["、"],["把","bǎ","(object marker)"],["你","nǐ","you"],["当","dàng","to treat as"],["一","yì","one"],["家人","jiārén","family member"],["的","de","(attributive particle)"],["表现","biǎoxiàn","sign; expression"],["。"]],
+      "en": "Interestingly, the people who do these things mostly mean no harm; in their eyes, this is exactly how they show they care about you and treat you as family."
+    },
+    {
+      "t": [["这","zhè","this"],["背后","bèihòu","behind"],["其实","qíshí","actually"],["是","shì","to be"],["两","liǎng","two"],["种","zhǒng","kinds"],["观念","guānniàn","notion; idea"],["的","de","(attributive particle)"],["冲突","chōngtū","clash"],["："],["在","zài","in"],["传统","chuántǒng","traditional"],["的","de","(attributive particle)"],["小","xiǎo","small"],["地方","dìfang","place"],["，"],["人","rén","person"],["和","hé","and"],["人","rén","person"],["之间","zhījiān","between"],["的","de","(attributive particle)"],["事情","shìqing","affairs"],["本来","běnlái","originally"],["就","jiù","simply"],["分","fēn","to separate"],["得","de","(complement particle)"],["不","bú","not"],["那么","nàme","that"],["清楚","qīngchu","clearly"],["，"],["而","ér","whereas"],["在","zài","in"],["城市","chéngshì","city"],["长大","zhǎngdà","to grow up"],["的","de","(attributive particle)"],["年轻","niánqīng","young"],["一代","yí dài","generation"],["更","gèng","more"],["重视","zhòngshì","to value"],["个人","gèrén","personal"],["空间","kōngjiān","space"],["。"]],
+      "en": "Behind this is really a clash between two ideas: in traditional small communities, people's affairs were never kept that separate in the first place, while the younger generation raised in cities places more value on personal space."
+    },
+    {
+      "t": [["因此","yīncǐ","therefore"],["，"],["边界感","biānjiègǎn","sense of boundaries"],["并","bìng","(emphatic) actually"],["不","bù","not"],["等于","děngyú","to equal"],["冷冰冰","lěngbīngbīng","icy; cold"],["，"],["它","tā","it"],["的","de","'s"],["核心","héxīn","core"],["在于","zàiyú","to lie in"],["尊重","zūnzhòng","respect"],["——"],["承认","chéngrèn","to acknowledge"],["对方","duìfāng","the other person"],["是","shì","to be"],["一","yí","one"],["个","ge","(measure word)"],["独立","dúlì","independent"],["的","de","(attributive particle)"],["人","rén","person"],["，"],["可以","kěyǐ","can"],["自己","zìjǐ","oneself"],["决定","juédìng","to decide"],["哪些","nǎxiē","which"],["事情","shìqing","things"],["愿意","yuànyì","to be willing"],["告诉","gàosu","to tell"],["你","nǐ","you"],["。"]],
+      "en": "So a sense of boundaries is not the same as coldness; at its core is respect, acknowledging that the other person is an independent individual who can decide for themselves what they are willing to tell you."
+    },
+    {
+      "t": [["当然","dāngrán","of course"],["，"],["界限","jièxiàn","boundary; dividing line"],["也","yě","also"],["不是","bú shì","not"],["越","yuè","the more"],["清楚","qīngchu","clear"],["越","yuè","the more"],["好","hǎo","good"],["，"],["如果","rúguǒ","if"],["每","měi","every"],["件","jiàn","(measure word for matters)"],["小事","xiǎoshì","small matter"],["都","dōu","all"],["要","yào","to want to"],["分","fēn","to separate"],["得","de","(complement particle)"],["清清楚楚","qīngqīngchǔchǔ","perfectly clearly"],["，"],["人","rén","person"],["和","hé","and"],["人","rén","person"],["之间","zhījiān","between"],["难免","nánmiǎn","inevitably"],["变得","biànde","to become"],["生硬","shēngyìng","stiff; awkward"],["。"]],
+      "en": "Of course, clearer lines are not always better; if every little thing has to be divided down to the last detail, relations between people inevitably become stiff."
+    },
+    {
+      "t": [["真正","zhēnzhèng","real"],["的","de","(attributive particle)"],["分寸","fēncun","sense of propriety"],["，"],["是","shì","to be"],["在","zài","at"],["热情","rèqíng","warmth"],["与","yǔ","and"],["距离","jùlí","distance"],["之间","zhījiān","between"],["找到","zhǎodào","to find"],["平衡","pínghéng","balance"],["，"],["而","ér","and"],["这个","zhège","this"],["平衡","pínghéng","balance"],["对","duì","for"],["不同","bùtóng","different"],["的","de","(attributive particle)"],["人","rén","people"],["、"],["不同","bùtóng","different"],["的","de","(attributive particle)"],["关系","guānxi","relationships"],["来说","láishuō","as far as … goes"],["都","dōu","all"],["不","bù","not"],["一样","yíyàng","the same"],["。"]],
+      "en": "Real tact means finding a balance between warmth and distance, and that balance is different for different people and different relationships."
+    },
+    {
+      "t": [["保护","bǎohù","to protect"],["自己","zìjǐ","one's own"],["的","de","'s"],["边界","biānjiè","boundary"],["，"],["需要","xūyào","to need"],["的","de","(nominalizer)"],["往往","wǎngwǎng","often"],["不是","bú shì","not"],["激烈","jīliè","fierce"],["的","de","(attributive particle)"],["冲突","chōngtū","confrontation"],["，"],["而是","ér shì","but rather"],["一句","yí jù","one sentence"],["客气","kèqi","polite"],["而","ér","yet"],["清楚","qīngchu","clear"],["的","de","(attributive particle)"],["“"],["这个","zhège","this"],["我","wǒ","I"],["不","bú","not"],["太","tài","very"],["想","xiǎng","to want"],["聊","liáo","to chat about"],["”"],["。"]],
+      "en": "Protecting your own boundaries often takes not a fierce confrontation but a polite yet clear \"I'd rather not talk about that.\""
+    },
+    {
+      "t": [["说到底","shuō dào dǐ","in the end"],["，"],["边界感","biānjiègǎn","sense of boundaries"],["就","jiù","just"],["像","xiàng","like"],["马路","mǎlù","road"],["上","shang","on"],["那","nà","that"],["条","tiáo","(measure word for long things)"],["白","bái","white"],["线","xiàn","line"],["，"],["没","méi","no"],["人","rén","one"],["会","huì","will"],["专门","zhuānmén","specially"],["去","qù","to go and"],["看","kàn","to look at"],["它","tā","it"],["，"],["可","kě","but"],["一旦","yídàn","once"],["有人","yǒurén","someone"],["踩","cǎi","to step"],["过去","guòqu","over"],["，"],["大家","dàjiā","everyone"],["都","dōu","all"],["会","huì","will"],["感觉","gǎnjué","to sense"],["到","dào","(resultative complement)"],["。"]],
+      "en": "In the end, a sense of boundaries is like the white line painted on the road: nobody goes out of their way to look at it, but the moment someone steps over it, everyone can tell."
+    }
+  ],
+  "vocab": [
+    ["边界感","biānjiègǎn","sense of boundaries"],
+    ["分寸","fēncun","sense of propriety; knowing how far to go"],
+    ["追问","zhuīwèn","to press with questions"],
+    ["界限","jièxiàn","dividing line; limit"],
+    ["难免","nánmiǎn","hard to avoid; inevitably"],
+    ["生硬","shēngyìng","stiff; awkward"]
+  ],
+  "quiz": [
+    {"q":"According to the passage, how do the relatives and colleagues who cross boundaries usually see their own behavior?","a":["As a way of caring about you and treating you as family","As a deliberate way to embarrass you","As a polite custom they don't really believe in"],"c":0},
+    {"q":"What does the author say is at the core of a sense of boundaries?","a":["Keeping as far away from others as possible","Respect for the other person as an independent individual","Never talking about money or marriage"],"c":1},
+    {"q":"Why does the author compare a sense of boundaries to the white line on a road?","a":["Because both are set by the government","Because both should be repainted every year","Because nobody pays attention to it until someone steps over it"],"c":2}
+  ],
+  "grammar": [
+    {"p":"在……看来","e":"'In …'s view; from …'s perspective'. Introduces whose opinion follows. E.g. 在我看来，这件事没那么简单 (in my view, this isn't so simple).","x":"在他们看来，这恰恰是关心你、把你当一家人的表现。"},
+    {"p":"越……越……","e":"'The more…, the more…'. In the negative form 不是越…越好 it means 'more… is not always better'. E.g. 房子不是越大越好 (a bigger house isn't always better).","x":"界限也不是越清楚越好。"},
+    {"p":"需要的往往不是……，而是……","e":"A contrastive frame: 'what is needed is often not X but Y'. 的 turns 需要 into 'what is needed', and 不是…而是… corrects the expectation. E.g. 孩子需要的不是礼物，而是陪伴 (what children need is not gifts but company).","x":"保护自己的边界，需要的往往不是激烈的冲突，而是一句客气而清楚的“这个我不太想聊”。"}
+  ]
+}

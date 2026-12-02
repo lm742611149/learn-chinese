@@ -1,0 +1,52 @@
+{
+  "slug": "hsk1-asking-someones-job",
+  "level": 1,
+  "title_zh": "你做什么工作",
+  "title_py": "Nǐ zuò shénme gōngzuò",
+  "title_en": "Asking Someone's Job in Chinese",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["昨天","zuótiān","yesterday"],["晚上","wǎnshang","evening"],["，"],["我","wǒ","I; me"],["在","zài","at"],["朋友","péngyou","friend"],["家","jiā","home"],["吃饭","chī fàn","to eat (a meal)"],["，"],["认识","rènshi","to get to know; to meet"],["了","le","(completed action)"],["王明","Wáng Míng","Wang Ming (name)"],["。"]],
+      "en": "Yesterday evening I had dinner at a friend's home and met Wang Ming."
+    },
+    {
+      "t": [["我","wǒ","I; me"],["问","wèn","to ask"],["他","tā","he; him"],["："],["“"],["你","nǐ","you"],["做","zuò","to do"],["什么","shénme","what"],["工作","gōngzuò","work; job"],["？"],["”"]],
+      "en": "I asked him, \"What do you do for work?\""
+    },
+    {
+      "t": [["王明","Wáng Míng","Wang Ming"],["说","shuō","to say"],["："],["“"],["我","wǒ","I; me"],["是","shì","to be"],["医生","yīshēng","doctor"],["，"],["在","zài","in; at"],["北京","Běijīng","Beijing"],["工作","gōngzuò","to work"],["。"],["你","nǐ","you"],["呢","ne","and you?"],["？"],["”"]],
+      "en": "Wang Ming said, \"I'm a doctor. I work in Beijing. And you?\""
+    },
+    {
+      "t": [["我","wǒ","I; me"],["说","shuō","to say"],["："],["“"],["我","wǒ","I; me"],["是","shì","to be"],["老师","lǎoshī","teacher"],["，"],["我","wǒ","I; me"],["教","jiāo","to teach"],["汉语","Hànyǔ","Chinese language"],["。"],["”"]],
+      "en": "I said, \"I'm a teacher. I teach Chinese.\""
+    },
+    {
+      "t": [["王明","Wáng Míng","Wang Ming"],["的","de","(possessive particle)"],["女儿","nǚ'ér","daughter"],["米米","Mǐmi","Mimi (name)"],["五","wǔ","five"],["岁","suì","years old"],["，"],["她","tā","she; her"],["说","shuō","to say"],["："],["“"],["我","wǒ","I; me"],["也","yě","also"],["有","yǒu","to have"],["工作","gōngzuò","work; job"],["！"],["”"]],
+      "en": "Wang Ming's daughter Mimi is five, and she said, \"I have a job too!\""
+    },
+    {
+      "t": [["我","wǒ","I; me"],["问","wèn","to ask"],["："],["“"],["你","nǐ","your"],["的","de","(possessive particle)"],["工作","gōngzuò","work; job"],["是","shì","to be"],["什么","shénme","what"],["？"],["”"],["米米","Mǐmi","Mimi"],["说","shuō","to say"],["："],["“"],["每天","měitiān","every day"],["早上","zǎoshang","morning"],["叫","jiào","to wake (someone)"],["爸爸","bàba","dad"],["起床","qǐchuáng","to get up"],["！"],["”"]],
+      "en": "I asked, \"What is your job?\" Mimi said, \"Waking Dad up every morning!\""
+    }
+  ],
+  "vocab": [
+    ["做","zuò","to do"],
+    ["工作","gōngzuò","work; job; to work"],
+    ["医生","yīshēng","doctor"],
+    ["教","jiāo","to teach"],
+    ["认识","rènshi","to get to know; to meet"],
+    ["起床","qǐchuáng","to get up"]
+  ],
+  "quiz": [
+    {"q":"What is Wang Ming's job?","a":["Teacher","Doctor","Taxi driver"],"c":1},
+    {"q":"What does the narrator teach?","a":["English","Music","Chinese"],"c":2},
+    {"q":"What does five-year-old Mimi call her \"job\"?","a":["Waking her dad up every morning","Cooking breakfast","Going to school"],"c":0}
+  ],
+  "grammar": [
+    {"p":"你做什么工作？— asking someone's job","e":"This is the standard way to ask what someone does for a living. Answer with 我是 + job, or 我在 + place + 工作.","x":"你做什么工作？我是医生。— What do you do? I'm a doctor."},
+    {"p":"在 + place + verb","e":"The place where you do something comes before the verb, not after it as in English.","x":"我在北京工作。— I work in Beijing."},
+    {"p":"……呢？— \"and you?\"","e":"Add 呢 after a person to bounce the same question back without repeating it.","x":"我是医生，你呢？— I'm a doctor, and you?"}
+  ]
+}

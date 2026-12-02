@@ -1,0 +1,60 @@
+{
+  "slug": "hsk3-im-vegetarian",
+  "level": 3,
+  "title_zh": "我吃素",
+  "title_py": "Wǒ chī sù",
+  "title_en": "I Am Vegetarian in Chinese",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["我","wǒ","I"],["吃素","chīsù","to be vegetarian"],["，"],["不","bù","not"],["吃","chī","to eat"],["肉","ròu","meat"],["，"],["也","yě","also"],["不","bù","not"],["吃","chī","to eat"],["鱼","yú","fish"],["，"],["已经","yǐjīng","already"],["五","wǔ","five"],["年","nián","year"],["了","le","(change of state)"],["。"]],
+      "en": "I'm vegetarian — no meat, no fish — and it's been five years now."
+    },
+    {
+      "t": [["上个月","shàng ge yuè","last month"],["，"],["一个","yí ge","one; a"],["同事","tóngshì","colleague"],["请","qǐng","to invite"],["我","wǒ","me"],["去","qù","to go"],["他","tā","his"],["家","jiā","home"],["吃饭","chīfàn","to have a meal"],["，"],["我","wǒ","I"],["先","xiān","first; in advance"],["在","zài","on"],["微信","Wēixìn","WeChat"],["上","shang","on"],["告诉","gàosu","to tell"],["他","tā","him"],["："],["“"],["我","wǒ","I"],["吃素","chīsù","to be vegetarian"],["。"],["”"]],
+      "en": "Last month a colleague invited me to his home for dinner, and I told him on WeChat in advance: \"I'm vegetarian.\""
+    },
+    {
+      "t": [["他","tā","he"],["回答","huídá","to reply"],["："],["“"],["没问题","méi wèntí","no problem"],["，"],["我","wǒ","I"],["已经","yǐjīng","already"],["跟","gēn","with; to"],["我","wǒ","my"],["妈妈","māma","mom"],["说","shuō","to say"],["了","le","(completed action)"],["。"],["”"]],
+      "en": "He replied: \"No problem, I've already told my mom.\""
+    },
+    {
+      "t": [["那天","nà tiān","that day"],["，"],["他","tā","his"],["妈妈","māma","mom"],["做","zuò","to make; to cook"],["了","le","(completed action)"],["一","yì","one"],["大","dà","big"],["桌子","zhuōzi","table"],["菜","cài","dishes; food"],["，"],["还","hái","also"],["把","bǎ","(object marker)"],["一个","yí ge","one"],["菜","cài","dish"],["放","fàng","to put"],["在","zài","at"],["我","wǒ","my"],["前面","qiánmiàn","in front"],["，"],["说","shuō","to say"],["："],["“"],["这个","zhège","this one"],["没有","méiyǒu","to not have"],["肉","ròu","meat"],["，"],["你","nǐ","you"],["多","duō","more"],["吃","chī","to eat"],["点儿","diǎnr","a bit"],["。"],["”"]],
+      "en": "That day his mom cooked a whole tableful of food, and she put one dish right in front of me, saying: \"This one has no meat — have plenty.\""
+    },
+    {
+      "t": [["我","wǒ","I"],["吃","chī","to eat"],["了","le","(completed action)"],["一","yì","one"],["口","kǒu","mouthful; bite"],["，"],["发现","fāxiàn","to find; to discover"],["里面","lǐmiàn","inside"],["还是","háishi","still"],["有","yǒu","to have"],["一点儿","yìdiǎnr","a little"],["肉","ròu","meat"],["。"]],
+      "en": "I took a bite and found there was still a little meat in it."
+    },
+    {
+      "t": [["他","tā","his"],["妈妈","māma","mom"],["说","shuō","to say"],["："],["“"],["就","jiù","only; just"],["放","fàng","to put in"],["了","le","(completed action)"],["一点儿","yìdiǎnr","a little"],["！"],["不","bú","not"],["放","fàng","to put in"],["肉","ròu","meat"],["，"],["菜","cài","food"],["不","bù","not"],["好吃","hǎochī","tasty"],["啊","a","(exclamation particle)"],["！"],["”"]],
+      "en": "His mom said: \"I only put in a little! Without meat, the food doesn't taste good!\""
+    },
+    {
+      "t": [["原来","yuánlái","it turns out"],["她","tā","she"],["觉得","juéde","to think; to feel"],["，"],["一点儿","yìdiǎnr","a little"],["肉","ròu","meat"],["不","bú","not"],["是","shì","to be"],["肉","ròu","meat"],["。"]],
+      "en": "It turned out that, to her, a little meat isn't really meat."
+    },
+    {
+      "t": [["这个","zhège","this"],["星期","xīngqī","week"],["我","wǒ","I"],["又","yòu","again"],["去","qù","to go"],["了","le","(completed action)"],["一次","yí cì","once"],["，"],["桌子","zhuōzi","table"],["上","shang","on"],["的","de","(particle)"],["五","wǔ","five"],["个","gè","(measure word)"],["菜","cài","dish"],["里","lǐ","in"],["，"],["一点儿","yìdiǎnr","a little"],["肉","ròu","meat"],["也","yě","(not) even"],["没有","méiyǒu","to not have"],["，"],["可是","kěshì","but"],["他","tā","his"],["爸爸","bàba","dad"],["一直","yìzhí","the whole time"],["在","zài","(in progress)"],["问","wèn","to ask"],["："],["“"],["肉","ròu","meat"],["呢","ne","where is...?"],["？"],["”"]],
+      "en": "This week I went again: five dishes on the table, not a bit of meat in any of them — but his dad kept asking, \"Where's the meat?\""
+    }
+  ],
+  "vocab": [
+    ["吃素","chīsù","to be vegetarian"],
+    ["肉","ròu","meat"],
+    ["发现","fāxiàn","to find; to discover"],
+    ["还是","háishi","still"],
+    ["原来","yuánlái","it turns out"],
+    ["一直","yìzhí","the whole time; continuously"]
+  ],
+  "quiz": [
+    {"q":"What did the narrator do before going to the colleague's home?","a":["Brought a vegetable dish","Told him on WeChat about being vegetarian","Suggested a restaurant instead"],"c":1},
+    {"q":"Why was there meat in the \"no meat\" dish?","a":["The colleague forgot to tell his mom","It was a different dish by mistake","His mom thinks food isn't tasty without a little meat"],"c":2},
+    {"q":"Who kept asking \"肉呢?\" on the second visit?","a":["The colleague's dad","The colleague's mom","The narrator"],"c":0}
+  ],
+  "grammar": [
+    {"p":"一点儿 + N + 也没有 (not even a little)","e":"Putting 一点儿 + noun before 也没有 makes a strong 'none at all'.","x":"一点儿肉也没有。— There's no meat at all."},
+    {"p":"还是 (still)","e":"还是 before a verb means something is still the case, even though you expected it to change.","x":"里面还是有一点儿肉。— There was still a little meat in it."},
+    {"p":"原来 (it turns out)","e":"原来 introduces the real explanation you just found out.","x":"原来她觉得，一点儿肉不是肉。— It turned out she thinks a little meat isn't meat."}
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "slug": "hsk3-im-angry",
+  "level": 3,
+  "title_zh": "我没生气",
+  "title_py": "Wǒ méi shēngqì",
+  "title_en": "I Am Angry in Chinese",
+  "audio": null,
+  "sentences": [
+    {
+      "t": [["昨天","zuótiān","yesterday"],["晚上","wǎnshang","evening"],["，"],["我","wǒ","I"],["在","zài","on"],["微信","Wēixìn","WeChat"],["上","shang","on"],["发","fā","to post"],["了","le","(completed action)"],["一","yì","one"],["张","zhāng","(measure word for photos)"],["我","wǒ","me"],["和","hé","and"],["女朋友","nǚpéngyou","girlfriend"],["的","de","(possessive particle)"],["照片","zhàopiàn","photo"],["。"]],
+      "en": "Last night I posted a photo of me and my girlfriend on WeChat."
+    },
+    {
+      "t": [["过","guò","to pass"],["了","le","(completed action)"],["一会儿","yíhuìr","a little while"],["，"],["她","tā","she"],["给","gěi","to"],["我","wǒ","me"],["打电话","dǎ diànhuà","to make a phone call"],["，"],["声音","shēngyīn","voice"],["有点儿","yǒudiǎnr","a bit"],["冷","lěng","cold"],["："],["“"],["你","nǐ","you"],["看看","kànkan","to take a look"],["那","nà","that"],["张","zhāng","(measure word for photos)"],["照片","zhàopiàn","photo"],["。"],["”"]],
+      "en": "A little later she called me, her voice a bit cold: \"Take a look at that photo.\""
+    },
+    {
+      "t": [["我","wǒ","I"],["看","kàn","to look"],["了","le","(completed action)"],["半天","bàntiān","a long time"],["，"],["觉得","juéde","to think"],["照片","zhàopiàn","photo"],["很","hěn","very"],["好看","hǎokàn","nice-looking"],["，"],["就","jiù","so"],["问","wèn","to ask"],["她","tā","her"],["："],["“"],["你","nǐ","you"],["生气","shēngqì","to be angry"],["了","le","(change of state)"],["吗","ma","(question particle)"],["？"],["”"]],
+      "en": "I looked at it for ages and thought it looked great, so I asked her: \"Are you angry?\""
+    },
+    {
+      "t": [["她","tā","she"],["说","shuō","to say"],["："],["“"],["我","wǒ","I"],["没","méi","not"],["生气","shēngqì","to be angry"],["，"],["你","nǐ","you"],["自己","zìjǐ","yourself"],["想","xiǎng","to think"],["。"],["”"],["然后","ránhòu","then"],["就","jiù","just"],["不","bù","not"],["说话","shuōhuà","to speak"],["了","le","(change of state)"],["。"]],
+      "en": "She said, \"I'm not angry. Think about it yourself.\" And then she went quiet."
+    },
+    {
+      "t": [["我","wǒ","I"],["想","xiǎng","to think"],["了","le","(completed action)"],["一个","yí ge","a whole"],["晚上","wǎnshang","evening"],["，"],["还是","háishi","still"],["没","méi","not"],["想","xiǎng","to think"],["明白","míngbai","to understand"],["。"]],
+      "en": "I thought about it all evening and still couldn't figure it out."
+    },
+    {
+      "t": [["第二天","dì-èr tiān","the next day"],["我","wǒ","I"],["问","wèn","to ask"],["同事","tóngshì","colleague"],["，"],["他","tā","he"],["看","kàn","to look"],["了","le","(completed action)"],["一下","yíxià","briefly"],["照片","zhàopiàn","photo"],["就","jiù","right away"],["说","shuō","to say"],["："],["“"],["照片","zhàopiàn","photo"],["上","shang","in"],["她","tā","she"],["看起来","kàn qǐlai","to look; to seem"],["比","bǐ","than"],["你","nǐ","you"],["胖","pàng","fat"],["多","duō","much"],["了","le","(particle)"],["，"],["你","nǐ","you"],["还","hái","still; even"],["发","fā","to post"],["？"],["”"]],
+      "en": "The next day I asked a colleague. He glanced at the photo and said right away: \"She looks way heavier than you in it — and you still posted it?\""
+    },
+    {
+      "t": [["他","tā","he"],["还","hái","also"],["告诉","gàosu","to tell"],["我","wǒ","me"],["，"],["女朋友","nǚpéngyou","girlfriend"],["说","shuō","to say"],["“"],["我","wǒ","I"],["没","méi","not"],["生气","shēngqì","to be angry"],["”"],["，"],["一般","yìbān","usually"],["就是","jiùshì","exactly; is"],["生气","shēngqì","angry"],["了","le","(change of state)"],["；"],["再","zài","and also"],["说","shuō","to say"],["“"],["你","nǐ","you"],["自己","zìjǐ","yourself"],["想","xiǎng","to think"],["”"],["，"],["就是","jiùshì","means"],["非常","fēicháng","very"],["生气","shēngqì","angry"],["。"]],
+      "en": "He also told me: when a girlfriend says \"I'm not angry,\" it usually means she's angry; if she adds \"think about it yourself,\" she's very angry."
+    },
+    {
+      "t": [["我","wǒ","I"],["马上","mǎshàng","right away"],["换","huàn","to change"],["了","le","(completed action)"],["一","yì","one"],["张","zhāng","(measure word for photos)"],["她","tā","she"],["最","zuì","most"],["喜欢","xǐhuan","to like"],["的","de","(particle)"],["照片","zhàopiàn","photo"],["，"],["这次","zhè cì","this time"],["她","tā","she"],["很快","hěn kuài","quickly"],["就","jiù","then"],["回","huí","to reply"],["了","le","(completed action)"],["："],["“"],["这","zhè","this"],["还","hái","(that's more)"],["差不多","chàbuduō","about right"],["。"],["”"]],
+      "en": "I immediately swapped in her favorite photo, and this time she replied fast: \"That's more like it.\""
+    }
+  ],
+  "vocab": [
+    ["生气","shēngqì","to be angry"],
+    ["女朋友","nǚpéngyou","girlfriend"],
+    ["照片","zhàopiàn","photo"],
+    ["看起来","kàn qǐlai","to look; to seem"],
+    ["一般","yìbān","usually; generally"],
+    ["这还差不多","zhè hái chàbuduō","that's more like it"]
+  ],
+  "quiz": [
+    {"q":"What did the narrator do that upset his girlfriend?","a":["Forgot her birthday","Didn't answer her call","Posted a photo she didn't like"],"c":2},
+    {"q":"According to the colleague, what does \"我没生气，你自己想\" usually mean?","a":["She really isn't angry","She is very angry","She wants to be left alone for a day"],"c":1},
+    {"q":"How did the girlfriend react to the new photo?","a":["\"That's more like it.\"","\"I'm still angry.\"","She didn't reply"],"c":0}
+  ],
+  "grammar": [
+    {"p":"生气了 vs 没生气","e":"生气了 means someone has become angry; to deny it, use 没生气 (not 不生气, which means 'won't get angry').","x":"你生气了吗？— 我没生气。— Are you angry? — I'm not angry."},
+    {"p":"A 比 B + Adj + 多了 (much more… than)","e":"Add 多了 after the adjective to say the difference is big.","x":"她看起来比你胖多了。— She looks much heavier than you."},
+    {"p":"这还差不多 (that's more like it)","e":"A common spoken reply when someone finally gets something right after a first try that wasn't good enough.","x":"这次她很快就回了：“这还差不多。”— This time she replied fast: \"That's more like it.\""}
+  ]
+}
