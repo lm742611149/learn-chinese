@@ -3,7 +3,7 @@
  *
  * POST /api/rec?a=<assignmentId>&k=<t0-s3>   body = audio/wav(16 kHz 单声道 16-bit)
  *   Authorization: Bearer <Firebase ID token>
- *   用学生自己的 token 去 Firestore 读这份作业(安全规则会保证只有本人读得到),
+ *   从 D1 读这份作业(readmandarin-db),
  *   确认 studentId 是本人,拿到 teacherId,存到
  *   rec/<teacherId>/<studentId>/<assignmentId>/<k>.wav  -> { key }
  *
@@ -14,6 +14,8 @@
  * 用 KV 不用 R2:R2 要绑卡,KV 在免费套餐里(1 GB、每天 1000 次写)。录音存 180 天后自动过期,免得占满。
  * 本地 dev_server.mjs 用 FB_EMULATOR=1 接 Firebase 模拟器(无签名 token)。
  */
+
+import { getDoc } from "../_db/store.js";
 
 const PROJECT = "daily-chinese-34493";
 const MAX_BYTES = 1_200_000;          // ≈ 37 s of 16 kHz 16-bit mono
@@ -74,16 +76,11 @@ function bearer(request) {
 	return h.startsWith("Bearer ") ? h.slice(7).trim() : "";
 }
 
+// 作业在 D1(readmandarin-db,2026-12 从 Firestore 搬来);调用方再核对 studentId 是不是本人
 async function readAssignment(aid, tok, env) {
-	const base = env.FB_EMULATOR
-		? `http://${env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8085"}`
-		: "https://firestore.googleapis.com";
-	const r = await fetch(`${base}/v1/projects/${PROJECT}/databases/(default)/documents/assignments/${aid}`,
-		{ headers: { authorization: `Bearer ${tok}` } });
-	if (!r.ok) return null;
-	const d = await r.json();
-	const f = d.fields || {};
-	return { studentId: f.studentId && f.studentId.stringValue, teacherId: f.teacherId && f.teacherId.stringValue };
+	if (!env.DB) return null;
+	const d = await getDoc(env, "assignments/" + aid);
+	return d ? { studentId: d.data.studentId, teacherId: d.data.teacherId } : null;
 }
 
 /* ---------- Firebase ID token (RS256 JWT) 校验 ---------- */

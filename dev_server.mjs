@@ -6,6 +6,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { onRequestPost as ise } from "./functions/api/ise.js";
 import { onRequestPost as recPost, onRequestGet as recGet } from "./functions/api/rec.js";
+import { onRequestPost as dbPost } from "./functions/api/db.js";
+import { d1 } from "./tests/d1/d1shim.mjs";
 
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), "docs");
 const PORT = +(process.argv[2] || 8765);
@@ -18,6 +20,9 @@ env.REC = {
   async get(key) { const f = path.join(REC_DIR, key); return fs.existsSync(f) ? fs.readFileSync(f) : null; },
 };
 if (process.env.FB_EMULATOR) env.FB_EMULATOR = "1";
+// 作业/站内信数据(线上是 D1 readmandarin-db):本地存 .wrangler/d1-local.sqlite
+fs.mkdirSync(path.join(path.dirname(new URL(import.meta.url).pathname), ".wrangler"), { recursive: true });
+env.DB = d1(path.join(path.dirname(new URL(import.meta.url).pathname), ".wrangler", "d1-local.sqlite"));
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".glb": "model/gltf-binary", ".webp": "image/webp", ".css": "text/css", ".json": "application/json",
   ".mp3": "audio/mpeg", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".xml": "application/xml", ".webmanifest": "application/manifest+json" };
 
@@ -28,6 +33,14 @@ http.createServer(async (req, res) => {
     for await (const c of req) chunks.push(c);
     const request = new Request(url, { method: "POST", headers: req.headers, body: Buffer.concat(chunks) });
     const r = await ise({ request, env });
+    res.writeHead(r.status, Object.fromEntries(r.headers));
+    return res.end(Buffer.from(await r.arrayBuffer()));
+  }
+  if (url.pathname === "/api/db" && req.method === "POST") {
+    const chunks = [];
+    for await (const c of req) chunks.push(c);
+    const request = new Request(url, { method: "POST", headers: req.headers, body: Buffer.concat(chunks) });
+    const r = await dbPost({ request, env });
     res.writeHead(r.status, Object.fromEntries(r.headers));
     return res.end(Buffer.from(await r.arrayBuffer()));
   }

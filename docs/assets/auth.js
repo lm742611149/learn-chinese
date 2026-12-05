@@ -13,7 +13,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc, onSnapshot, connectFirestoreEmulator
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+} from "./fsd1.js?v=b306d9abb4";   // 数据存 Cloudflare D1(2026-12 从 Firestore 搬过来),接口同名
 
 const cfg = window.RCD_FB;
 const PROVIDERS = window.RCD_PROVIDERS || ["google"];

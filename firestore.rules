@@ -1,4 +1,6 @@
 rules_version = '2';
+// ⚠ 2026-12-05 起数据已搬到 Cloudflare D1(functions/api/db.js),权限改由 functions/_db/rules.js 执行(逐条照搬本文件)。
+//   本文件只留作数据结构说明;线上 Firestore 规则在切换后改成全部拒绝,防止旧页面写进已停用的库。
 // Read Mandarin —— Firestore 安全规则。
 // 部署: firebase deploy --only firestore:rules --project daily-chinese-34493
 // 本地测: firebase emulators:exec --only firestore "node tests/rules.test.mjs"

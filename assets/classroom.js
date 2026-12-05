@@ -6,12 +6,13 @@
  *   课后笔记:老师在 /teacher 的 Notes 写,学生在 /homework?note=<id> 看;生词由学生端导入复习(见 LESSON NOTES 一节)
  *   window.RCD_CLASSROOM = "text"     /text      老师自己出的课文(?id=<textId>[&hw=<assignmentId>]),见 TEACHER TEXTS 一节
  *   课文页带 ?hw=<assignmentId>                   做作业:顶部作业条 + 收测验/跟读成绩 + 存录音
- * 数据结构和权限见 firestore.rules;录音存 Workers KV 见 functions/api/rec.js。 */
+ * 数据存 Cloudflare D1(assets/fsd1.js -> functions/api/db.js,2026-12 从 Firestore 搬来);数据结构见 firestore.rules 的注释,
+ * 权限在 functions/_db/rules.js(照搬 firestore.rules);录音存 Workers KV 见 functions/api/rec.js。 */
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
   query, where, writeBatch, onSnapshot, orderBy, limit, limitToLast, serverTimestamp, increment
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+} from "./fsd1.js";   // 数据存 Cloudflare D1(2026-12 从 Firestore 搬过来),接口同名
 
 let C = null;            // { app, auth, db, openSignin }
 let user = null;

@@ -41,7 +41,12 @@ def _asset_v(name):
 SHOELACE_V = "2.20.1"
 SHOELACE_COMPONENTS = ("dialog", "tooltip", "alert", "input", "select", "option", "switch", "spinner")
 ASSET_V = {n: _asset_v(n) for n in ("style.css", "reader.js", "auth.js", "speak.js", "mouth.js", "classroom.js", "srs.js",
-                                    "games-core.js", "games.js")}
+                                    "games-core.js", "games.js", "fsd1.js")}
+# auth.js / classroom.js 用 import "./fsd1.js"(数据层,D1)。构建时给这个 import 加上 fsd1.js 的版本号,
+# 并把 fsd1.js 的版本算进它们自己的版本号里 —— 只改 fsd1.js 时,老访客的缓存也会失效。
+for _n in ("auth.js", "classroom.js"):
+    ASSET_V[_n] = ASSET_V[_n][:5] + ASSET_V["fsd1.js"][:5]
+FSD1_IMPORTERS = ("auth.js", "classroom.js")
 VIDEOS = (json.load(open(VIDEOS_PATH, encoding="utf-8"))
           if os.path.exists(VIDEOS_PATH) else [])
 
@@ -3645,6 +3650,12 @@ def main():
         shutil.rmtree(OUT)
     os.makedirs(os.path.join(OUT, "texts"))
     shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(OUT, "assets"))
+    for _n in FSD1_IMPORTERS:
+        _fp = os.path.join(OUT, "assets", _n)
+        _src = open(_fp, encoding="utf-8").read()
+        _new = _src.replace('from "./fsd1.js"', f'from "./fsd1.js?v={ASSET_V["fsd1.js"]}"')
+        assert _new != _src, f"{_n}: import ./fsd1.js not found"
+        open(_fp, "w", encoding="utf-8").write(_new)
     open(os.path.join(OUT, ".nojekyll"), "w").close()
     media_audio = os.path.join(ROOT, "media", "audio")
     if os.path.isdir(media_audio):

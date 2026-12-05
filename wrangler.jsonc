@@ -10,6 +10,12 @@
       "binding": "CLICKS",
       "database_name": "readmandarin-clicks",
       "database_id": "5976434c-eeb3-4942-af14-82878deec64d"
+    },
+    // 作业系统 / 站内信 / 生词本(functions/api/db.js)。2026-12 从 Firestore 搬过来(Firestore 免费额度不够)
+    {
+      "binding": "DB",
+      "database_name": "readmandarin-db",
+      "database_id": "c55c2d3a-5974-460c-9282-cb8d5259f510"
     }
   ],
   // functions/api/rec.js 存作业跟读录音(KV 免费套餐;R2 要绑卡)

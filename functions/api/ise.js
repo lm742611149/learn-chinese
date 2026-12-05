@@ -13,17 +13,17 @@
  * 录音只转发给讯飞做评测,本函数不落盘、不记日志。
  *
  * 谁能用(讯飞按次计费,别让陌生人刷额度):必须登录(Authorization: Bearer <Firebase ID token>),
- * 并且是名单里老师本人,或在这些老师的班上(enrollments 里有 studentId=本人、teacherId 在名单里)。
+ * 并且是名单里老师本人,或在这些老师的班上(D1 enrollments 里有 studentId=本人、teacherId 在名单里)。
  * 名单 = Pages 变量 ISE_TEACHERS(逗号分隔 uid),没设时默认 Fei 老师。
- * 没登录 401 {error:"signin"};登录了但不是学生 403 {error:"students only"}。
+ * 没登录 401 {error:"signin"};登录了但不是学生 403 {error:"students only"};查库失败 503 {error:"busy"}。
  */
 import { verifyToken } from "./rec.js";
+import { runQuery } from "../_db/store.js";
 
 const HOST = "ise-api.xfyun.cn";
 const PATH = "/v2/open-ise";
 const MAX_TEXT = 300;
 const MAX_AUDIO_B64 = 1400000;      // ≈ 30 s of 16 kHz PCM
-const PROJECT = "daily-chinese-34493";
 const DEFAULT_TEACHERS = "LqpHbnIYc1VeJzQ8beMszWJnBWv1";   // Fei
 const allowCache = new Map();          // uid -> { ok, at }(同一个 isolate 里 10 分钟内不重复查)
 const json = (o, status = 200) => new Response(JSON.stringify(o), {
@@ -42,7 +42,10 @@ export async function onRequestPost({ request, env }) {
 	const tok = h.startsWith("Bearer ") ? h.slice(7).trim() : "";
 	const uid = await verifyToken(tok, env);
 	if (!uid) return json({ error: "signin" }, 401);
-	if (!(await allowed(uid, tok, env))) return json({ error: "students only" }, 403);
+	let ok;
+	try { ok = await allowed(uid, tok, env); }
+	catch (err) { console.error("ise allowed", err && err.message); return json({ error: "busy" }, 503); }
+	if (!ok) return json({ error: "students only" }, 403);
 	let body;
 	try { body = await request.json(); } catch (err) { return json({ error: "bad json" }, 400); }
 	const text = String(body && body.text || "").trim();
@@ -125,25 +128,10 @@ export async function allowed(uid, tok, env) {
 	if (teachers.includes(uid)) return true;
 	const hit = allowCache.get(uid);
 	if (hit && Date.now() - hit.at < 600_000) return hit.ok;
-	const base = env.FB_EMULATOR
-		? `http://${env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8085"}`
-		: "https://firestore.googleapis.com";
-	// 用学生自己的 token 查自己的进班记录(规则允许本人读);只按 studentId 查,老师在这里比对
-	const r = await fetch(`${base}/v1/projects/${PROJECT}/databases/(default)/documents:runQuery`, {
-		method: "POST",
-		headers: { authorization: `Bearer ${tok}`, "content-type": "application/json" },
-		body: JSON.stringify({ structuredQuery: {
-			from: [{ collectionId: "enrollments" }],
-			where: { fieldFilter: { field: { fieldPath: "studentId" }, op: "EQUAL", value: { stringValue: uid } } },
-			limit: 50,
-		} }),
-	});
-	if (!r.ok) return false;                 // 查不到就不放行,也不缓存
-	const rows = await r.json();
-	const ok = Array.isArray(rows) && rows.some((x) => {
-		const f = x && x.document && x.document.fields;
-		return f && f.teacherId && teachers.includes(f.teacherId.stringValue);
-	});
+	// 进班记录在 D1(readmandarin-db,2026-12 从 Firestore 搬来)。查询失败会抛错 -> 503,不再误报"不是学生"
+	if (!env.DB) throw new Error("db not configured");
+	const rows = await runQuery(env, { coll: "enrollments", where: [["studentId", "==", uid]], limit: 50 });
+	const ok = rows.some((x) => x.data && teachers.includes(x.data.teacherId));
 	if (ok) allowCache.set(uid, { ok, at: Date.now() });   // 只缓存放行,刚进班的学生不用等
 	return ok;
 }
