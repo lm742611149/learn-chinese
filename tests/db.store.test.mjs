@@ -32,6 +32,14 @@ assert.deepEqual(rows.map((r) => r.data.text), ["x3", "x2"]);
 await S.commit(env, [{ path: "subs/1", after: { teacherId: "T", studentId: "A" } }, { path: "subs/2", after: { teacherId: "T2", studentId: "A" } }], new Map(), t);
 rows = await S.runQuery(env, { coll: "subs", where: [["teacherId", "==", "T"]] });
 assert.deepEqual(rows.map((r) => r.path), ["subs/1"]);
+// 没写 limit:超过一页也全部返回(老师 assignments 超 1000 条时最新学生丢失的回归)
+{
+	const penv = { DB: env.DB, QUERY_PAGE: 2 };
+	await S.commit(penv, [1, 2, 3, 4, 5].map((i) => ({ path: "many/d" + i, after: { teacherId: "T" } })), new Map(), t);
+	const all = await S.runQuery(penv, { coll: "many", where: [["teacherId", "==", "T"]] });
+	assert.deepEqual(all.map((r) => r.path), ["many/d1", "many/d2", "many/d3", "many/d4", "many/d5"]);
+	assert.equal((await S.runQuery(penv, { coll: "many", limit: 3 })).length, 3);
+}
 // 集合版本号随写入变
 const v1 = (await S.collVersions(env, ["subs"])).subs;
 await S.commit(env, [{ path: "subs/1", after: null }], new Map(), t + 5);

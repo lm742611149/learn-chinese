@@ -58,11 +58,25 @@ export async function runQuery(env, q) {
 		const flip = q.last ? !desc : desc;
 		sql += ` ORDER BY coalesce(json_extract(data, '$.${f}.__ts'), json_extract(data, '$.${f}')) ${flip ? "DESC" : "ASC"}, path ${flip ? "DESC" : "ASC"}`;
 	}
-	const n = Math.min(Number(q.limit) || 1000, 1000);
-	sql += " LIMIT ?";
-	args.push(n);
-	const rs = await env.DB.prepare(sql).bind(...args).all();
-	let rows = rs.results.map((r) => ({ path: r.path, data: JSON.parse(r.data), v: r.v }));
+	let rows;
+	if (Number(q.limit) > 0) {
+		sql += " LIMIT ?";
+		args.push(Math.min(Number(q.limit), 1000));
+		rows = (await env.DB.prepare(sql).bind(...args).all()).results;
+	} else {
+		// 没写 limit = 要全部(和 Firestore 一样)。以前这里也截在 1000 条,老师的 assignments 超过 1000 后
+		// 最新加入的学生(Wynn)整个看不到。按页取完;无 orderBy 时按 path 排,保证翻页稳定。
+		const page = env.QUERY_PAGE || 1000;
+		if (!q.orderBy) sql += " ORDER BY path";
+		sql += " LIMIT ? OFFSET ?";
+		rows = [];
+		for (let off = 0; off < 50000; off += page) {
+			const part = (await env.DB.prepare(sql).bind(...args, page, off).all()).results;
+			rows.push(...part);
+			if (part.length < page) break;
+		}
+	}
+	rows = rows.map((r) => ({ path: r.path, data: JSON.parse(r.data), v: r.v }));
 	if (q.last && q.orderBy) rows.reverse();
 	return rows;
 }
