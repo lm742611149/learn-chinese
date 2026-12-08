@@ -117,5 +117,29 @@ eq("Chao pitch shapes", [G.contour(1), G.contour(2), G.contour(4)], [[5, 5], [3,
 eq("3rd tone dips then rises", G.contour(3)[0] > G.contour(3)[1] && G.contour(3)[3] > G.contour(3)[1], true);
 eq("neutral sits after the tone before it", [G.contour(5, 1), G.contour(5, 3), G.contour(5, 4)], [[2], [4], [1.5]]);
 
+console.log("tone combinations");
+const sy = (z, p) => G.sylls(z, p);
+eq("pattern = tones as the site writes them", [G.patternOf(sy("你好", "nǐ hǎo")), G.patternOf(sy("一个", "yí ge")), G.patternOf(sy("妈妈", "mā ma"))], ["3-3", "2-5", "1-5"]);
+eq("heard: 3+3 -> 2+3, 3-3-3 -> 2-2-3, others unchanged", [G.heardKey("3-3"), G.heardKey("3-3-3"), G.heardKey("3-4"), G.heardKey("2-3")], ["2-3", "2-2-3", "3-4", "2-3"]);
+eq("shapes: half third before another tone, full third at the end", G.shapes("3-4").map((p) => p.length), [3, 2]);
+eq("shapes: 3+3 drawn as 2+3", G.shapes("3-3"), [[3, 5], [2, 1, 1.2, 4]]);
+eq("shapes: neutral after a half third sits high", G.shapes("3-5")[1], [4]);
+eq("patOk: own key, and the one it sounds like", [G.patOk(sy("你好", "nǐ hǎo"), "3-3"), G.patOk(sy("你好", "nǐ hǎo"), "2-3"), G.patOk(sy("没有", "méi yǒu"), "3-3"), G.patOk(sy("没有", "méi yǒu"), "3-2")], [true, true, true, false]);
+const ALL2 = []; for (const a of [1, 2, 3, 4]) for (const b of [1, 2, 3, 4, 5]) ALL2.push(a + "-" + b);
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const o1 = G.patOptions(sy("没有", "méi yǒu"), ["2-3", "3-2", "3-3"], ALL2, 4, rnd);
+eq("options: 4, answer included, no sound-alike (3-3 for a 2-3 word)", [o1.length, o1.includes("2-3"), o1.includes("3-3"), o1.includes("3-2")], [4, true, false, true]);
+const o2 = G.patOptions(sy("你好", "nǐ hǎo"), ["3-3", "2-3"], ALL2, 4, rnd);
+eq("options for 3+3 never offer 2+3 too", [o2.includes("3-3"), o2.includes("2-3"), new Set(o2).size], [true, false, 4]);
+const o3 = G.patOptions(sy("妈妈", "mā ma"), [], ALL2, 4, rnd);
+eq("options: nearest patterns fill in when none chosen", o3.filter((k) => k !== "1-5").every((k) => k[0] === "1" || k[2] === "5"), true);
+eq("options: only the same length", G.patOptions(sy("你", "nǐ"), ["1", "2-3", "4"], ["1", "2", "3", "4"], 4, rnd).every((k) => k.length === 1), true);
+const st = {};
+G.patStat(st, "2-3", true); G.patStat(st, "2-3", false, "3-2"); G.patStat(st, "2-3", false, "3-2"); G.patStat(st, "1-1", true);
+eq("patStat counts right / asked / mix-ups", st["2-3"], [1, 3, { "3-2": 2 }]);
+eq("patWeak: worst first, with what it was taken for", G.patWeak(st).map((r) => [r.k, r.pct, r.mix]), [["2-3", 33, [["3-2", 2]]], ["1-1", 100, []]]);
+eq("patWeak: min asked", G.patWeak(st, 2).map((r) => r.k), ["2-3"]);
+eq("pairKey: the tones that differ", [G.pairKey(sy("买", "mǎi"), sy("卖", "mài")), G.pairKey(sy("九点", "jiǔ diǎn"), sy("酒店", "jiǔ diàn")), G.pairKey(sy("汤", "tāng"), sy("糖", "táng"))], ["3|4", "3|4", "1|2"]);
+
 console.log("\n" + (n - fails) + " / " + n + " passed" + (fails ? " — " + fails + " FAILED" : ""));
 process.exit(fails ? 1 : 0);

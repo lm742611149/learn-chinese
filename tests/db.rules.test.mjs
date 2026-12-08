@@ -135,6 +135,24 @@ expect("student cannot change teacherId", await patch(A, "submissions/a1", { tea
 expect("teacher reads submission", await get(T, "submissions/a1"), true);
 expect("teacher cannot edit results", await patch(T, "submissions/a1", { completed: false }, ["completed"]), false);
 expect("other teacher cannot read submission", await get(T2, "submissions/a1"), false);
+console.log("tone drill homework (task type \"tones\": no new collections, same rules as the other tasks)");
+const toneTasks = [{ type: "tones", mode: "combos", pats: ["2-3", "3-2", "3-3"], ans: "pick", n: 10, title_zh: "声调组合" },
+  { type: "tones", mode: "pairs", syl: 1, n: 10, title_zh: "最小对立词" }];
+expect("teacher saves a tone drill template", await create(T, "templates/pt", { teacherId: T.uid, title: "Tones", tasks: toneTasks }), true);
+expect("student cannot read the tone drill template", await get(A, "templates/pt"), false);
+expect("teacher assigns a tone drill", await create(T, "assignments/at", Object.assign({}, asg, { title: "Tones", tasks: toneTasks })), true);
+expect("tone drill can't go to a student outside the class", await create(T, "assignments/at2", Object.assign({}, asg, { studentId: B.uid, tasks: toneTasks })), false);
+expect("student reads the tone drill", await get(A, "assignments/at"), true);
+const toneRes = { done: true, correct: 7, total: 10, per: { "2-3": [3, 3], "3-3": [2, 4], "3-2": [2, 3] }, wrong: ["雨伞", "以前"], tries: 1, at: now };
+const toneSub = { assignmentId: "at", studentId: A.uid, teacherId: T.uid, updated: now, tasks: { 0: toneRes }, completed: false, pct: 50, score: 70 };
+expect("other student cannot save a tone result for it", await create(B, "submissions/at", Object.assign({}, toneSub, { studentId: B.uid })), false);
+expect("student saves the tone drill result", await create(A, "submissions/at", toneSub), true);
+expect("student adds the minimal-pairs result", await patch(A, "submissions/at", { tasks: { 1: { done: true, correct: 6, total: 10, per: { "3|4": [2, 4] }, wrong: [], tries: 1, at: now } },
+  completed: true, pct: 100 }, ["tasks.1", "completed", "pct"]), true);
+expect("teacher reads the tone result", await get(T, "submissions/at"), true);
+expect("teacher cannot change the tone result", await patch(T, "submissions/at", { tasks: { 0: Object.assign({}, toneRes, { correct: 10 }) } }, ["tasks.0"]), false);
+expect("other teacher cannot read the tone result", await get(T2, "submissions/at"), false);
+expect("other student cannot read the tone result", await get(B, "submissions/at"), false);
 console.log("recording portfolio (submissions: read-aloud recordings + stars)");
 const favMask = (k) => ["fav.`" + k + "`"];
 expect("student reads own recordings (own submission)", await get(A, "submissions/a1"), true);

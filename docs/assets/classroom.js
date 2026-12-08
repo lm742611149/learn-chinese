@@ -6,6 +6,7 @@
  *   课后笔记:老师在 /teacher 的 Notes 写,学生在 /homework?note=<id> 看;生词由学生端导入复习(见 LESSON NOTES 一节)
  *   window.RCD_CLASSROOM = "text"     /text      老师自己出的课文(?id=<textId>[&hw=<assignmentId>]),见 TEACHER TEXTS 一节
  *   课文页带 ?hw=<assignmentId>                   做作业:顶部作业条 + 收测验/跟读成绩 + 存录音
+ *   /tone-drill、/tone-pairs 带 ?hw=<id>&t=<第几项>   声调练习作业(task type "tones"),见 TONE DRILL HOMEWORK 一节
  * 数据存 Cloudflare D1(assets/fsd1.js -> functions/api/db.js,2026-12 从 Firestore 搬来);数据结构见 firestore.rules 的注释,
  * 权限在 functions/_db/rules.js(照搬 firestore.rules);录音存 Workers KV 见 functions/api/rec.js。 */
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -34,6 +35,7 @@ export function start(ctx) {
     else if (mode === "inbox") Inbox.boot();
     else if (mode === "review") Review.boot();
     else if (mode === "text") Own.boot();
+    else if (window.RCD_TC) ToneHW.boot();
     else Reading.boot();
   });
 }
@@ -294,14 +296,18 @@ function shuffle(a) {
 }
 
 /* ---------- tasks, results, status ---------- */
-const TASK_IC = { read: "book-open", speak: "mic", words: "book-a" };
+const TASK_IC = { read: "book-open", speak: "mic", words: "book-a", tones: "audio-lines" };
 const ST_IC = { done: "circle-check", part: "hourglass", todo: "circle-dashed", late: "alarm-clock", future: "calendar-clock" };
 const ST_LABEL = { done: "Done", late: "Overdue", part: "In progress", todo: "Not started", future: "Upcoming" };
 function taskLabel(t) {
   if (t.type === "read") return "Read " + t.title_zh + (t.quiz && t.quiz.length ? " + quiz" : "");
   if (t.type === "speak") return "Read aloud " + t.sents.length + " sentence" + (t.sents.length > 1 ? "s" : "") + " · " + t.title_zh;
+  if (t.type === "tones") return t.mode === "pairs" ? "Minimal pairs · " + t.n + " items" + (t.syl === 1 ? " · one syllable" : t.syl === 2 ? " · two syllables" : "")
+    : "Tone drill · " + (t.pats || []).map(patLabel).join(", ") + " · " + t.n + " items";
   return "Word quiz · " + t.words.length + " words" + (t.title_zh ? " · " + t.title_zh : "");
 }
+/** "2-3" -> "2+3" (neutral tone shown as 0, like the tone pages) */
+function patLabel(k) { return String(k).split("-").map((x) => (x === "5" ? "0" : x)).join("+"); }
 function taskScore(t, r) {
   if (!r) return null;
   if (t.type === "speak") {
@@ -801,10 +807,15 @@ const Student = {
         const n = t.sents.filter((j) => r && r.items && r.items[j]).length;
         sub2 = n + " of " + t.sents.length + " sentences recorded";
       } else if (t.type === "read") sub2 = t.quiz && t.quiz.length ? (r && r.total ? "Quiz " + r.correct + " / " + r.total + " correct" : "Read, then answer " + t.quiz.length + " questions") : (ok ? "Read" : "Read the whole text");
+      else if (t.type === "tones") sub2 = r && r.total ? r.correct + " / " + r.total + " correct" + (r.tries > 1 ? " · best of " + r.tries + " tries" : "")
+        : t.mode === "pairs" ? "Hear a word, pick which of two it was" : "Hear a word, " + (t.ans === "tap" ? "tap the tone of each syllable" : "pick its tone pattern");
       else sub2 = r && r.total ? r.correct + " / " + r.total + " correct" + (r.tries > 1 ? " · best of " + r.tries + " tries" : "") : "Pick the right meaning for each word";
       const cls = ok ? "cl-btn--ghost" : lead ? "cl-btn--primary" : "";
       if (!ok) lead = false;
-      const btn = t.type === "words"
+      const btn = t.type === "tones"
+        ? '<a class="cl-btn ' + cls + '" href="' + (t.mode === "pairs" ? "tone-pairs" : "tone-drill") + "?hw=" + encodeURIComponent(a.id) + "&t=" + i + '">' +
+          ic(ok ? "rotate-ccw" : "audio-lines") + (ok ? "Do it again" : "Start tone drill") + "</a>"
+        : t.type === "words"
         ? '<button class="cl-btn ' + cls + '" data-quiz="' + i + '">' + ic(ok ? "rotate-ccw" : "book-a") + (ok ? "Redo quiz" : "Start word quiz") + "</button>"
         : '<a class="cl-btn ' + cls + '" href="' + esc(t.tx ? "text?id=" + encodeURIComponent(t.tx) + "&hw=" + encodeURIComponent(a.id) : "texts/" + t.slug + "?hw=" + a.id) +
           (t.type === "speak" ? "#hw-speak" : "#hw-read") + '">' +
@@ -925,6 +936,114 @@ const Student = {
     }
     show();
     top();
+  }
+};
+
+/* ================= TONE DRILL HOMEWORK =================
+ * Task { type: "tones", mode: "combos", pats: ["2-3", "3-2"], ans: "pick" | "tap", n } (hear a word, pick its tone pattern)
+ *   or { type: "tones", mode: "pairs", syl: 0 | 1 | 2, n } (minimal pairs: 买 / 卖). Made in the homework editor (Tone drill tab).
+ * The student does it on /tone-drill or /tone-pairs ?hw=<aid>&t=<task index>: assets/tone-combos.js runs the round and hands
+ * the result back through window.RCD_TC_UI; we keep the best try in submissions/{aid}.tasks[i] =
+ *   { done, correct, total, per: {"2-3": [right, asked]}, wrong: [词…], tries, at } — the same shape as the word quiz plus per. */
+let tonesP = null;
+/** The patterns there are words for, from tone-combos.json (built by build.py): ["1", …, "1-1", …, "4-5-4"]. */
+function toneKeys() {
+  if (!tonesP) tonesP = fetch(ROOT + "assets/tone-combos.json").then((r) => { if (!r.ok) throw new Error("tone-combos " + r.status); return r.json(); })
+    .then((d) => d.p.map((p) => p[0]));
+  return tonesP;
+}
+function toneEdHtml(td, keys) {
+  let h = '<div class="tc-ed"><p class="cl-muted tc-ed-lead">Students hear real words from the readings and pick what they heard. Their accuracy per pattern shows on their result.</p>' +
+    '<div class="tx-src tc-ed-mode" role="group" aria-label="Kind of drill">' +
+    '<button class="tx-src-b' + (td.mode === "combos" ? " on" : "") + '" data-tdm="combos" aria-pressed="' + (td.mode === "combos") + '">Tone patterns</button>' +
+    '<button class="tx-src-b' + (td.mode === "pairs" ? " on" : "") + '" data-tdm="pairs" aria-pressed="' + (td.mode === "pairs") + '">Minimal pairs 买 / 卖</button></div>';
+  if (td.mode === "combos") {
+    if (!keys) return h + '<p class="cl-muted">' + spinHtml() + "Loading the patterns…</p></div>";
+    const on = new Set(td.pats);
+    h += '<div class="cl-lbl">Patterns <span class="cl-count">' + td.pats.length + "</span></div>" +
+      '<div class="tc-quick">' + [["3", "Has a 3rd tone"], ["33", "3 + 3"], ["2", "All two-syllable"], ["none", "Clear"]]
+        .map((q) => '<button type="button" class="cl-lvc" data-tdq="' + q[0] + '">' + q[1] + "</button>").join("") + "</div>";
+    [1, 2, 3].forEach((n) => {
+      const ks = keys.filter((k) => k.split("-").length === n);
+      h += '<div class="tc-pg"><div class="tc-pg-h"><span>' + ["One syllable", "Two syllables", "Three syllables"][n - 1] + "</span></div>" +
+        '<div class="tc-pcs tc-pcs-' + n + ' tc-pcs-ed">' + ks.map((k) => '<button type="button" class="tc-pc' + (on.has(k) ? " is-on" : "") + '" data-tdk="' + k + '" aria-pressed="' + on.has(k) + '"><b>' +
+          patLabel(k) + "</b></button>").join("") + "</div></div>";
+    });
+    h += '<label class="cl-lbl" for="tc-ed-ans">Answer by</label><select class="cl-in" id="tc-ed-ans">' +
+      '<option value="pick"' + (td.ans === "pick" ? " selected" : "") + ">Picking the pattern (four choices)</option>" +
+      '<option value="tap"' + (td.ans === "tap" ? " selected" : "") + ">Tapping the tone of each syllable</option></select>";
+  } else {
+    h += '<div class="cl-lbl">Words</div><div class="tc-quick">' + [[0, "Both"], [1, "One syllable"], [2, "Two syllables"]]
+      .map((o) => '<button type="button" class="cl-lvc' + (td.syl === o[0] ? " on" : "") + '" data-tds="' + o[0] + '">' + o[1] + "</button>").join("") + "</div>";
+  }
+  h += '<label class="cl-lbl" for="tc-ed-n">Items</label><select class="cl-in" id="tc-ed-n">' +
+    [10, 15, 20].map((n) => '<option value="' + n + '"' + (td.n === n ? " selected" : "") + ">" + n + " words</option>").join("") + "</select>" +
+    '<button class="cl-btn cl-btn--primary" id="cl-addtone">' + ic("plus") + "Add to homework</button></div>";
+  return h;
+}
+function bindToneEd(td, keys, redraw, add) {
+  const btn = $("#cl-addtone");
+  if (!btn) return;
+  $$("[data-tdm]").forEach((b) => b.addEventListener("click", () => { td.mode = b.getAttribute("data-tdm"); redraw(); }));
+  $$("[data-tdk]").forEach((b) => b.addEventListener("click", () => {
+    const k = b.getAttribute("data-tdk"), i = td.pats.indexOf(k);
+    if (i >= 0) td.pats.splice(i, 1); else td.pats.push(k);
+    redraw();
+    const again = $('[data-tdk="' + k + '"]'); if (again) again.focus();
+  }));
+  $$("[data-tdq]").forEach((b) => b.addEventListener("click", () => {
+    const q = b.getAttribute("data-tdq");
+    td.pats = q === "none" ? [] : q === "3" ? keys.filter((k) => k.split("-").includes("3") && !k.includes("3-3"))
+      : q === "33" ? keys.filter((k) => k.includes("3-3")).concat(["2-3"]) : keys.filter((k) => k.split("-").length === 2);
+    redraw();
+  }));
+  $$("[data-tds]").forEach((b) => b.addEventListener("click", () => { td.syl = +b.getAttribute("data-tds"); redraw(); }));
+  const ans = $("#tc-ed-ans"), n = $("#tc-ed-n");
+  if (ans) ans.addEventListener("change", () => { td.ans = ans.value; });
+  n.addEventListener("change", () => { td.n = +n.value; });
+  btn.addEventListener("click", add);
+}
+/** Teacher's view of a tone drill result: score line, then each pattern / contrast with its accuracy, then the missed words. */
+function toneResultHtml(t, r) {
+  const per = Object.keys(r.per || {}).map((k) => ({ k, ok: r.per[k][0], n: r.per[k][1] })).sort((a, b) => a.ok / a.n - b.ok / b.n || (a.k < b.k ? -1 : 1));
+  const lbl = (k) => (t.mode === "pairs" ? k.split(" ").map((x) => x.replace("|", " vs ").replace(/5/g, "0")).join(", ") : patLabel(k));
+  return '<p class="cl-dline">' + r.correct + " / " + r.total + " correct" + (r.tries > 1 ? " · " + r.tries + " tries" : "") + "</p>" +
+    (per.length ? '<div class="tc-tres">' + per.map((x) => {
+      const p = Math.round(100 * x.ok / x.n);
+      return '<span class="tc-tres-i sc-' + scoreCls(p) + '"><b>' + esc(lbl(x.k)) + "</b>" + x.ok + "/" + x.n + "</span>";
+    }).join("") + "</div>" : "") +
+    (r.wrong && r.wrong.length ? '<p class="cl-dline">Missed <b lang="zh-CN">' + r.wrong.map(esc).join("、") + "</b></p>" : "");
+}
+const ToneHW = {
+  async boot() {
+    const P = new URLSearchParams(location.search), aid = P.get("hw"), ti = +P.get("t") || 0;
+    if (!aid) return;
+    // tone-combos.js may still be loading (both are deferred / async)
+    let ui = window.RCD_TC_UI;
+    for (let k = 0; !ui && k < 100; k++) { await new Promise((r) => setTimeout(r, 50)); ui = window.RCD_TC_UI; }
+    if (!ui) return;
+    if (!user) return ui.hwGate({ signin: () => C.openSignin() });
+    let a, sub;
+    try {
+      const [as, ss] = await Promise.all([getDoc(doc(db(), "assignments", aid)), getDoc(doc(db(), "submissions", aid))]);
+      if (!as.exists()) return ui.hwGate({ missing: true });
+      a = Object.assign({ id: aid }, as.data());
+      sub = ss.exists() ? ss.data() : { tasks: {} };
+    } catch (e) { console.warn(e); return ui.hwGate({ error: true }); }
+    const t = (a.tasks || [])[ti];
+    if (a.studentId !== user.uid || !t || t.type !== "tones") return ui.hwGate({ missing: true });
+    ui.homework({
+      title: a.title, task: t, prev: (sub.tasks || {})[ti] || null, back: ROOT + "homework?a=" + encodeURIComponent(aid),
+      save: async (res) => {
+        const prev = (sub.tasks || {})[ti];
+        res.tries = ((prev && prev.tries) || 0) + 1;
+        // 多次做只留最好的一次(和生词测验一样)
+        const kept = !!(prev && prev.total && res.correct / res.total < prev.correct / prev.total);
+        const best = kept ? Object.assign({}, prev, { tries: res.tries }) : res;
+        sub = await saveResult(a, ti, best, sub);
+        return { kept, best };
+      }
+    });
   }
 };
 
@@ -1725,6 +1844,7 @@ const Teacher = {
             esc(q.a[p] != null ? q.a[p] : "—") + (ok2 ? "" : " <i>· answer: " + esc(q.a[q.c]) + "</i>") + "</span></li>";
         }).join("") + "</ol>";
       }
+      if (t.type === "tones" && r) h += toneResultHtml(t, r);
       if (t.type === "words" && r) {
         h += '<p class="cl-dline">' + r.correct + " / " + r.total + " correct" + (r.tries > 1 ? " · " + r.tries + " tries" : "") +
           (r.wrong && r.wrong.length ? " · missed <b>" + r.wrong.map(esc).join("、") + "</b>" : "") + "</p>";
@@ -1976,8 +2096,11 @@ const Teacher = {
     const bySlug = {};
     cat.forEach((t) => { bySlug[t.s] = t; });
     let level = 0, q = "", pick = null;
-    // src: "site" readings or the teacher's "own" texts; pickT = the own text being added
+    // src: "site" readings, the teacher's "own" texts, or a "tones" drill; pickT = the own text being added
     let src = own0 ? "own" : "site", pickT = own0 ? own0.id : null;
+    // the tone drill being set up (Tone drill tab); tkeys = the patterns there are words for (tone-combos.json)
+    const td = { mode: "combos", pats: ["2-3", "3-2"], ans: "pick", n: 10, syl: 0 };
+    let tkeys = null;
     const self = this;
     function draw() {
       let h = '<a class="cl-back" href="#library" id="cl-ed-back">' + ic("arrow-left") + "Homework library</a>" +
@@ -2001,10 +2124,12 @@ const Teacher = {
         h += '<div class="tx-src" role="group" aria-label="Readings">' +
           '<button class="tx-src-b' + (src === "site" ? " on" : "") + '" data-src="site" aria-pressed="' + (src === "site") + '">' + ic("library") + "Site readings</button>" +
           '<button class="tx-src-b' + (src === "own" ? " on" : "") + '" data-src="own" aria-pressed="' + (src === "own") + '">' + ic("pencil") + "My texts" +
-          (nOwn ? '<span class="tx-src-n">' + nOwn + "</span>" : "") + "</button></div>";
+          (nOwn ? '<span class="tx-src-n">' + nOwn + "</span>" : "") + "</button>" +
+          '<button class="tx-src-b' + (src === "tones" ? " on" : "") + '" data-src="tones" aria-pressed="' + (src === "tones") + '">' + ic("audio-lines") + "Tone drill</button></div>";
       }
       if (pickT) h += self.ownPickHtml(pickT);
       else if (src === "own") h += self.ownListHtml();
+      else if (src === "tones") h += toneEdHtml(td, tkeys);
       else if (!pick) {
         h += '<div class="cl-search">' + ic("search") + '<input class="cl-in" id="cl-q" placeholder="Search readings (中文 or English)" value="' + esc(q) + '" autocomplete="off"></div>' +
           '<div class="cl-lv">' + [0, 1, 2, 3, 4, 5, 6].map((l) => '<button class="cl-lvc' + (l === level ? " on" : "") + '" data-lv="' + l + '">' +
@@ -2063,7 +2188,18 @@ const Teacher = {
       bindPicks();
       const up = $("#cl-unpick");
       if (up) up.addEventListener("click", () => { keep(); pick = null; pickT = null; draw(); });
-      $$("[data-src]").forEach((b) => b.addEventListener("click", () => { keep(); src = b.getAttribute("data-src"); draw(); }));
+      $$("[data-src]").forEach((b) => b.addEventListener("click", () => {
+        keep(); src = b.getAttribute("data-src"); draw();
+        if (src === "tones" && !tkeys) toneKeys().then((k) => { tkeys = k; if (src === "tones") draw(); }).catch(fail);
+      }));
+      bindToneEd(td, tkeys, () => { keep(); draw(); }, () => {
+        keep();
+        if (td.mode === "combos" && !td.pats.length) return toast("Tick at least one pattern", true);
+        draft.tasks.push(td.mode === "pairs" ? { type: "tones", mode: "pairs", syl: td.syl, n: td.n, title_zh: "最小对立词" }
+          : { type: "tones", mode: "combos", pats: td.pats.slice(), ans: td.ans, n: td.n, title_zh: "声调组合" });
+        draw();
+        toast("Added to the homework");
+      });
       $$("[data-pickt]").forEach((b) => b.addEventListener("click", () => { keep(); pickT = b.getAttribute("data-pickt"); draw(); }));
       const wr = $("[data-txnew-ed]");
       if (wr) wr.addEventListener("click", () => self.textEditor(null));

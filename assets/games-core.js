@@ -355,13 +355,67 @@
     var h = NEUTRAL_AFTER[prev] || 2.5;
     return [h];
   }
+  /* ---------- tone combinations (/tone-combos, /tone-drill, /tone-pairs) ----------
+   * A pattern key is the syllables' tones joined by "-" ("2-3", neutral = 5), as the site writes them: 一 / 不 already
+   * as said (yí ge = "2-5"), 3+3 as written (nǐ hǎo = "3-3", heard as "2-3"). */
+  function keyTones(k) { return String(k).split("-").map(Number); }
+  function patternOf(sy) { return sy.map(function (s) { return s.t; }).join("-"); }
+  /** What the ear hears: 3+3 -> 2+3. */
+  function heardKey(k) { return spoken(keyTones(k).map(function (t) { return { t: t }; })).join("-"); }
+  /** Pitch points per syllable as said: 3+3 -> 2+3, and a 3rd tone with another syllable after it only dips (half third). */
+  function shapes(k) {
+    var sp = heardKey(k).split("-").map(Number);
+    return sp.map(function (t, i) { return t === 3 && i < sp.length - 1 ? [2, 1, 1] : contour(t, sp[i - 1]); });
+  }
+  /** Pattern answer for an item: right = its own key, or any key that sounds the same (3-3 for a 2-3 word and back). */
+  function patOk(sy, k) { return k === patternOf(sy) || heardKey(k) === heardKey(patternOf(sy)); }
+  /** Choices for an item: its key + up to n-1 others of the same length — the learner's chosen ones first, then the
+   *  nearest (fewest syllables different) — never one that sounds the same as the answer. rnd: () => [0, 1). */
+  function patOptions(sy, chosen, all, n, rnd) {
+    rnd = rnd || Math.random;
+    var me = patternOf(sy), len = sy.length, heard = heardKey(me);
+    var fits = function (k) { return k !== me && keyTones(k).length === len && heardKey(k) !== heard; };
+    var mix = function (a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; } return a; };
+    var dist = function (k) { var a = keyTones(k), b = keyTones(me), d = 0; for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) d++; return d; };
+    var out = [], seen = {}, heardSeen = {};
+    heardSeen[heard] = 1;
+    var take = function (k) { var h = heardKey(k); if (out.length >= n - 1 || seen[k] || heardSeen[h]) return; seen[k] = 1; heardSeen[h] = 1; out.push(k); };
+    mix((chosen || []).filter(fits)).forEach(take);
+    var rest = mix((all || []).filter(fits)).sort(function (a, b) { return dist(a) - dist(b); });
+    rest.forEach(take);
+    return mix(out.concat([me]));
+  }
+  /** Add one answer to per-pattern stats {key: [right, asked, {picked key: times}]} (returns the same object). */
+  function patStat(st, k, ok, picked) {
+    var x = st[k] || (st[k] = [0, 0, {}]);
+    x[1]++;
+    if (ok) x[0]++;
+    else if (picked) x[2][picked] = (x[2][picked] | 0) + 1;
+    return st;
+  }
+  /** Patterns from stats, worst first: [{k, ok, n, pct, mix: [[picked, times]…]}] (only those asked at least min times). */
+  function patWeak(st, min) {
+    return Object.keys(st || {}).map(function (k) {
+      var x = st[k], mix = Object.keys(x[2] || {}).map(function (p) { return [p, x[2][p]]; }).sort(function (a, b) { return b[1] - a[1]; });
+      return { k: k, ok: x[0], n: x[1], pct: x[1] ? Math.round(100 * x[0] / x[1]) : 0, mix: mix };
+    }).filter(function (r) { return r.n >= (min || 1); }).sort(function (a, b) { return a.pct - b.pct || b.n - a.n || (a.k < b.k ? -1 : 1); });
+  }
+  /** Minimal pair contrast: the tones that differ, lower first ("3|4" for 买 / 卖, "1|3 2|5" when two differ). */
+  function pairKey(a, b) {
+    var out = [];
+    for (var i = 0; i < a.length; i++) if (a[i].t !== b[i].t) out.push(Math.min(a[i].t, b[i].t) + "|" + Math.max(a[i].t, b[i].t));
+    return out.join(" ");
+  }
+
   var TONE_NAMES = { 1: "High", 2: "Rising", 3: "Dipping", 4: "Falling", 5: "Neutral" };
 
   var G = {
     SYLS: SYLS, HAN: HAN, TONE_NAMES: TONE_NAMES,
     markSyl: markSyl, unmark: unmark, norm: norm, sylls: sylls, parse: parse, segment: segment, splitPinyin: splitPinyin,
     spoken: spoken, citation: citation, accepted: accepted, sandhi: sandhi, toneCheck: toneCheck,
-    lcs: lcs, check: check, contour: contour, numbered: numbered
+    lcs: lcs, check: check, contour: contour, numbered: numbered,
+    keyTones: keyTones, patternOf: patternOf, heardKey: heardKey, shapes: shapes, patOk: patOk, patOptions: patOptions,
+    patStat: patStat, patWeak: patWeak, pairKey: pairKey
   };
   if (typeof module === "object" && module.exports) module.exports = G;
   root.RCD_GAMES = G;

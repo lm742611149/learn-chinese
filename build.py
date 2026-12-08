@@ -41,7 +41,7 @@ def _asset_v(name):
 SHOELACE_V = "2.20.1"
 SHOELACE_COMPONENTS = ("dialog", "tooltip", "alert", "input", "select", "option", "switch", "spinner")
 ASSET_V = {n: _asset_v(n) for n in ("style.css", "reader.js", "auth.js", "speak.js", "mouth.js", "classroom.js", "srs.js",
-                                    "games-core.js", "games.js", "fsd1.js")}
+                                    "games-core.js", "games.js", "tone-combos.js", "fsd1.js")}
 # auth.js / classroom.js 用 import "./fsd1.js"(数据层,D1)。构建时给这个 import 加上 fsd1.js 的版本号,
 # 并把 fsd1.js 的版本算进它们自己的版本号里 —— 只改 fsd1.js 时,老访客的缓存也会失效。
 for _n in ("auth.js", "classroom.js"):
@@ -2205,6 +2205,8 @@ def build_pinyin(corpus):
       spoken as a 2nd tone (你好 sounds like ní hǎo), and a 3rd tone before any other tone only dips, it does not rise again.</p>
   </section>
   <div class="cmp-wrap"><table class="cmp tp-table"><thead><tr><th></th>{tp_head}</tr></thead><tbody>{''.join(tp_rows)}</tbody></table></div>
+  <p class="videos-lead tp-more">More words for every pair, the 3-syllable patterns, and a drill for the ones you mix up:
+    <a href="tone-combos.html">tone combinations chart</a> · <a href="tone-drill.html">pattern drill</a> · <a href="tone-pairs.html">minimal pairs</a>.</p>
   <script>
   (function(){{
     var au=new Audio(), q=[];
@@ -3367,6 +3369,16 @@ GAME_DICT_ART = """<svg class="gm-art-svg" viewBox="0 0 220 120" aria-hidden="tr
 </svg>"""
 
 
+GAME_COMBO_ART = ('<svg class="gm-art-svg" viewBox="0 0 220 120" aria-hidden="true"><g class="gm-art-grid">'
+                  + "".join(f'<line x1="10" x2="210" y1="{y}" y2="{y}"/>' for y in (16, 38, 60, 82, 104)) + "</g>"
+                  '<path class="gm-t2" d="M22 62 C36 52 44 30 60 18"/><path class="gm-t3" d="M72 82 C80 100 92 104 104 100"/>'
+                  '<path class="gm-t3" d="M124 82 C132 100 144 104 154 100"/><path class="gm-t2" d="M166 62 C180 52 188 30 204 18"/></svg>')
+GAME_PAIRS_ART = ('<svg class="gm-art-svg" viewBox="0 0 220 120" aria-hidden="true">'
+                  '<text class="gm-art-zh gm-art-big" x="34" y="78">买</text><text class="gm-art-zh gm-art-big" x="138" y="78">卖</text>'
+                  '<path class="gm-t3" d="M36 96 C44 112 58 114 70 104 S80 84 84 80"/><path class="gm-t4" d="M140 84 C150 92 160 104 176 112"/>'
+                  '<path class="gm-art-vs" d="M110 40 V90"/></svg>')
+
+
 def game_card(slug, cls, kicker, title, text, art, stat):
     return (f'<a class="gm-gcard {cls}" href="{slug}.html"><div class="gm-gc-art">{art}</div>'
             f'<div class="gm-gc-b"><span class="gm-k">{kicker}</span><h2>{title}</h2><p>{text}</p>'
@@ -3379,13 +3391,19 @@ def build_games():
     body = f"""
   <section class="about cl-hero gm-hero">
     <h1>Listening games <span style="font-family:var(--serif);color:var(--red)">听力游戏</span></h1>
-    <p>Train your ear with the site’s own recordings. Ten quick items a round, using words from your wordbook, an HSK level or one reading.</p>
+    <p>Train your ear with the site’s own recordings. Ten quick items a round, using words from your wordbook, an HSK level or one reading —
+      or drill the <a href="tone-combos.html">tone combinations</a> you find hardest.</p>
   </section>
   <div class="gm-hub" id="gm-hub" data-srs-sync>
     {game_card("tones", "gm-gc-tones", "声调 · Tones", "Tone game",
                "Hear a syllable or a word and pick its tones. Three levels, up to the tone changes in 你好, 不是 and 一个.", GAME_TONE_ART, "t")}
     {game_card("dictation", "gm-gc-dict", "听写 · Dictation", "Dictation",
                "Hear a word or a short sentence and type it — in characters or in pinyin. See exactly what you missed.", GAME_DICT_ART, "d")}
+    {game_card("tone-drill", "gm-gc-combo", "声调组合 · Tone pairs", "Tone combination drill",
+               "Pick the combinations you mix up — 2+3 or 3+2? — and train just those, with your accuracy for every pattern.",
+               GAME_COMBO_ART, "c")}
+    {game_card("tone-pairs", "gm-gc-pairs", "最小对立词 · Minimal pairs", "Minimal pairs",
+               "买 or 卖? 汤 or 糖? 九点 or 酒店? Words that differ only in tone: hear one, pick which.", GAME_PAIRS_ART, "m")}
   </div>
   <section class="gm-how">
     <div><b>1</b><span><strong>Listen</strong> Every item is a real recording from the readings. Play it again or slower as often as you like.</span></div>
@@ -3430,6 +3448,264 @@ def build_game_page(kind):
 <script src="assets/games.js?v={ASSET_V['games.js']}" defer></script>"""
     return page(f"{title} — Chinese listening practice | {SITE['site_name']}", desc, body, path=kind, shoelace=True)
 
+
+
+# ---- 声调组合练习(/tone-combos 组合表,/tone-drill 专项练习,/tone-pairs 最小对立词)----
+# 词全部来自课文词表(collect_words,和 /words-hskN、games-words.json 同一批,都有 audio/w/<词>.mp3)。
+# 组合 = 每个音节在数据里的声调:一、不 在数据里已经写成变调(yí ge、bú shì),3+3 写本调(nǐ hǎo,读 ní hǎo)——
+# 所以 3+3 单独成格并标「读 2+3」,一/不 的词按实际读音归格并打标记。轻声 = 5。
+# 选词是确定的(级别低 → 课文里出现次数多 → 词本身排序),同样的课文每次构建结果一样。
+TC_EX = 4             # 每格展示几个例词
+TC_POOL = 40          # 每格练习题库上限
+TC_TRI = 36           # 三音节取最常见的多少种组合
+TC_TRI_MIN = 4        # 三音节组合至少要有几个词
+TC_PAIRS1, TC_PAIRS2 = 90, 50   # 最小对立词:单音节 / 双音节各取多少对
+TC_NAMES = {1: "High", 2: "Rising", 3: "Dipping", 4: "Falling", 5: "Neutral"}
+
+
+def _tc_tone(marked):
+    for c in marked:
+        if c in _PY_TONE:
+            return _PY_TONE[c][1]
+    return 5
+
+
+def _tc_spoken(ts):
+    """3 在 3 前读成 2(3-3-3 → 2-2-3),和 games-core.js 的 spoken() 一样。"""
+    return [2 if t == 3 and i + 1 < len(ts) and ts[i + 1] == 3 else t for i, t in enumerate(ts)]
+
+
+def _tc_flags(zh, ts):
+    """这个词里有哪种变调:33 = 两个三声连读,yi / bu = 一、不 变了调。"""
+    f = []
+    if any(ts[i] == 3 and ts[i + 1] == 3 for i in range(len(ts) - 1)):
+        f.append("33")
+    for i, ch in enumerate(zh):
+        if ch == "一" and i + 1 < len(zh) and ts[i] in (2, 4):
+            f.append("yi")
+        if ch == "不" and i + 1 < len(zh) and ts[i] == 2:
+            f.append("bu")
+    return f
+
+
+def tone_combo_data(texts, words, corpus):
+    """tone-combos.json = {w: [[词, "nǐ hǎo", 英文, 级别, 标记]…], p: [[组合, [例词序号…], [题库序号…]]…],
+    mp: [[序号, 序号]…](最小对立词)}。组合写成 "2-3"(轻声 5)。"""
+    wdir = os.path.join(ROOT, "media", "audio", "w")
+    have = {f[:-4] for f in os.listdir(wdir) if f.endswith(".mp3")} if os.path.isdir(wdir) else set(words)
+    freq = {w: len(v) for w, v in corpus.idx.items()}
+    cand = []                      # (排序键, 词, 逐字拼音, 声调, 英文, 级别)
+    for zh, (lvl, py, en) in words.items():
+        hans = _HAN.findall(zh)
+        if not (1 <= len(hans) <= 3) or len(hans) != len(zh) or zh not in have:
+            continue
+        if py[:1].isupper() or not (en or "").strip():          # 人名地名、没有释义的不要
+            continue
+        parts = split_pinyin(py, len(hans))
+        if not parts or any(b == "r" for _m, b in parts):
+            continue
+        ts = [_tc_tone(m) for m, _b in parts]
+        if ts[0] == 5 or (len(ts) == 1 and zh in "一不"):
+            continue
+        en = re.sub(r"\s+", " ", en).strip()
+        en = en if len(en) <= 48 else en[:46].rstrip(" ,;") + "…"
+        cand.append(((lvl, -freq.get(zh, 0), zh), zh, " ".join(m for m, _ in parts), ts, en, lvl))
+    cand.sort()
+    by = {}
+    for c in cand:
+        by.setdefault("-".join(map(str, c[3])), []).append(c)
+    keys = [str(a) for a in (1, 2, 3, 4)]
+    keys += [f"{a}-{b}" for a in (1, 2, 3, 4) for b in (1, 2, 3, 4, 5)]
+    tri = sorted((k for k in by if k.count("-") == 2), key=lambda k: (-len(by[k]), k))
+    keys += sorted(k for k in tri[:TC_TRI] if len(by[k]) >= TC_TRI_MIN)
+    rows, idx = [], {}
+
+    def ref(c):
+        if c[1] not in idx:
+            idx[c[1]] = len(rows)
+            rows.append([c[1], c[2], c[4], c[5], " ".join(_tc_flags(c[1], c[3]))])
+        return idx[c[1]]
+
+    pats = []
+    for k in keys:
+        lst = by.get(k, [])
+        ex, n_odd = [], 0
+        for c in lst:             # 例词:一/不 变调的词最多放一个,其余用「普通」词
+            odd = any(f in ("yi", "bu") for f in _tc_flags(c[1], c[3]))
+            if odd and n_odd >= 1:
+                continue
+            n_odd += odd
+            ex.append(c)
+            if len(ex) >= TC_EX:
+                break
+        pats.append([k, [ref(c) for c in ex], [ref(c) for c in lst[:TC_POOL]]])
+    # 最小对立词:拼音字母一样、声调不一样(买/卖、汤/糖、九点/酒店);不收含 一/不 的词和单念的轻声字
+    groups = {}
+    for c in cand:
+        if len(c[1]) > 2 or "一" in c[1] or "不" in c[1]:
+            continue
+        b = "".join(_PY_TONE.get(ch, (ch, 0))[0] for ch in c[2])
+        groups.setdefault(b, []).append(c)
+    pairs = []
+    for b, lst in groups.items():
+        for i in range(len(lst)):
+            for j in range(i + 1, len(lst)):
+                x, y = lst[i], lst[j]
+                if x[3] == y[3]:
+                    continue
+                pairs.append(((max(x[5], y[5]), -min(freq.get(x[1], 0), freq.get(y[1], 0)), x[1], y[1]), x, y))
+    pairs.sort(key=lambda p: p[0])
+    mp, used = [], {}
+    for n_syl, cap, top_lvl in ((1, TC_PAIRS1, 4), (2, TC_PAIRS2, 6)):
+        got = 0
+        for key, x, y in pairs:
+            if len(x[1]) != n_syl or key[0] > top_lvl or got >= cap:
+                continue
+            if used.get(x[1], 0) >= 2 or used.get(y[1], 0) >= 2:     # 一个词最多进两对(十/是/事/试…)
+                continue
+            used[x[1]] = used.get(x[1], 0) + 1
+            used[y[1]] = used.get(y[1], 0) + 1
+            mp.append([ref(x), ref(y)])
+            got += 1
+    return {"w": rows, "p": pats, "mp": mp}
+
+
+_TC_CONTOUR = {1: [5, 5], 2: [3, 5], 3: [2, 1, 1.2, 4], 4: [5, 1]}
+_TC_NEUTRAL = {1: 2, 2: 3, 3: 4, 4: 1.5}
+_TC_FLAG = {"33": ("3+3", "Two 3rd tones: the first is said as a 2nd tone"),
+            "yi": ("一", "一 changes tone here — written as said"),
+            "bu": ("不", "不 becomes bú before a 4th tone — written as said")}
+_IC = ('<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" '
+       'stroke-linejoin="round" aria-hidden="true">{}</svg>')
+_IC_MIC = _IC.format('<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>')
+_IC_TARGET = _IC.format('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>')
+_IC_ARROW = _IC.format('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>')
+
+
+def _tc_shapes(key):
+    """每个音节实际读出来的音高点(和 games-core.js 的 shapes() 一样):3+3 画成 2+3,后面还有音节的三声只降不升(半三声)。"""
+    sp = _tc_spoken([int(x) for x in key.split("-")])
+    out = []
+    for i, t in enumerate(sp):
+        if t == 3 and i < len(sp) - 1:
+            out.append((t, [2, 1, 1]))
+        elif t == 5:
+            out.append((t, [_TC_NEUTRAL.get(sp[i - 1] if i else 0, 2.5)]))
+        else:
+            out.append((t, list(_TC_CONTOUR[t])))
+    return out
+
+
+def _tc_path(pts, w=36, h=24, px=5, py=4):
+    y = lambda v: py + (5 - v) * (h - 2 * py) / 4
+    if len(pts) == 1:
+        return f"M{w / 2 - 3:g} {y(pts[0]):g}H{w / 2 + 3:g}"
+    xs = [px + i * (w - 2 * px) / (len(pts) - 1) for i in range(len(pts))]
+    d = f"M{xs[0]:.1f} {y(pts[0]):.1f}"
+    for i in range(1, len(pts)):
+        x0, x1, y0, y1 = xs[i - 1], xs[i], y(pts[i - 1]), y(pts[i])
+        mx = (x0 + x1) / 2
+        d += f" C{mx:.1f} {y0:.1f} {mx:.1f} {y1:.1f} {x1:.1f} {y1:.1f}"
+    return d
+
+
+def tc_art(key):
+    return "".join(f'<svg class="gm-mc gm-mc-{t}" viewBox="0 0 36 24" aria-hidden="true"><path d="{_tc_path(p)}"/></svg>'
+                   for t, p in _tc_shapes(key))
+
+
+def _tc_label(key):
+    ts = [int(x) for x in key.split("-")]
+    return " + ".join("0" if t == 5 else str(t) for t in ts), " + ".join(TC_NAMES[t] for t in ts)
+
+
+def tc_cell(key, ex, rows):
+    label, names = _tc_label(key)
+    heard = "-".join(map(str, _tc_spoken([int(x) for x in key.split("-")])))
+    said = _tc_label(heard)[0] if heard != key else ""
+    items = []
+    for i in ex:
+        z, py, en, _lvl, flags = rows[i]
+        fl = "".join(f'<em class="tc-flag" title="{esc(_TC_FLAG[f][1])}">{esc(_TC_FLAG[f][0])}</em>'
+                     for f in flags.split() if not (f == "33" and said))
+        items.append(f'<li><button class="tc-w" type="button" data-w="{esc(z)}" data-py="{esc(py)}" data-e="{esc(en)}">'
+                     f'<b lang="zh-CN">{esc(z)}</b><i>{esc(py)}</i>{fl}<span>{esc(en)}</span></button></li>')
+    note = (f'<p class="tc-note"><b>Said {esc(said)}</b> — a 3rd tone before another 3rd tone rises.</p>' if said else "")
+    return (f'<article class="tc-cell" id="p{esc(key)}" data-k="{esc(key)}"><header class="tc-ch">'
+            f'<span class="tc-art">{tc_art(key)}</span><div class="tc-ct"><b>{esc(label)}</b><span>{esc(names)}</span></div>'
+            f'<div class="tc-ca"><button class="tc-ib" type="button" data-speak="{esc(key)}" title="Read these aloud" '
+            f'aria-label="Read the {esc(label)} words aloud">{_IC_MIC}</button>'
+            f'<a class="tc-ib" href="tone-drill?p={esc(key)}" title="Drill {esc(label)}" aria-label="Drill {esc(label)}">{_IC_TARGET}</a></div></header>'
+            f'{note}<ul class="tc-ex">{"".join(items)}</ul></article>')
+
+
+def build_tone_combos(data):
+    rows, pats = data["w"], data["p"]
+    by_n = {1: [], 2: [], 3: []}
+    for k, ex, _pool in pats:
+        by_n[k.count("-") + 1].append(tc_cell(k, ex, rows))
+    n_tri = len(by_n[3])
+    legend = "".join(f'<span class="tc-lg"><svg class="gm-mc gm-mc-{t}" viewBox="0 0 36 24" aria-hidden="true"><path d="{_tc_path(_TC_CONTOUR.get(t, [2.5]))}"/></svg>'
+                     f'<b>{"0 / 5" if t == 5 else t}</b>{TC_NAMES[t]}</span>' for t in (1, 2, 3, 4, 5))
+    body = f"""
+  <section class="about cl-hero gm-hero tc-hero">
+    <a class="gm-back" href="games.html">‹ Listening games</a>
+    <h1>Tone combinations <span style="font-family:var(--serif);color:var(--red)">声调组合</span></h1>
+    <p>Tones are hardest in combination. Here is every two-syllable pattern and the {n_tri} most common three-syllable ones,
+      each with real words from the readings. Tap a word to hear it, the microphone to read the words aloud and get each
+      tone checked, or the target to drill that pattern.</p>
+  </section>
+  <div class="tc-go">
+    <a class="tc-go-c" href="tone-drill"><span class="tc-go-i">{_IC_TARGET}</span><span class="tc-go-b"><b>Pattern drill</b>
+      <span>Pick the combinations you mix up — say 2+3 and 3+2 — and train your ear on just those.</span></span>{_IC_ARROW}</a>
+    <a class="tc-go-c" href="tone-pairs"><span class="tc-go-i tc-go-zh" lang="zh-CN">买卖</span><span class="tc-go-b"><b>Minimal pairs</b>
+      <span>买 or 卖? 汤 or 糖? Words that differ only in tone — hear one, pick which.</span></span>{_IC_ARROW}</a>
+  </div>
+  <div class="tc-legend" aria-label="Tone colours">{legend}
+    <span class="tc-lg tc-lg-n"><em class="tc-flag">3+3</em><em class="tc-flag">一</em><em class="tc-flag">不</em>
+      tone change — <a href="tone-changes.html">the three rules</a></span></div>
+  <section class="tc-sec"><h2 class="tc-h">One syllable <span class="zh">单音节</span></h2>
+    <div class="tc-grid tc-g1">{"".join(by_n[1])}</div></section>
+  <section class="tc-sec"><h2 class="tc-h">Two syllables <span class="zh">双音节</span></h2>
+    <p class="tc-lead">Rows are the first tone, columns the second; the last column ends on a light neutral tone (0 / 5).
+      The contours show how the pair is actually said: a 3rd tone before another syllable only dips.</p>
+    <div class="tc-grid tc-g2">{"".join(by_n[2])}</div></section>
+  <section class="tc-sec"><h2 class="tc-h">Three syllables <span class="zh">三音节</span></h2>
+    <p class="tc-lead">The {n_tri} patterns that come up most among the three-syllable words in the readings.</p>
+    <div class="tc-grid tc-g3">{"".join(by_n[3])}</div></section>
+<script src="assets/games-core.js?v={ASSET_V['games-core.js']}" defer></script>
+<script>window.RCD_GAME="kit";window.RCD_TC="grid";</script>
+<script src="assets/games.js?v={ASSET_V['games.js']}" defer></script>
+<script src="assets/tone-combos.js?v={ASSET_V['tone-combos.js']}" defer></script>
+<script src="assets/speak.js?v={ASSET_V['speak.js']}" defer></script>"""
+    return page(f"Mandarin Tone Combinations Chart with Audio | {SITE['site_name']}",
+                f"All 20 two-syllable Mandarin tone combinations and the {n_tri} most common three-syllable patterns, with real "
+                "example words, audio, tone-change notes (3+3, 一, 不) and a drill for the pairs you mix up.",
+                body, path="tone-combos", shoelace=True, ld=[crumbs("Tone combinations")])
+
+
+def build_tone_page(kind):
+    zh, title, lead, desc = {
+        "drill": ("专项练习", "Pattern drill", "Choose the combinations you mix up, then listen and pick the pattern — or tap the tone of "
+                  "each syllable. See which ones you confuse.",
+                  "Drill Mandarin tone combinations: choose patterns like 2+3 and 3+2, hear real words and pick the pattern, "
+                  "with per-pattern accuracy so you see what you confuse."),
+        "pairs": ("最小对立词", "Minimal pairs", "Two words, same sounds, different tones: hear one and pick which it was.",
+                  "Mandarin tone minimal pairs with audio: 买 mǎi or 卖 mài, 汤 tāng or 糖 táng, 九点 or 酒店 — hear one, pick which."),
+    }[kind]
+    body = f"""
+  <section class="about cl-hero gm-hero tc-hero">
+    <a class="gm-back" href="tone-combos.html">‹ Tone combinations</a>
+    <h1>{title} <span style="font-family:var(--serif);color:var(--red)">{zh}</span></h1>
+    <p>{lead}</p>
+  </section>
+  <div id="tc-root" class="cl-root gm-root tc-root tc-{kind}" aria-busy="true" data-srs-sync>{game_setup_skeleton()}</div>
+<script src="assets/games-core.js?v={ASSET_V['games-core.js']}" defer></script>
+<script>window.RCD_GAME="kit";window.RCD_TC="{kind}";</script>
+<script src="assets/games.js?v={ASSET_V['games.js']}" defer></script>
+<script src="assets/tone-combos.js?v={ASSET_V['tone-combos.js']}" defer></script>
+<script src="assets/speak.js?v={ASSET_V['speak.js']}" defer></script>"""
+    return page(f"{title}: Chinese tone practice | {SITE['site_name']}", desc, body, path=f"tone-{kind}", shoelace=True)
 
 
 def build_inbox():
@@ -3742,6 +4018,11 @@ def main():
     open(os.path.join(OUT, "games.html"), "w", encoding="utf-8").write(build_games())
     for kind in ("tones", "dictation"):
         open(os.path.join(OUT, f"{kind}.html"), "w", encoding="utf-8").write(build_game_page(kind))
+    tc = tone_combo_data(texts, collect_words(texts), corpus)
+    json.dump(tc, open(os.path.join(OUT, "assets", "tone-combos.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    open(os.path.join(OUT, "tone-combos.html"), "w", encoding="utf-8").write(build_tone_combos(tc))
+    for kind in ("drill", "pairs"):
+        open(os.path.join(OUT, f"tone-{kind}.html"), "w", encoding="utf-8").write(build_tone_page(kind))
     open(os.path.join(OUT, "text.html"), "w", encoding="utf-8").write(build_text())
     json.dump(classroom_catalog(texts), open(os.path.join(OUT, "assets", "classroom-texts.json"),
               "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
@@ -3786,7 +4067,8 @@ def main():
                  ("idioms", "0.7", newest), ("festivals", "0.7", newest)]
         urls += [("how-to-say", "0.8", newest), ("cheat-sheets", "0.6", newest)]
         urls += [("games", "0.6", os.path.getmtime(__file__)), ("tones", "0.6", os.path.getmtime(__file__)),
-                 ("dictation", "0.6", os.path.getmtime(__file__))]
+                 ("dictation", "0.6", os.path.getmtime(__file__)), ("tone-combos", "0.7", newest),
+                 ("tone-drill", "0.6", os.path.getmtime(__file__)), ("tone-pairs", "0.6", os.path.getmtime(__file__))]
         urls += [(slug, "0.7", os.path.getmtime(os.path.join(ROOT, "content", "reference.json")))
                  for slug, *_ in CHEATS if slug != "how-to-say"]
         urls += [(f"pairs-{pr['id']}", "0.7", newest) for pr in PAIRS]
